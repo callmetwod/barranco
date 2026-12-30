@@ -3,13 +3,13 @@ import { rnd } from './util.js';
 import {
   SEGMENTS, BREATH_SECONDS, MINE_AIR_SECONDS, MINE_AIR_RECOVERY, BAD_AIR, segmentZ,
 } from './config.js';
-import { initAudio, loadSounds, tone } from './audio.js';
+import { initAudio, loadSounds } from './audio.js';
 import { sfx, FILES } from './content/sons.js';
 import { SAY, NEAR, DEATH, ENDING } from './content/textos.js';
 import { say, updateHud, setLampButton, hideMenu, showMenu, clearHud } from './ui.js';
 
 export function createGame({ veins, creature }) {
-  let state = null;
+  let state = null, ambience = null;
   const projected = new THREE.Vector3();
 
   function start() {
@@ -18,7 +18,7 @@ export function createGame({ veins, creature }) {
     state = {
       on: true, segment: 0, z: 0, face: 0, lamp: true, gold: 0, noise: 0, walk: null, swing: 0,
       enemy: null, calm: 14, air: 1, holding: false, gasped: false, exposed: 0, time: 0,
-      dying: 0, drip: 3, seenBack: false, cause: '',
+      dying: 0, held: 0, seenBack: false, cause: '',
       mineAir: 1, cough: 0, coughing: 0, warned: false, felt: false,
     };
     veins.forEach(v => { v.hits = 3; v.group.visible = true; v.group.scale.setScalar(1); });
@@ -29,7 +29,10 @@ export function createGame({ veins, creature }) {
   }
 
   function hush() {
-    if (state && state.breath) { state.breath.stop(); state.breath = null; }
+    if (!state) return;
+    for (const name of ['breath', 'heart']) {
+      if (state[name]) { state[name].stop(); state[name] = null; }
+    }
   }
 
   function end(title, lines) {
@@ -144,22 +147,23 @@ export function createGame({ veins, creature }) {
     initAudio();
     state.lamp = !state.lamp;
     setLampButton(state.lamp);
-    tone(state.lamp ? 700 : 300, 200, .08, 'square', .06);
+    if (state.lamp) sfx.lampOn();
     if (!state.lamp && state.enemy) say(SAY.holdStill);
   }
 
   function updateBreath(dt, input) {
     const holding = input.holding();
-    if (holding && !state.holding) sfx.inhale();
+    if (!holding && state.holding && state.held > 1.5) sfx.breathe();   // soltou o ar
     state.holding = holding;
-    if (!holding) { state.air = Math.min(1, state.air + dt / 4); return; }
+    if (!holding) { state.held = 0; state.air = Math.min(1, state.air + dt / 4); return; }
+    state.held += dt;
     state.air -= dt / (BREATH_SECONDS * (.6 + .4 * state.mineAir));
     if (state.air <= 0) {
       state.air = 0;
       state.holding = false;
       state.gasped = true;
       input.cancelHold();
-      sfx.gasp();
+      sfx.breathe(1);
       say(SAY.gasp);
     }
   }
@@ -175,6 +179,10 @@ export function createGame({ veins, creature }) {
       enemy.nextSound = Math.max(1.15, distance * .16);
       sfx.creatureSteps(Math.max(.04, .34 - distance * .028), pan);
     }
+    // o coração do garimpeiro cresce e acelera com o bicho por perto
+    state.heart = state.heart || sfx.heartbeat();
+    const fear = Math.max(0, Math.min(1, (7 - distance) / 5.5));
+    if (state.heart) state.heart.set(fear * .9, 0, 1 + fear * .5);
     // a respiração cresce quando ele chega perto e some quando se afasta
     state.breath = state.breath || sfx.undeadBreath();
     if (state.breath) state.breath.set(Math.max(0, Math.min(1, (3.6 - distance) / 2.4)) * .8, pan);
@@ -228,8 +236,8 @@ export function createGame({ veins, creature }) {
       if (k >= 1) state.walk = null;
     }
     state.swing = Math.max(0, state.swing - dt);
-    state.drip -= dt;
-    if (state.drip < 0) { state.drip = rnd(2, 7); sfx.drip(); }
+    ambience = ambience || sfx.ambience();
+    if (ambience) ambience.set(.3);
 
     if (state.enemy) updateEnemy(dt);
     else {

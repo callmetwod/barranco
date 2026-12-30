@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readdirSync } from 'node:fs';
 import { serve } from './server.mjs';
 
 const require = createRequire(import.meta.url);
@@ -54,7 +55,8 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
     await page.evaluate(() => { window.__game.state.mineAir = .001; });
     await page.getByText('VOCÊ APAGOU').waitFor();
-    assert.equal(sounds.length, 13, 'todos os sons gravados devem ser pedidos');
+    const files = readdirSync(new URL('../assets/sons', import.meta.url)).filter(f => f.endsWith('.mp3'));
+    assert.equal(sounds.length, files.length, 'todos os sons gravados devem ser pedidos');
     assert.ok(sounds.every(status => status === 200), 'algum som não foi encontrado');
     assert.deepEqual(errors, []);
   } finally {

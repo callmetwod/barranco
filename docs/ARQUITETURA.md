@@ -7,7 +7,7 @@
 | `src/render.js` | Leva o estado para câmera, luz e mãos |
 | `src/input.js` | Toque, arrasto, segurar e teclado |
 | `src/ui.js` | Textos, barras e telas |
-| `src/audio.js` | Motor de som |
+| `src/audio.js` | Toca as gravações |
 | `src/scene.js` | Renderizador, câmera e luzes |
 | `src/world/` | Túnel, veios e mãos |
 | `src/models/` | Montagem dos personagens em voxel |

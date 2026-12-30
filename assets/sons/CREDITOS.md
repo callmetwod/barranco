@@ -1,9 +1,17 @@
 # Créditos dos sons
 
-Todos em [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público), convertidos para MP3 mono.
-O crédito não é obrigatório, mas é merecido.
+Todos publicados em [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público), cortados,
+nivelados e convertidos para MP3 mono. O crédito não é obrigatório, mas é merecido.
 
 | Arquivos | Original | Autor |
 |---|---|---|
 | `picareta-*`, `passo-*` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney |
-| `tosse-*` (recortes) | [Old Man Cough](https://opengameart.org/content/old-man-cough) | Jordan Irwin (AntumDeluge) |
+| `virar` | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney |
+| `tosse-*` | [Old Man Cough](https://opengameart.org/content/old-man-cough) | Jordan Irwin (AntumDeluge) |
+| `arrasto` | [Different steps](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds |
+| `respiracao-morto` | [Ghost breath](https://opengameart.org/content/ghost-breath) | qubodup |
+| `coracao` | [Heartbeat sounds](https://opengameart.org/content/heartbeat-sounds) | bart |
+| `folego` | [Sound Effects Pack](https://opengameart.org/content/sound-effects-pack) | OwlishMedia |
+| `susto` | [Horror scream1](https://opengameart.org/content/horror-scream1) | Vinrax |
+| `gotas` | [Dripping water loop](https://opengameart.org/content/dripping-water-loop) | qubodup |
+| `fosforo` | [Fantasy Sound Effects (Tinysized SFX)](https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx) | Vehicle |
