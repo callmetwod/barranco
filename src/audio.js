@@ -59,3 +59,37 @@ export function tone(from, to, duration, type, volume, pan, delay) {
   osc.start(t);
   osc.stop(t + duration);
 }
+
+// Sons gravados. `window.SOUND_DATA` (base64) é usado na versão de um arquivo só.
+const buffers = {};
+
+async function bytes(file) {
+  const inline = window.SOUND_DATA && window.SOUND_DATA[file];
+  if (inline) return Uint8Array.from(atob(inline), c => c.charCodeAt(0)).buffer;
+  const response = await fetch(`assets/sons/${file}.mp3`);
+  if (!response.ok) throw new Error(file);
+  return response.arrayBuffer();
+}
+
+export function loadSounds(files) {
+  if (!ac) return;
+  for (const file of files) {
+    if (file in buffers) continue;
+    buffers[file] = null;
+    bytes(file)
+      .then(data => new Promise((ok, fail) => ac.decodeAudioData(data, ok, fail)))
+      .then(buffer => { buffers[file] = buffer; })
+      .catch(() => { delete buffers[file]; });
+  }
+}
+
+export function play(file, { volume = 1, pan = 0, rate = 1, delay = 0 } = {}) {
+  if (!ac || !buffers[file]) return;
+  const source = ac.createBufferSource(), gain = ac.createGain();
+  source.buffer = buffers[file];
+  source.playbackRate.value = rate;
+  gain.gain.value = volume;
+  source.connect(gain);
+  gain.connect(output(pan));
+  source.start(ac.currentTime + delay);
+}

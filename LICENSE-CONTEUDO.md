@@ -10,5 +10,7 @@ que é conteúdo do jogo e não pode ser copiado, redistribuído nem vendido sem
 - os textos de `README.md`, `ROADMAP.md` e da descrição do jogo;
 - artes, músicas e modelos que forem adicionados em `src/content/` ou `assets/`.
 
+Os sons gravados de `assets/sons/` são de terceiros, em domínio público (CC0), e ficam de fora desta reserva.
+
 Para fazer o seu jogo com este código, troque esse conteúdo pelo seu. Não precisa pedir permissão,
 e pode vender.

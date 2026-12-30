@@ -3,9 +3,9 @@ import { rnd } from './util.js';
 import {
   SEGMENTS, BREATH_SECONDS, MINE_AIR_SECONDS, MINE_AIR_RECOVERY, BAD_AIR, segmentZ,
 } from './config.js';
-import { initAudio, tone } from './audio.js';
-import { sfx } from './content/sons.js';
-import { SAY, DEATH, ENDING } from './content/textos.js';
+import { initAudio, loadSounds, tone } from './audio.js';
+import { sfx, FILES } from './content/sons.js';
+import { SAY, NEAR, DEATH, ENDING } from './content/textos.js';
 import { say, updateHud, setLampButton, hideMenu, showMenu, clearHud } from './ui.js';
 
 export function createGame({ veins, creature }) {
@@ -14,11 +14,12 @@ export function createGame({ veins, creature }) {
 
   function start() {
     initAudio();
+    loadSounds(FILES);
     state = {
       on: true, segment: 0, z: 0, face: 0, lamp: true, gold: 0, noise: 0, walk: null, swing: 0,
       enemy: null, calm: 14, air: 1, holding: false, gasped: false, exposed: 0, time: 0,
       dying: 0, drip: 3, seenBack: false, cause: '',
-      mineAir: 1, cough: 0, coughing: 0, warned: false,
+      mineAir: 1, cough: 0, coughing: 0, warned: false, felt: false,
     };
     veins.forEach(v => { v.hits = 3; v.group.visible = true; v.group.scale.setScalar(1); });
     creature.root.visible = false;
@@ -33,8 +34,12 @@ export function createGame({ veins, creature }) {
 
   function spawnEnemy() {
     state.enemy = { z: state.z + 11, mode: 'come', time: 0, nextSound: 0, side: Math.random() < .5 ? -1 : 1 };
+    // posiciona antes de mostrar, para ele não piscar onde estava da última vez
+    creature.root.position.set(state.enemy.side * .55, 0, state.enemy.z);
+    creature.root.rotation.y = Math.PI;
     creature.root.visible = true;
-    say(SAY.enemyNear);
+    const lines = NEAR.corpoSeco;
+    say(state.face ? SAY.watched : lines[Math.floor(Math.random() * lines.length)]);
     sfx.rattle(.12, state.face ? 0 : state.enemy.side);
   }
 
@@ -60,13 +65,14 @@ export function createGame({ veins, creature }) {
     state.mineAir = Math.max(0, state.mineAir - dt * (.4 + .2 * state.segment) / MINE_AIR_SECONDS);
     if (state.mineAir <= 0) { faint(); return; }
     if (state.mineAir >= BAD_AIR) return;
-    if (!state.warned) { state.warned = true; say(SAY.badAir, 4); }
+    if (state.lamp && !state.warned) { state.warned = true; say(SAY.badAir, 4); }
+    else if (!state.lamp && !state.warned && !state.felt) { state.felt = true; say(SAY.badAirDark, 4); }
     state.cough -= dt;
     if (state.cough > 0 || state.holding) return;   // prendendo o ar, ele segura a tosse
     state.cough = 2.5 + state.mineAir * 12 + rnd(0, 1.5);
     state.coughing = .5;
     state.noise += 7;
-    sfx.cough();
+    sfx.cough(state.mineAir < .25);
   }
 
   function faint() {
@@ -163,7 +169,8 @@ export function createGame({ veins, creature }) {
       const pan = (state.face ? -1 : 1) * enemy.side * .6;
       enemy.nextSound = Math.max(.5, distance * .13);
       sfx.scrape(volume, pan);
-      if (Math.random() < .45) sfx.rattle(volume * .7, pan);
+      sfx.creatureSteps(volume, pan);
+      if (Math.random() < .3) sfx.rattle(volume * .7, pan);
       sfx.heart(Math.max(.08, .45 - distance * .035));
     }
     if (enemy.mode === 'come') {

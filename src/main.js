@@ -11,7 +11,7 @@ import { TITLE, TAGLINE } from './content/textos.js';
 
 function boot() {
   const stage = createScene($('view'));
-  const { veins } = buildMine(stage.scene);
+  const { veins, exit } = buildMine(stage.scene);
   const hands = createHands(stage.camera);
 
   const creature = createCorpoSeco();
@@ -27,7 +27,7 @@ function boot() {
     onStep: () => game.state && game.step(game.state.face ? -1 : 1),
   });
   $('lamp').onclick = game.toggleLamp;
-  const draw = createView(stage, hands, creature);
+  const draw = createView(stage, hands, creature, exit);
 
   let last = performance.now();
   function loop(now) {

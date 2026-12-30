@@ -6,14 +6,20 @@ export const ENTER = 'Entrar na mina';
 
 export const SAY = {
   start: 'Toque no fundo escuro para avançar.',
-  enemyNear: '…tem alguma coisa atrás de você.',
+  watched: 'Você se sente vigiado.',
   enemyGone: 'Ele passou…',
   badAir: 'A chama está estranha…',
+  badAirDark: 'O ar está ficando pesado…',
   collapsed: 'A mina desabou daqui para frente. Volte.',
   veinEmpty: 'Esse veio acabou.',
   wayOut: 'Para sair, é por aqui.',
   holdStill: 'Segure o dedo na tela e não respire.',
   gasp: 'Você puxou o ar alto demais.',
+};
+
+// Cada criatura se anuncia do seu jeito.
+export const NEAR = {
+  corpoSeco: ['Você ouve passos atrás de você.', 'Alguma coisa se arrasta atrás de você.', SAY.watched],
 };
 
 export const DEATH = {

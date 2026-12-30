@@ -44,7 +44,8 @@ npm test
 ## Tecnologia
 
 JavaScript puro (módulos ES), [Three.js](https://threejs.org) r128 e WebAudio. Não há etapa de build.
-Os modelos em voxel são gerados por código e, por enquanto, os sons também.
+Os modelos em voxel são gerados por código. Parte dos sons é sintetizada e parte é gravada
+(CC0, veja os [créditos](assets/sons/CREDITOS.md)).
 A organização das pastas está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e os próximos passos, no [ROADMAP.md](ROADMAP.md).
 
 ## Autoria

@@ -54,6 +54,7 @@ function buildExit(scene) {
   daylight.position.set(0, 1.1, 2.3);
   daylight.rotation.y = Math.PI;
   scene.add(daylight);
+  return daylight;
 }
 
 function buildVeins(scene) {
@@ -77,6 +78,5 @@ function buildVeins(scene) {
 export function buildMine(scene) {
   buildWalls(scene);
   buildSupports(scene);
-  buildExit(scene);
-  return { veins: buildVeins(scene) };
+  return { exit: buildExit(scene), veins: buildVeins(scene) };
 }

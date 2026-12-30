@@ -2,13 +2,21 @@
 import { rnd } from './util.js';
 import { SEGMENT_LENGTH, BAD_AIR } from './config.js';
 
-export function createView({ camera, ambient, lantern }, hands, creature) {
-  let yaw = 0, time = 0;
+export function createView({ camera, ambient, lantern }, hands, creature, exit) {
+  let yaw = 0, time = 0, ignite = 1;
+  const daylight = exit.material.color.clone();
+
+  // a luz de fora só se vê de perto; no fundo da mina é breu dos dois lados
+  function fadeExit(z) {
+    const near = Math.max(0, Math.min(1, 1 + z / SEGMENT_LENGTH));
+    exit.visible = near > 0;
+    exit.material.color.copy(daylight).multiplyScalar(near);
+  }
   const goodLight = new THREE.Color(0xffa850), badLight = new THREE.Color(0x5874c8);
-  const goodFlame = new THREE.Color(0xffd27a), badFlame = new THREE.Color(0x4a6cff);
 
   return function draw(dt, state) {
     time += dt;
+    fadeExit(state ? state.z : -SEGMENT_LENGTH);
     if (!state) {   // fundo do menu
       camera.position.set(0, 1.45, -SEGMENT_LENGTH);
       camera.rotation.set(-.08, 0, 0);
@@ -27,10 +35,10 @@ export function createView({ camera, ambient, lantern }, hands, creature) {
     lantern.intensity = state.lamp ? 1.6 * flicker * gutter * (.4 + .6 * quality) : 0;
     lantern.distance = 9 * (.55 + .45 * quality);
     lantern.color.copy(badLight).lerp(goodLight, quality);
-    hands.flame.material.color.copy(badFlame).lerp(goodFlame, quality);
-    hands.flame.scale.y = (.35 + .65 * quality) * gutter;
-    ambient.intensity = state.lamp ? .1 : .035;
-    hands.flame.visible = state.lamp;
+    ignite = state.lamp ? Math.min(1, ignite + dt / .5) : 0;   // a chama sobe ao acender
+    lantern.intensity *= ignite;
+    hands.updateLamp({ quality, height: ignite * gutter * flicker, time });
+    hands.lamp.position.x = -Math.min(.3, .27 * camera.aspect);
     lantern.position.set(state.face ? .35 : -.35, 1.3, state.z + (state.face ? .6 : -.6));
 
     const swing = state.swing > 0 ? Math.sin((1 - state.swing / .45) * Math.PI) : 0;

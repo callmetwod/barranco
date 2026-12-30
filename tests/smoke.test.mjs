@@ -17,6 +17,8 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/three.min.js', r => r.fulfill({ path: require.resolve('three/build/three.min.js'), contentType: 'text/javascript' }));
     await page.goto(`http://127.0.0.1:${server.address().port}/?test`);
+    const sounds = [];
+    page.on('response', r => { if (r.url().endsWith('.mp3')) sounds.push(r.status()); });
     await page.getByText('Entrar na mina').click();
     const state = () => page.evaluate(() => window.__game.state);
 
@@ -49,6 +51,8 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
     await page.evaluate(() => { window.__game.state.mineAir = .001; });
     await page.getByText('VOCÊ APAGOU').waitFor();
+    assert.equal(sounds.length, 16, 'todos os sons gravados devem ser pedidos');
+    assert.ok(sounds.every(status => status === 200), 'algum som não foi encontrado');
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
