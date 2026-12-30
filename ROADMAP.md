@@ -28,6 +28,7 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 - [x] Fim da mina com parede
 - [x] Passos cravados no chão, andar arrastado e boca que abre e fecha
 - [x] Mãos, picareta nova e isqueiro para reacender
+- [x] Tudo na mesma grade de blocos (mãos, picareta, lampião e textura da parede)
 - [ ] Som de isqueiro de verdade
 - [x] Clima: trilho, pedras, raízes, poeira, sombra e luz mais fechada
 - [ ] Teste de desempenho em celular fraco

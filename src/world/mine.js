@@ -1,6 +1,7 @@
 // O túnel: paredes em blocos (um único desenho), escoras, saída e veios de ouro.
 import { hash } from '../voxel.js';
 import { rnd } from '../util.js';
+import { pixelTexture } from './blocks.js';
 import { SEGMENT_LENGTH, SEGMENTS, END_WALL_Z, segmentZ } from '../config.js';
 
 const BLOCK = .25;
@@ -33,7 +34,7 @@ function buildWalls(scene) {
       if (y < .8 && a + (.8 - y) > .95) blocks.push([x, y, END_WALL_Z + BLOCK + bulge, a, 0x5a2c18]);
     }
   }
-  const walls = new THREE.InstancedMesh(new THREE.BoxGeometry(BLOCK, BLOCK, BLOCK), new THREE.MeshLambertMaterial(), blocks.length);
+  const walls = new THREE.InstancedMesh(new THREE.BoxGeometry(BLOCK, BLOCK, BLOCK), new THREE.MeshLambertMaterial({ map: pixelTexture() }), blocks.length);
   const dummy = new THREE.Object3D(), color = new THREE.Color();
   blocks.forEach(([x, y, z, shade, base], i) => {
     dummy.position.set(x, y, z);
@@ -46,9 +47,15 @@ function buildWalls(scene) {
 }
 
 function buildSupports(scene) {
-  const wood = new THREE.MeshLambertMaterial({ color: 0x6a4522 });
+  const wood = new THREE.MeshLambertMaterial({ color: 0x6a4522, map: pixelTexture() });
   const beam = (w, h, d, x, y, z) => {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wood);
+    const geometry = new THREE.BoxGeometry(w, h, d);
+    const uv = geometry.attributes.uv;   // repete a textura no comprimento, sem esticar os pixels
+    const long = Math.max(w, h) / BLOCK;
+    for (let i = 0; i < uv.count; i++) {
+      if (w > h) uv.setX(i, uv.getX(i) * long); else uv.setY(i, uv.getY(i) * long);
+    }
+    const mesh = new THREE.Mesh(geometry, wood);
     mesh.position.set(x, y, z);
     scene.add(mesh);
   };

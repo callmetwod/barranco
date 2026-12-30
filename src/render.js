@@ -51,8 +51,8 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     const swing = state.swing > 0 ? Math.sin((1 - state.swing / .45) * Math.PI) : 0;
     // com ele do lado, o garimpeiro abaixa a picareta (e dá para ver o bicho)
     lowered += ((state.enemy && state.enemy.mode === 'here' ? 1 : 0) - lowered) * Math.min(1, dt * 4);
-    hands.pickaxe.position.set(Math.min(.24, .32 * camera.aspect), -.26 + swing * .08 - lowered * .22, -.62);
-    hands.pickaxe.rotation.set(-.3 - swing * 1.2, 0, -.35 + swing * .3);
+    hands.pickaxe.position.set(Math.min(.18, .24 * camera.aspect), -.24 + swing * .08 - lowered * .22, -.62);
+    hands.pickaxe.rotation.set(-.12 - swing * 1.2, -.3, -.06 + swing * .25);
 
     if (state.dying > 0) {   // o bicho na sua cara
       state.dying -= dt;
