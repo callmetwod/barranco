@@ -21,12 +21,11 @@ function boot() {
 
   const game = createGame({ veins, creature });
   const input = createInput($('view'), {
-    onTap: (x, y) => game.tap(x, y, stage.camera),
+    onTap: (x, y) => game.tap(x, y, stage.camera, hands.lamp),
     onSwipe: game.turn,
     onToggleLamp: game.toggleLamp,
     onStep: () => game.state && game.step(game.state.face ? -1 : 1),
   });
-  $('lamp').onclick = game.toggleLamp;
   const draw = createView(stage, hands, creature, exit, gold);
 
   let last = performance.now();

@@ -26,10 +26,11 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     await page.mouse.click(195, 370);                       // avança
     await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
     await page.mouse.click(345, 420);                       // cava
-    await page.waitForFunction(() => window.__game.state.gold === 10);
+    await page.waitForFunction(() => window.__game.state.gold === 10 && window.__game.state.swing === 0);
 
     await page.evaluate(() => { window.__game.spawnEnemy(); window.__game.state.enemy.z = window.__game.state.z + 2; });
-    await page.locator('#lamp').click();                    // apaga
+    await page.mouse.click(83, 660);                        // toca no lampião: apaga
+    assert.equal((await state()).lamp, false);
     await page.mouse.click(345, 420);                       // no escuro não dá para cavar
     await page.getByText('Não dá pra cavar no escuro.').waitFor();
     assert.equal((await state()).gold, 10);

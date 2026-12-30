@@ -14,7 +14,7 @@ Entre, pegue o ouro e saia vivo. Quanto mais fundo, mais ouro e mais longe da lu
 | Toque no ouro | Cavar |
 | Toque no fundo escuro | Avançar um trecho |
 | Arraste para o lado | Olhar para trás |
-| Botão do lampião | Apagar ou acender |
+| Toque no lampião | Apagar ou acender |
 | Segurar o dedo | Prender a respiração |
 
 Não há armas. Barulho chama o que mora ali embaixo, e o jeito é apagar a luz e ficar quieto.

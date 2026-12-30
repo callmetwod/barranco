@@ -6,7 +6,7 @@ import {
 import { initAudio, loadSounds } from './audio.js';
 import { sfx, FILES } from './content/sons.js';
 import { SAY, NEAR, DEATH, ENDING } from './content/textos.js';
-import { say, updateHud, setLampButton, hideMenu, showMenu, clearHud } from './ui.js';
+import { say, updateHud, hideMenu, showMenu, clearHud } from './ui.js';
 
 export function createGame({ veins, creature }) {
   let state = null, ambience = null;
@@ -23,7 +23,6 @@ export function createGame({ veins, creature }) {
     };
     veins.forEach(v => { v.hits = 3; v.group.visible = true; v.group.scale.setScalar(1); });
     creature.root.visible = false;
-    setLampButton(true);
     hideMenu();
     say(SAY.start, 5);
   }
@@ -122,8 +121,18 @@ export function createGame({ veins, creature }) {
     }, 150);
   }
 
-  function tap(x, y, camera) {
-    if (!state || !state.on || state.walk) return;
+  // Onde um objeto aparece na tela.
+  function onScreen(object, camera) {
+    object.getWorldPosition(projected).project(camera);
+    return [(projected.x + 1) / 2 * innerWidth, (1 - projected.y) / 2 * innerHeight];
+  }
+
+  function tap(x, y, camera, lamp) {
+    if (!state || !state.on) return;
+    // o lampião vale mesmo andando, e mesmo apagado (no breu, é o mesmo canto da tela)
+    const [lx, ly] = onScreen(lamp, camera);
+    if (Math.abs(x - lx) < innerHeight * .09 && Math.abs(y - ly) < innerHeight * .17) { toggleLamp(); return; }
+    if (state.walk) return;
     const vein = veins[state.segment - 1];
     if (vein && vein.hits > 0 && state.face === 0) {
       projected.copy(vein.group.position).project(camera);
@@ -146,7 +155,6 @@ export function createGame({ veins, creature }) {
     if (!state || !state.on) return;
     initAudio();
     state.lamp = !state.lamp;
-    setLampButton(state.lamp);
     if (state.lamp) sfx.lampOn();
     if (!state.lamp && state.enemy) say(SAY.holdStill);
   }
