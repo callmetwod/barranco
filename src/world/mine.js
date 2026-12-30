@@ -72,11 +72,11 @@ function buildVeins(scene) {
     scene.add(group);
     veins.push({ group, hits: 3 });
   }
-  return veins;
+  return { veins, gold };
 }
 
 export function buildMine(scene) {
   buildWalls(scene);
   buildSupports(scene);
-  return { exit: buildExit(scene), veins: buildVeins(scene) };
+  return { exit: buildExit(scene), ...buildVeins(scene) };
 }

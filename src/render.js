@@ -2,9 +2,10 @@
 import { rnd } from './util.js';
 import { SEGMENT_LENGTH, BAD_AIR } from './config.js';
 
-export function createView({ camera, ambient, lantern }, hands, creature, exit) {
+export function createView({ camera, ambient, lantern }, hands, creature, exit, gold) {
   let yaw = 0, time = 0, ignite = 1;
   const daylight = exit.material.color.clone();
+  const goldShine = gold.emissive.clone();
 
   // a luz de fora só se vê de perto; no fundo da mina é breu dos dois lados
   function fadeExit(z) {
@@ -28,6 +29,12 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit) 
     const jolt = Math.sin(state.coughing * 25) * state.coughing * .08;   // tosse
     camera.position.set(state.walk ? Math.sin(time * 4.5) * .03 : 0, 1.45 + bob - Math.abs(jolt), state.z);
     camera.rotation.set(-.08 - jolt, yaw, 0);
+
+    // lampião apagado = breu total: só sobram os olhos
+    const dark = !state.lamp && state.dying <= 0;
+    ambient.intensity = dark ? 0 : .1;
+    hands.pickaxe.visible = hands.lamp.visible = !dark;
+    if (dark) { exit.visible = false; gold.emissive.setHex(0); } else gold.emissive.copy(goldShine);
 
     const flicker = 1 + Math.sin(time * 13) * .05 + Math.sin(time * 29) * .04;
     const quality = Math.min(1, state.mineAir / BAD_AIR);   // 1 = ar bom, 0 = nada

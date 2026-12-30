@@ -28,7 +28,12 @@ export function createGame({ veins, creature }) {
     say(SAY.start, 5);
   }
 
+  function hush() {
+    if (state && state.breath) { state.breath.stop(); state.breath = null; }
+  }
+
   function end(title, lines) {
+    hush();
     showMenu(title, lines, start);
   }
 
@@ -40,13 +45,13 @@ export function createGame({ veins, creature }) {
     creature.root.visible = true;
     const lines = NEAR.corpoSeco;
     say(state.face ? SAY.watched : lines[Math.floor(Math.random() * lines.length)]);
-    sfx.rattle(.12, state.face ? 0 : state.enemy.side);
   }
 
   function die(cause) {
     if (!state.on) return;
     Object.assign(state, { on: false, dying: 1.3, lamp: true, cause });
     creature.root.visible = true;
+    hush();
     clearHud();
     sfx.scream();
     if (navigator.vibrate) try { navigator.vibrate([80, 40, 200]); } catch (e) { /* sem vibração */ }
@@ -100,6 +105,7 @@ export function createGame({ veins, creature }) {
 
   function dig(vein) {
     if (state.swing > 0) return;
+    if (!state.lamp) { say(SAY.tooDark); return; }   // sem luz não se minera
     state.swing = .45;
     const current = state;
     setTimeout(() => {
@@ -164,15 +170,14 @@ export function createGame({ veins, creature }) {
     enemy.time += dt;
     enemy.nextSound -= dt;
     const distance = Math.abs(enemy.z - state.z);
+    const pan = (state.face ? -1 : 1) * enemy.side * .6;
     if (enemy.nextSound <= 0) {
-      const volume = Math.max(.04, .34 - distance * .028);
-      const pan = (state.face ? -1 : 1) * enemy.side * .6;
-      enemy.nextSound = Math.max(.5, distance * .13);
-      sfx.scrape(volume, pan);
-      sfx.creatureSteps(volume, pan);
-      if (Math.random() < .3) sfx.rattle(volume * .7, pan);
-      sfx.heart(Math.max(.08, .45 - distance * .035));
+      enemy.nextSound = Math.max(1.15, distance * .16);
+      sfx.creatureSteps(Math.max(.04, .34 - distance * .028), pan);
     }
+    // a respiração cresce quando ele chega perto e some quando se afasta
+    state.breath = state.breath || sfx.undeadBreath();
+    if (state.breath) state.breath.set(Math.max(0, Math.min(1, (3.6 - distance) / 2.4)) * .8, pan);
     if (enemy.mode === 'come') {
       enemy.z -= dt * (state.walk ? .6 : 1.35);
       if (enemy.z - state.z < 1.4) { Object.assign(enemy, { mode: 'here', time: 0 }); state.exposed = 0; state.gasped = false; }
@@ -192,6 +197,7 @@ export function createGame({ veins, creature }) {
       enemy.z -= dt * 1.8;
       if (enemy.time > 4.5) {
         state.enemy = null;
+        hush();
         creature.root.visible = false;
         state.noise = 0;
         state.calm = rnd(12, 22);

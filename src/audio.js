@@ -93,3 +93,46 @@ export function play(file, { volume = 1, pan = 0, rate = 1, delay = 0 } = {}) {
   gain.connect(output(pan));
   source.start(ac.currentTime + delay);
 }
+
+// Cria um som a partir de uma função de amostras (t em segundos).
+export function synth(seconds, sample) {
+  if (!ac) return null;
+  const buffer = ac.createBuffer(1, Math.floor(ac.sampleRate * seconds), ac.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = sample(i / ac.sampleRate, 1 / ac.sampleRate);
+  return buffer;
+}
+
+export function playBuffer(buffer, { volume = 1, pan = 0, rate = 1, delay = 0 } = {}) {
+  if (!ac || !buffer) return;
+  const source = ac.createBufferSource(), gain = ac.createGain();
+  source.buffer = buffer;
+  source.playbackRate.value = rate;
+  gain.gain.value = volume;
+  source.connect(gain);
+  gain.connect(output(pan));
+  source.start(ac.currentTime + delay);
+}
+
+// Som em repetição com volume ajustável: as mudanças entram e saem suaves (fade).
+export function loop(buffer) {
+  if (!ac || !buffer) return null;
+  const source = ac.createBufferSource(), gain = ac.createGain();
+  const panner = ac.createStereoPanner ? ac.createStereoPanner() : null;
+  source.buffer = buffer;
+  source.loop = true;
+  gain.gain.value = 0;
+  source.connect(gain);
+  if (panner) { gain.connect(panner); panner.connect(master); } else gain.connect(master);
+  source.start();
+  return {
+    set(volume, pan) {
+      gain.gain.setTargetAtTime(volume, ac.currentTime, .35);
+      if (panner) panner.pan.setTargetAtTime(pan, ac.currentTime, .2);
+    },
+    stop() {
+      gain.gain.setTargetAtTime(0, ac.currentTime, .12);
+      source.stop(ac.currentTime + .8);
+    },
+  };
+}

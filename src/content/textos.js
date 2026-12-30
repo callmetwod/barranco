@@ -9,6 +9,7 @@ export const SAY = {
   watched: 'Você se sente vigiado.',
   enemyGone: 'Ele passou…',
   badAir: 'A chama está estranha…',
+  tooDark: 'Não dá pra cavar no escuro.',
   badAirDark: 'O ar está ficando pesado…',
   collapsed: 'A mina desabou daqui para frente. Volte.',
   veinEmpty: 'Esse veio acabou.',

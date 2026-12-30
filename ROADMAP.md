@@ -18,7 +18,7 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 
 ## 3. Fatia vertical (um trecho com qualidade final)
 - [ ] Caverna mais detalhada (voxel até 4x)
-- [ ] Lampião apagado = breu total, sem poder minerar
+- [x] Lampião apagado = breu total, sem poder minerar
 - [ ] Iluminação melhor
 - [ ] Modelo do lampião com animação ao acender
 - [ ] Mãos com picareta e lampião de verdade

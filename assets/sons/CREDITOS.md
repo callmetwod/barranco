@@ -7,4 +7,3 @@ O crédito não é obrigatório, mas é merecido.
 |---|---|---|
 | `picareta-*`, `passo-*` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney |
 | `tosse-*` (recortes) | [Old Man Cough](https://opengameart.org/content/old-man-cough) | Jordan Irwin (AntumDeluge) |
-| `arrasto-*` | [Scrapes](https://opengameart.org/content/scrapes) | AntumDeluge |

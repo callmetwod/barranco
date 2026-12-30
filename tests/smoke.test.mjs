@@ -29,6 +29,9 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
 
     await page.evaluate(() => { window.__game.spawnEnemy(); window.__game.state.enemy.z = window.__game.state.z + 2; });
     await page.locator('#lamp').click();                    // apaga
+    await page.mouse.click(345, 420);                       // no escuro não dá para cavar
+    await page.getByText('Não dá pra cavar no escuro.').waitFor();
+    assert.equal((await state()).gold, 10);
     await page.mouse.move(195, 300);
     await page.mouse.down();                                // prende o ar
     await page.waitForFunction(() => window.__game.state.enemy?.mode === 'go', null, { timeout: 30_000 });
@@ -51,7 +54,7 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
     await page.evaluate(() => { window.__game.state.mineAir = .001; });
     await page.getByText('VOCÊ APAGOU').waitFor();
-    assert.equal(sounds.length, 16, 'todos os sons gravados devem ser pedidos');
+    assert.equal(sounds.length, 13, 'todos os sons gravados devem ser pedidos');
     assert.ok(sounds.every(status => status === 200), 'algum som não foi encontrado');
     assert.deepEqual(errors, []);
   } finally {
