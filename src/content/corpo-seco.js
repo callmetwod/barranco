@@ -1,5 +1,6 @@
+// Corpo-seco do Barranco. Conteúdo do jogo: não é coberto pela licença MIT (veja LICENSE-CONTEUDO.md).
 import { ell, cap, paint } from '../voxel.js';
-import { rig } from './rig.js';
+import { rig } from '../models/rig.js';
 
 const DRY = 0x7c7360, DRY2 = 0x4e4638, BLOOD = 0x8a0f0c, DARK = 0x140c08;
 

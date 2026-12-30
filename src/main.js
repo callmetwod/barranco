@@ -2,11 +2,12 @@ import { $ } from './util.js';
 import { createScene } from './scene.js';
 import { buildMine } from './world/mine.js';
 import { createHands } from './world/hands.js';
-import { createCorpoSeco } from './models/corpo-seco.js';
+import { createCorpoSeco } from './content/corpo-seco.js';
 import { createInput } from './input.js';
 import { createGame } from './game.js';
 import { createView } from './render.js';
 import { showMenu } from './ui.js';
+import { TITLE, TAGLINE } from './content/textos.js';
 
 function boot() {
   const stage = createScene($('view'));
@@ -37,7 +38,7 @@ function boot() {
     draw(dt, game.state);
     stage.renderer.render(stage.scene, stage.camera);
   }
-  showMenu('BARRANCO', ['Pegue o ouro e saia vivo.'], game.start);
+  showMenu(TITLE, [TAGLINE], game.start);
   requestAnimationFrame(loop);
 
   // usado pelos testes automáticos

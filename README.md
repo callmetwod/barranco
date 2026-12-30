@@ -53,5 +53,7 @@ Criado por [callmetwod](https://github.com/callmetwod), com ajuda de inteligênc
 
 ## Licença
 
-[PolyForm Noncommercial 1.0.0](LICENSE.md). Pode estudar, modificar e compartilhar para fins não comerciais,
-mantendo o crédito. Vender o jogo ou usar o código com fim comercial só com autorização do autor.
+- **Código:** [MIT](LICENSE.md). Use, modifique e venda o seu jogo, mantendo o aviso de autoria.
+- **O Barranco** (nome, criaturas, textos, sons e arte): [todos os direitos reservados](LICENSE-CONTEUDO.md).
+
+Quer fazer um jogo com este código? Troque o que está em `src/content/` pelo seu.

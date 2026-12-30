@@ -3,7 +3,9 @@ import { rnd } from './util.js';
 import {
   SEGMENTS, BREATH_SECONDS, MINE_AIR_SECONDS, MINE_AIR_RECOVERY, BAD_AIR, segmentZ,
 } from './config.js';
-import { initAudio, sfx, tone } from './audio.js';
+import { initAudio, tone } from './audio.js';
+import { sfx } from './content/sons.js';
+import { SAY, DEATH, ENDING } from './content/textos.js';
 import { say, updateHud, setLampButton, hideMenu, showMenu, clearHud } from './ui.js';
 
 export function createGame({ veins, creature }) {
@@ -22,7 +24,7 @@ export function createGame({ veins, creature }) {
     creature.root.visible = false;
     setLampButton(true);
     hideMenu();
-    say('Toque no fundo escuro para avançar.', 5);
+    say(SAY.start, 5);
   }
 
   function end(title, lines) {
@@ -32,7 +34,7 @@ export function createGame({ veins, creature }) {
   function spawnEnemy() {
     state.enemy = { z: state.z + 11, mode: 'come', time: 0, nextSound: 0, side: Math.random() < .5 ? -1 : 1 };
     creature.root.visible = true;
-    say('…tem alguma coisa atrás de você.');
+    say(SAY.enemyNear);
     sfx.rattle(.12, state.face ? 0 : state.enemy.side);
   }
 
@@ -44,7 +46,8 @@ export function createGame({ veins, creature }) {
     sfx.scream();
     if (navigator.vibrate) try { navigator.vibrate([80, 40, 200]); } catch (e) { /* sem vibração */ }
     const gold = state.gold;
-    setTimeout(() => end('ELE TE ACHOU', [cause, `Ficaram ${gold} de ouro na mina.`]), 1400);
+    const { title, line } = ENDING.caught(gold);
+    setTimeout(() => end(title, [cause, line]), 1400);
   }
 
   // Quanto mais fundo e mais tempo, pior o ar. Não há barra: a chama e a tosse avisam.
@@ -57,7 +60,7 @@ export function createGame({ veins, creature }) {
     state.mineAir = Math.max(0, state.mineAir - dt * (.4 + .2 * state.segment) / MINE_AIR_SECONDS);
     if (state.mineAir <= 0) { faint(); return; }
     if (state.mineAir >= BAD_AIR) return;
-    if (!state.warned) { state.warned = true; say('A chama está estranha…', 4); }
+    if (!state.warned) { state.warned = true; say(SAY.badAir, 4); }
     state.cough -= dt;
     if (state.cough > 0 || state.holding) return;   // prendendo o ar, ele segura a tosse
     state.cough = 2.5 + state.mineAir * 12 + rnd(0, 1.5);
@@ -68,7 +71,8 @@ export function createGame({ veins, creature }) {
 
   function faint() {
     state.on = false;
-    end('VOCÊ APAGOU', ['O ar da mina acabou. Quando a chama azular, volte.', `Ficaram ${state.gold} de ouro lá dentro.`]);
+    const { title, lines } = ENDING.fainted(state.gold);
+    end(title, lines);
   }
 
   function step(direction) {
@@ -76,10 +80,11 @@ export function createGame({ veins, creature }) {
     const next = state.segment + direction;
     if (next < 0) {
       state.on = false;
-      end('VOCÊ SAIU', [`Viu a luz do dia com <b>${state.gold}</b> de ouro.`]);
+      const { title, lines } = ENDING.escaped(state.gold);
+      end(title, lines);
       return;
     }
-    if (next > SEGMENTS) { say('A mina desabou daqui para frente. Volte.'); return; }
+    if (next > SEGMENTS) { say(SAY.collapsed); return; }
     const duration = 1.3 * (1 + Math.min(1, state.gold / 90));   // ouro pesa
     state.walk = { from: state.z, to: segmentZ(next), time: 0, duration };
     state.segment = next;
@@ -98,7 +103,7 @@ export function createGame({ veins, creature }) {
       state.gold += 10;
       state.noise += 26;
       vein.group.scale.setScalar(.55 + vein.hits * .15);
-      if (vein.hits <= 0) { vein.group.visible = false; say('Esse veio acabou.'); }
+      if (vein.hits <= 0) { vein.group.visible = false; say(SAY.veinEmpty); }
     }, 150);
   }
 
@@ -119,7 +124,7 @@ export function createGame({ veins, creature }) {
     if (!state || !state.on || state.walk) return;
     state.face ^= 1;
     sfx.turn();
-    if (state.face && state.segment > 0 && !state.seenBack) { state.seenBack = true; say('Para sair, é por aqui.'); }
+    if (state.face && state.segment > 0 && !state.seenBack) { state.seenBack = true; say(SAY.wayOut); }
   }
 
   function toggleLamp() {
@@ -128,7 +133,7 @@ export function createGame({ veins, creature }) {
     state.lamp = !state.lamp;
     setLampButton(state.lamp);
     tone(state.lamp ? 700 : 300, 200, .08, 'square', .06);
-    if (!state.lamp && state.enemy) say('Segure o dedo na tela e não respire.');
+    if (!state.lamp && state.enemy) say(SAY.holdStill);
   }
 
   function updateBreath(dt, input) {
@@ -143,7 +148,7 @@ export function createGame({ veins, creature }) {
       state.gasped = true;
       input.cancelHold();
       sfx.gasp();
-      say('Você puxou o ar alto demais.');
+      say(SAY.gasp);
     }
   }
 
@@ -167,15 +172,15 @@ export function createGame({ veins, creature }) {
     } else if (enemy.mode === 'here') {
       enemy.z = state.z + 1.2 - enemy.time * .5;
       let cause = null;
-      if (state.lamp) cause = 'Ele vai atrás de luz. Apague o lampião quando ouvir.';
-      else if (!state.holding) cause = 'Ele ouviu a sua respiração. Segure o dedo na tela.';
-      if (state.walk) cause = 'Ele ouviu os seus passos.';
-      if (state.gasped) { die('O ar acabou. Prenda só quando ele chegar perto.'); return; }
+      if (state.lamp) cause = DEATH.lamp;
+      else if (!state.holding) cause = DEATH.breath;
+      if (state.walk) cause = DEATH.steps;
+      if (state.gasped) { die(DEATH.gasp); return; }
       if (cause) {
         state.exposed += dt * (state.lamp ? 1.3 : 1);
         if (state.exposed > 1.5) { die(cause); return; }
       }
-      if (enemy.time > 5) { Object.assign(enemy, { mode: 'go', time: 0 }); say('Ele passou…'); }
+      if (enemy.time > 5) { Object.assign(enemy, { mode: 'go', time: 0 }); say(SAY.enemyGone); }
     } else {
       enemy.z -= dt * 1.8;
       if (enemy.time > 4.5) {

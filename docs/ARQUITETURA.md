@@ -7,10 +7,11 @@
 | `src/render.js` | Leva o estado para câmera, luz e mãos |
 | `src/input.js` | Toque, arrasto, segurar e teclado |
 | `src/ui.js` | Textos, barras e telas |
-| `src/audio.js` | Sons sintetizados |
+| `src/audio.js` | Motor de som |
 | `src/scene.js` | Renderizador, câmera e luzes |
 | `src/world/` | Túnel, veios e mãos |
-| `src/models/` | Personagens em voxel |
+| `src/models/` | Montagem dos personagens em voxel |
+| `src/content/` | Criaturas, textos e sons do Barranco (direitos reservados) |
 | `src/voxel.js` | Formas simples → blocos → malha |
 | `src/config.js` | Números de ajuste |
 

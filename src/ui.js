@@ -1,4 +1,5 @@
 import { $ } from './util.js';
+import { WARNING, ENTER } from './content/textos.js';
 
 let messageTime = 0;
 
@@ -40,9 +41,9 @@ export function showMenu(title, lines, onStart) {
       <li><b>Botão</b> apaga o lampião</li>
       <li><b>Segure o dedo</b> para prender a respiração</li>
     </ul>
-    <p>Barulho chama o que mora aqui. Use fone.</p>`;
+    <p>${WARNING}</p>`;
   const button = document.createElement('button');
-  button.textContent = 'Entrar na mina';
+  button.textContent = ENTER;
   button.onclick = onStart;
   panel.appendChild(button);
 }
