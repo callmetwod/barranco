@@ -40,27 +40,28 @@ export function buildDecor(scene) {
   boxes(scene, list);
 }
 
+// poeira parada no ar da mina (presa no lugar: quem anda passa por ela)
 export function createDust(scene) {
-  const count = 90, positions = new Float32Array(count * 3);
-  const seeds = Array.from({ length: count }, () => [rnd(-1, 1), rnd(.4, 2.2), rnd(.3, 3), rnd(0, 6)]);
+  const count = 420;
+  const seeds = Array.from({ length: count }, () => [rnd(-1.2, 1.2), rnd(.3, 2.4), rnd(END_WALL_Z + .6, 0), rnd(0, 6)]);
+  const positions = new Float32Array(count * 3);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   const material = new THREE.PointsMaterial({
-    color: 0xffc890, size: .012, transparent: true, opacity: .45, depthWrite: false,
+    color: 0xc89870, size: .008, transparent: true, opacity: .3, depthWrite: false,
   });
   const points = new THREE.Points(geometry, material);
   points.frustumCulled = false;
   scene.add(points);
 
   return {
-    update(time, z, face, lit) {
+    update(time, lit) {
       points.visible = lit;
       if (!lit) return;
-      const way = face ? 1 : -1;
-      seeds.forEach(([x, y, depth, phase], i) => {
-        positions[i * 3] = x + Math.sin(time * .3 + phase) * .15;
-        positions[i * 3 + 1] = y + Math.sin(time * .23 + phase * 2) * .2;
-        positions[i * 3 + 2] = z + way * depth + Math.cos(time * .2 + phase) * .15;
+      seeds.forEach(([x, y, z, phase], i) => {
+        positions[i * 3] = x + Math.sin(time * .12 + phase) * .06;
+        positions[i * 3 + 1] = y + Math.sin(time * .09 + phase * 2) * .08;
+        positions[i * 3 + 2] = z;
       });
       geometry.attributes.position.needsUpdate = true;
     },

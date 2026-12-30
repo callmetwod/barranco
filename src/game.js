@@ -58,7 +58,7 @@ export function createGame({ veins, creature, dirt }) {
 
   function spawnEnemy() {
     state.visits++;
-    state.enemy = { z: state.z + 11, mode: 'come', time: 0, nextSound: 0, side: Math.random() < .5 ? -1 : 1 };
+    state.enemy = { z: state.z + 8, mode: 'come', time: 0, nextSound: 0, side: Math.random() < .5 ? -1 : 1 };
     // posiciona antes de mostrar, para ele não piscar onde estava da última vez
     creature.root.position.set(state.enemy.side * .55, 0, state.enemy.z);
     creature.root.rotation.y = Math.PI;
@@ -214,11 +214,13 @@ export function createGame({ veins, creature, dirt }) {
     // a respiração cresce quando ele chega perto e some quando se afasta
     state.breath = state.breath || sfx.undeadBreath();
     if (state.breath) state.breath.set(Math.max(0, Math.min(1, (3.6 - distance) / 2.4)) * .8, pan);
+    // anda aos trancos, como quem arrasta o próprio peso
+    const lurch = .45 + 1.2 * Math.max(0, Math.sin(enemy.time * 3));
     if (enemy.mode === 'come') {
-      enemy.z -= dt * (state.walk ? .6 : 1.35);
+      enemy.z -= dt * (state.walk ? .35 : .7) * lurch;
       if (enemy.z - state.z < 1.4) { Object.assign(enemy, { mode: 'here', time: 0 }); state.exposed = 0; state.gasped = false; }
     } else if (enemy.mode === 'here') {
-      enemy.z = state.z + 1.2 - enemy.time * .68;   // passa por você e para à frente, olhando
+      enemy.z = state.z + 1.2 - enemy.time * .5;   // passa por você e para à frente, olhando
       let cause = null;
       if (state.lamp) cause = DEATH.lamp;
       else if (!state.holding) cause = DEATH.breath;
@@ -228,25 +230,29 @@ export function createGame({ veins, creature, dirt }) {
         state.exposed += dt * (state.lamp ? 1.3 : 1);
         if (state.exposed > 1.5) { die(cause); return; }
       }
-      if (enemy.time > 5) { Object.assign(enemy, { mode: 'go', time: 0 }); say(SAY.enemyGone); }
+      if (enemy.time > 6) { Object.assign(enemy, { mode: 'go', time: 0 }); say(SAY.enemyGone); }
     } else if (enemy.mode === 'go') {
-      enemy.z -= dt * 1.8;
+      enemy.z -= dt * .9 * lurch;
       if (enemy.z <= END_WALL_Z + .9) {   // deu na parede: entra na terra
         Object.assign(enemy, { mode: 'sink', time: 0, z: END_WALL_Z + .9 });
         sfx.intoEarth();
-      } else if (enemy.time > 4.5) { leave(); return; }
+      } else if (enemy.time > 7) { leave(); return; }
     } else {
       enemy.z = END_WALL_Z + .9 - enemy.time * .55;
       dirt.spill(dt, enemy.side * .55, END_WALL_Z + .25);
       if (enemy.time > SINK_SECONDS) { leave(); return; }
     }
     const sunk = enemy.mode === 'sink' ? enemy.time / SINK_SECONDS : 0;
-    const facing = enemy.mode !== 'here' && (enemy.mode !== 'come' || enemy.z > state.z) ? Math.PI : 0;
+    // só vira para o garimpeiro se a luz estiver acesa; no escuro, segue em frente
+    const ahead = enemy.z < state.z;
+    const facing = ahead && state.lamp && enemy.mode !== 'sink' && enemy.mode !== 'go' ? 0 : Math.PI;
     creature.root.position.set(enemy.side * .55, -sunk * sunk * 1.1, enemy.z);
-    creature.root.rotation.y += (facing - creature.root.rotation.y) * Math.min(1, dt * 4);   // vira sem estalo
-    // a cabeça procura o garimpeiro enquanto ele está do lado
-    const look = enemy.mode === 'here' ? Math.atan2(-enemy.side * .55, state.z - enemy.z) : 0;
-    creature.animate(dt, { mode: enemy.mode, look: Math.max(-1, Math.min(1, look)) });
+    creature.root.rotation.y += (facing - creature.root.rotation.y) * Math.min(1, dt * 1.8);
+    // quanto a cabeça precisa virar para encarar quem está na frente dele
+    const toward = Math.atan2(-creature.root.position.x, state.z - enemy.z) - creature.root.rotation.y;
+    const angle = Math.atan2(Math.sin(toward), Math.cos(toward));
+    const watch = state.lamp && Math.abs(angle) < .8;
+    creature.animate(dt, { mode: enemy.mode, watch, look: angle });
   }
 
   function leave() {

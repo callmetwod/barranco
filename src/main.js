@@ -18,7 +18,7 @@ function boot() {
 
   const creature = createCorpoSeco();
   creature.root.visible = false;
-  stage.scene.add(creature.root, creature.hair);
+  stage.scene.add(creature.root);
   buildDecor(stage.scene);
 
   const game = createGame({ veins, creature, dirt: createDirt(stage.scene) });
@@ -41,10 +41,9 @@ function boot() {
     game.update(dt, input);
     draw(dt, game.state);
     clock += dt;
-    creature.hair.visible = creature.root.visible;
     shadow();
     const state = game.state;
-    dust.update(clock, state ? state.z : -4, state ? state.face : 0, !state || state.lamp);
+    dust.update(clock, !state || state.lamp);
     stage.renderer.render(stage.scene, stage.camera);
   }
   showMenu(TITLE, [TAGLINE], game.start);
