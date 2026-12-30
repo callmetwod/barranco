@@ -1,0 +1,199 @@
+// Regras da partida: andar, cavar, barulho, respiração e o Corpo-seco.
+import { rnd } from './util.js';
+import { SEGMENTS, BREATH_SECONDS, segmentZ } from './config.js';
+import { initAudio, sfx, tone } from './audio.js';
+import { say, updateHud, setLampButton, hideMenu, showMenu, clearHud } from './ui.js';
+
+export function createGame({ veins, creature }) {
+  let state = null;
+  const projected = new THREE.Vector3();
+
+  function start() {
+    initAudio();
+    state = {
+      on: true, segment: 0, z: 0, face: 0, lamp: true, gold: 0, noise: 0, walk: null, swing: 0,
+      enemy: null, calm: 14, air: 1, holding: false, gasped: false, exposed: 0, time: 0,
+      dying: 0, drip: 3, seenBack: false, cause: '',
+    };
+    veins.forEach(v => { v.hits = 3; v.group.visible = true; v.group.scale.setScalar(1); });
+    creature.root.visible = false;
+    setLampButton(true);
+    hideMenu();
+    say('Toque no fundo escuro para avançar.', 5);
+  }
+
+  function end(title, lines) {
+    showMenu(title, lines, start);
+  }
+
+  function spawnEnemy() {
+    state.enemy = { z: state.z + 11, mode: 'come', time: 0, nextSound: 0, side: Math.random() < .5 ? -1 : 1 };
+    creature.root.visible = true;
+    say('…tem alguma coisa atrás de você.');
+    sfx.rattle(.12, state.face ? 0 : state.enemy.side);
+  }
+
+  function die(cause) {
+    if (!state.on) return;
+    Object.assign(state, { on: false, dying: 1.3, lamp: true, cause });
+    creature.root.visible = true;
+    clearHud();
+    sfx.scream();
+    if (navigator.vibrate) try { navigator.vibrate([80, 40, 200]); } catch (e) { /* sem vibração */ }
+    const gold = state.gold;
+    setTimeout(() => end('ELE TE ACHOU', [cause, `Ficaram ${gold} de ouro na mina.`]), 1400);
+  }
+
+  function step(direction) {
+    if (!state || !state.on || state.walk) return;
+    const next = state.segment + direction;
+    if (next < 0) {
+      state.on = false;
+      end('VOCÊ SAIU', [`Viu a luz do dia com <b>${state.gold}</b> de ouro.`]);
+      return;
+    }
+    if (next > SEGMENTS) { say('A mina desabou daqui para frente. Volte.'); return; }
+    const duration = 1.3 * (1 + Math.min(1, state.gold / 90));   // ouro pesa
+    state.walk = { from: state.z, to: segmentZ(next), time: 0, duration };
+    state.segment = next;
+    for (let k = 0; k < 4; k++) sfx.step(k * duration / 4);
+    state.noise += 8 + state.gold * .12;
+  }
+
+  function dig(vein) {
+    if (state.swing > 0) return;
+    state.swing = .45;
+    const current = state;
+    setTimeout(() => {
+      if (current !== state || !state.on) return;
+      sfx.pick();
+      vein.hits--;
+      state.gold += 10;
+      state.noise += 26;
+      vein.group.scale.setScalar(.55 + vein.hits * .15);
+      if (vein.hits <= 0) { vein.group.visible = false; say('Esse veio acabou.'); }
+    }, 150);
+  }
+
+  function tap(x, y, camera) {
+    if (!state || !state.on || state.walk) return;
+    const vein = veins[state.segment - 1];
+    if (vein && vein.hits > 0 && state.face === 0) {
+      projected.copy(vein.group.position).project(camera);
+      const sx = Math.max(30, Math.min(innerWidth - 30, (projected.x + 1) / 2 * innerWidth));
+      const sy = (1 - projected.y) / 2 * innerHeight;
+      if (projected.z < 1 && Math.hypot(x - sx, y - sy) < 85) { dig(vein); return; }
+    }
+    const inTunnel = Math.abs(x - innerWidth / 2) < innerWidth * .32 && y > innerHeight * .25 && y < innerHeight * .72;
+    if (inTunnel) step(state.face ? -1 : 1);
+  }
+
+  function turn() {
+    if (!state || !state.on || state.walk) return;
+    state.face ^= 1;
+    sfx.turn();
+    if (state.face && state.segment > 0 && !state.seenBack) { state.seenBack = true; say('Para sair, é por aqui.'); }
+  }
+
+  function toggleLamp() {
+    if (!state || !state.on) return;
+    initAudio();
+    state.lamp = !state.lamp;
+    setLampButton(state.lamp);
+    tone(state.lamp ? 700 : 300, 200, .08, 'square', .06);
+    if (!state.lamp && state.enemy) say('Segure o dedo na tela e não respire.');
+  }
+
+  function updateBreath(dt, input) {
+    const holding = input.holding();
+    if (holding && !state.holding) sfx.inhale();
+    state.holding = holding;
+    if (!holding) { state.air = Math.min(1, state.air + dt / 4); return; }
+    state.air -= dt / BREATH_SECONDS;
+    if (state.air <= 0) {
+      state.air = 0;
+      state.holding = false;
+      state.gasped = true;
+      input.cancelHold();
+      sfx.gasp();
+      say('Você puxou o ar alto demais.');
+    }
+  }
+
+  // O Corpo-seco vem de trás, ronda ao seu lado e segue para o fundo.
+  function updateEnemy(dt) {
+    const enemy = state.enemy;
+    enemy.time += dt;
+    enemy.nextSound -= dt;
+    const distance = Math.abs(enemy.z - state.z);
+    if (enemy.nextSound <= 0) {
+      const volume = Math.max(.04, .34 - distance * .028);
+      const pan = (state.face ? -1 : 1) * enemy.side * .6;
+      enemy.nextSound = Math.max(.5, distance * .13);
+      sfx.scrape(volume, pan);
+      if (Math.random() < .45) sfx.rattle(volume * .7, pan);
+      sfx.heart(Math.max(.08, .45 - distance * .035));
+    }
+    if (enemy.mode === 'come') {
+      enemy.z -= dt * (state.walk ? .6 : 1.35);
+      if (enemy.z - state.z < 1.4) { Object.assign(enemy, { mode: 'here', time: 0 }); state.exposed = 0; state.gasped = false; }
+    } else if (enemy.mode === 'here') {
+      enemy.z = state.z + 1.2 - enemy.time * .5;
+      let cause = null;
+      if (state.lamp) cause = 'Ele vai atrás de luz. Apague o lampião quando ouvir.';
+      else if (!state.holding) cause = 'Ele ouviu a sua respiração. Segure o dedo na tela.';
+      if (state.walk) cause = 'Ele ouviu os seus passos.';
+      if (state.gasped) { die('O ar acabou. Prenda só quando ele chegar perto.'); return; }
+      if (cause) {
+        state.exposed += dt * (state.lamp ? 1.3 : 1);
+        if (state.exposed > 1.5) { die(cause); return; }
+      }
+      if (enemy.time > 5) { Object.assign(enemy, { mode: 'go', time: 0 }); say('Ele passou…'); }
+    } else {
+      enemy.z -= dt * 1.8;
+      if (enemy.time > 4.5) {
+        state.enemy = null;
+        creature.root.visible = false;
+        state.noise = 0;
+        state.calm = rnd(12, 22);
+        return;
+      }
+    }
+    creature.root.position.set(enemy.side * .55, 0, enemy.z);
+    creature.root.rotation.y = enemy.mode === 'go' || enemy.z > state.z ? Math.PI : 0;
+    const w = state.time * 5, parts = creature.G;
+    parts.legL.rotation.x = Math.sin(w) * .5;
+    parts.legR.rotation.x = -Math.sin(w) * .5;
+    parts.armL.rotation.x = Math.sin(w * .6) * .3;
+    parts.armR.rotation.x = -Math.sin(w * .6) * .3;
+    parts.head.rotation.z = Math.sin(state.time * 2.3) * .3;
+  }
+
+  function update(dt, input) {
+    if (!state || !state.on) return;
+    state.time += dt;
+    updateBreath(dt, input);
+    if (state.walk) {
+      const walk = state.walk;
+      walk.time += dt;
+      const k = Math.min(1, walk.time / walk.duration);
+      state.z = walk.from + (walk.to - walk.from) * k;
+      if (k >= 1) state.walk = null;
+    }
+    state.swing = Math.max(0, state.swing - dt);
+    state.drip -= dt;
+    if (state.drip < 0) { state.drip = rnd(2, 7); sfx.drip(); }
+
+    if (state.enemy) updateEnemy(dt);
+    else {
+      state.noise = Math.max(0, state.noise - dt * .8);
+      if (state.segment > 0) {
+        state.calm -= dt;
+        if (state.noise > 55 || state.calm <= 0) spawnEnemy();
+      }
+    }
+    if (state.on) updateHud(dt, state);
+  }
+
+  return { start, update, tap, turn, toggleLamp, step, spawnEnemy, die, get state() { return state; } };
+}

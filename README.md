@@ -1,0 +1,53 @@
+# Barranco
+
+Terror em primeira pessoa numa mina de ouro abandonada no interior do Brasil.
+Roda no navegador do celular, sem instalar nada, e se joga com um dedo.
+
+> **Estado atual:** protótipo (0.1). Um trecho de mina, uma criatura e sons provisórios.
+
+## Como se joga
+
+Entre, pegue o ouro e saia vivo. Quanto mais fundo, mais ouro e mais longe da luz do dia.
+
+| Gesto | Ação |
+|---|---|
+| Toque no ouro | Cavar |
+| Toque no fundo escuro | Avançar um trecho |
+| Arraste para o lado | Olhar para trás |
+| Botão do lampião | Apagar ou acender |
+| Segurar o dedo | Prender a respiração |
+
+Não há armas. Barulho chama o que mora ali embaixo, e o jeito é apagar a luz e ficar quieto.
+Use fone de ouvido.
+
+No computador: `W` anda, `S` vira, `L` é o lampião e `espaço` prende o ar.
+
+## Ideias que guiam o projeto
+
+- **Celular fraco primeiro.** Câmera parada, paredes em um único desenho e nada de textura pesada.
+- **Um dedo.** Sem direcional na tela.
+- **Medo pelo som.** O que se ouve importa tanto quanto o que se vê.
+- **Cultura brasileira.** Garimpo e criaturas do folclore, como o Corpo-seco.
+
+## Rodando localmente
+
+Precisa de [Node.js](https://nodejs.org) 20 ou mais novo.
+
+```bash
+npm install
+npm start      # abre em http://localhost:8080
+npx playwright install chromium   # só na primeira vez
+npm test
+```
+
+## Tecnologia
+
+JavaScript puro (módulos ES), [Three.js](https://threejs.org) r128 e WebAudio. Não há etapa de build.
+Os modelos em voxel são gerados por código e, por enquanto, os sons também.
+A organização das pastas está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e os próximos passos, no [ROADMAP.md](ROADMAP.md).
+
+## Autoria
+
+Criado por [callmetwod](https://github.com/callmetwod), com ajuda de inteligência artificial no código e nos modelos.
+
+Todos os direitos reservados.

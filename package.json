@@ -1,0 +1,15 @@
+{
+  "name": "barranco",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Terror em primeira pessoa numa mina de ouro abandonada, no navegador.",
+  "type": "module",
+  "scripts": {
+    "start": "node tests/server.mjs",
+    "test": "node --test tests/smoke.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "three": "0.128.0"
+  }
+}

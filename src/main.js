@@ -1,0 +1,52 @@
+import { $ } from './util.js';
+import { createScene } from './scene.js';
+import { buildMine } from './world/mine.js';
+import { createHands } from './world/hands.js';
+import { createCorpoSeco } from './models/corpo-seco.js';
+import { createInput } from './input.js';
+import { createGame } from './game.js';
+import { createView } from './render.js';
+import { showMenu } from './ui.js';
+
+function boot() {
+  const stage = createScene($('view'));
+  const { veins } = buildMine(stage.scene);
+  const hands = createHands(stage.camera);
+
+  const creature = createCorpoSeco();
+  creature.root.scale.setScalar(1.15);
+  creature.root.visible = false;
+  stage.scene.add(creature.root);
+
+  const game = createGame({ veins, creature });
+  const input = createInput($('view'), {
+    onTap: (x, y) => game.tap(x, y, stage.camera),
+    onSwipe: game.turn,
+    onToggleLamp: game.toggleLamp,
+    onStep: () => game.state && game.step(game.state.face ? -1 : 1),
+  });
+  $('lamp').onclick = game.toggleLamp;
+  const draw = createView(stage, hands, creature);
+
+  let last = performance.now();
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+    game.update(dt, input);
+    draw(dt, game.state);
+    stage.renderer.render(stage.scene, stage.camera);
+  }
+  showMenu('BARRANCO', ['Pegue o ouro e saia vivo.'], game.start);
+  requestAnimationFrame(loop);
+
+  // usado pelos testes automáticos
+  if (location.search.includes('test')) window.__game = game;
+}
+
+try {
+  boot();
+} catch (error) {
+  $('panel').textContent = 'Não foi possível abrir o jogo neste aparelho.';
+  throw error;
+}

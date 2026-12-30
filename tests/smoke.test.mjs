@@ -1,0 +1,48 @@
+// Teste de fumaça: o jogo abre, anda, cava, sobrevive escondido e sai.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { serve } from './server.mjs';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+
+test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
+  const server = await serve();
+  let browser;
+  try {
+    browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+    const page = await browser.newPage({ viewport: { width: 390, height: 780 } });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route('**/three.min.js', r => r.fulfill({ path: require.resolve('three/build/three.min.js'), contentType: 'text/javascript' }));
+    await page.goto(`http://127.0.0.1:${server.address().port}/?test`);
+    await page.getByText('Entrar na mina').click();
+    const state = () => page.evaluate(() => window.__game.state);
+
+    await page.mouse.click(195, 370);                       // avança
+    await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
+    await page.mouse.click(345, 420);                       // cava
+    await page.waitForFunction(() => window.__game.state.gold === 10);
+
+    await page.evaluate(() => { window.__game.spawnEnemy(); window.__game.state.enemy.z = window.__game.state.z + 2; });
+    await page.locator('#lamp').click();                    // apaga
+    await page.mouse.move(195, 300);
+    await page.mouse.down();                                // prende o ar
+    await page.waitForFunction(() => window.__game.state.enemy?.mode === 'go', null, { timeout: 30_000 });
+    await page.mouse.up();
+    assert.equal((await state()).on, true, 'deveria ter sobrevivido escondido');
+    assert.equal((await state()).segment, 1, 'segurar o dedo não pode contar como toque');
+
+    await page.keyboard.press('s');                         // vira para a saída
+    await page.keyboard.press('w');
+    await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 0);
+    await page.keyboard.press('w');
+    await page.getByText('VOCÊ SAIU').waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    server.closeAllConnections();
+    server.close();
+  }
+});
