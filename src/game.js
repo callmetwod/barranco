@@ -1,6 +1,8 @@
 // Regras da partida: andar, cavar, barulho, respiração e o Corpo-seco.
 import { rnd } from './util.js';
-import { SEGMENTS, BREATH_SECONDS, segmentZ } from './config.js';
+import {
+  SEGMENTS, BREATH_SECONDS, MINE_AIR_SECONDS, MINE_AIR_RECOVERY, BAD_AIR, segmentZ,
+} from './config.js';
 import { initAudio, sfx, tone } from './audio.js';
 import { say, updateHud, setLampButton, hideMenu, showMenu, clearHud } from './ui.js';
 
@@ -14,6 +16,7 @@ export function createGame({ veins, creature }) {
       on: true, segment: 0, z: 0, face: 0, lamp: true, gold: 0, noise: 0, walk: null, swing: 0,
       enemy: null, calm: 14, air: 1, holding: false, gasped: false, exposed: 0, time: 0,
       dying: 0, drip: 3, seenBack: false, cause: '',
+      mineAir: 1, cough: 0, coughing: 0, warned: false,
     };
     veins.forEach(v => { v.hits = 3; v.group.visible = true; v.group.scale.setScalar(1); });
     creature.root.visible = false;
@@ -42,6 +45,30 @@ export function createGame({ veins, creature }) {
     if (navigator.vibrate) try { navigator.vibrate([80, 40, 200]); } catch (e) { /* sem vibração */ }
     const gold = state.gold;
     setTimeout(() => end('ELE TE ACHOU', [cause, `Ficaram ${gold} de ouro na mina.`]), 1400);
+  }
+
+  // Quanto mais fundo e mais tempo, pior o ar. Não há barra: a chama e a tosse avisam.
+  function updateMineAir(dt) {
+    state.coughing = Math.max(0, state.coughing - dt);
+    if (state.segment === 0) {
+      state.mineAir = Math.min(1, state.mineAir + dt / MINE_AIR_RECOVERY);
+      return;
+    }
+    state.mineAir = Math.max(0, state.mineAir - dt * (.4 + .2 * state.segment) / MINE_AIR_SECONDS);
+    if (state.mineAir <= 0) { faint(); return; }
+    if (state.mineAir >= BAD_AIR) return;
+    if (!state.warned) { state.warned = true; say('A chama está estranha…', 4); }
+    state.cough -= dt;
+    if (state.cough > 0 || state.holding) return;   // prendendo o ar, ele segura a tosse
+    state.cough = 2.5 + state.mineAir * 12 + rnd(0, 1.5);
+    state.coughing = .5;
+    state.noise += 7;
+    sfx.cough();
+  }
+
+  function faint() {
+    state.on = false;
+    end('VOCÊ APAGOU', ['O ar da mina acabou. Quando a chama azular, volte.', `Ficaram ${state.gold} de ouro lá dentro.`]);
   }
 
   function step(direction) {
@@ -109,7 +136,7 @@ export function createGame({ veins, creature }) {
     if (holding && !state.holding) sfx.inhale();
     state.holding = holding;
     if (!holding) { state.air = Math.min(1, state.air + dt / 4); return; }
-    state.air -= dt / BREATH_SECONDS;
+    state.air -= dt / (BREATH_SECONDS * (.6 + .4 * state.mineAir));
     if (state.air <= 0) {
       state.air = 0;
       state.holding = false;
@@ -173,6 +200,8 @@ export function createGame({ veins, creature }) {
     if (!state || !state.on) return;
     state.time += dt;
     updateBreath(dt, input);
+    updateMineAir(dt);
+    if (!state.on) return;
     if (state.walk) {
       const walk = state.walk;
       walk.time += dt;

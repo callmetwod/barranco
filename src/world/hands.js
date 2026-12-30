@@ -13,7 +13,7 @@ export function createHands(camera) {
     box(.28, .045, .045, 0x9a9da4, 0, .21, 0),
     box(.08, .1, .09, 0x8a5436, 0, -.13, .01),
   );
-  const flame = box(.035, .06, .035, 0xffd27a, -.2, -.33, -.62, true);
-  camera.add(pickaxe, flame, box(.09, .02, .09, 0x3a2e22, -.2, -.28, -.62), box(.09, .02, .09, 0x3a2e22, -.2, -.38, -.62));
+  const flame = box(.035, .06, .035, 0xffd27a, -.13, -.33, -.62, true);
+  camera.add(pickaxe, flame, box(.09, .02, .09, 0x3a2e22, -.13, -.28, -.62), box(.09, .02, .09, 0x3a2e22, -.13, -.38, -.62));
   return { pickaxe, flame };
 }

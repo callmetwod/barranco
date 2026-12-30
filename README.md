@@ -18,6 +18,7 @@ Entre, pegue o ouro e saia vivo. Quanto mais fundo, mais ouro e mais longe da lu
 | Segurar o dedo | Prender a respiração |
 
 Não há armas. Barulho chama o que mora ali embaixo, e o jeito é apagar a luz e ficar quieto.
+O ar lá embaixo acaba. Não há barra: fique de olho na chama.
 Use fone de ouvido.
 
 No computador: `W` anda, `S` vira, `L` é o lampião e `espaço` prende o ar.

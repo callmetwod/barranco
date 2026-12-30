@@ -9,7 +9,7 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 - [x] Controles de um dedo
 - [x] Primeira criatura: Corpo-seco
 - [x] Prender a respiração e apagar o lampião
-- [ ] Ar da mina: a chama do lampião avisa quando está acabando
+- [x] Ar da mina: a chama do lampião avisa quando está acabando
 - [ ] O personagem sente o tempo lá embaixo (tosse, olhos pesando)
 - [ ] Começo calmo, com a tensão subindo aos poucos
 - [ ] Morrer por erro: pânico, falta de ar, desabamento

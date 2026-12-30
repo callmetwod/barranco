@@ -34,11 +34,21 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     assert.equal((await state()).on, true, 'deveria ter sobrevivido escondido');
     assert.equal((await state()).segment, 1, 'segurar o dedo não pode contar como toque');
 
+    await page.getByText('Ouro 10').waitFor();
+    await page.evaluate(() => { window.__game.state.mineAir = .2; });
+    await page.waitForFunction(() => window.__game.state.cough > 0);   // ar ruim faz tossir
+
     await page.keyboard.press('s');                         // vira para a saída
     await page.keyboard.press('w');
     await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 0);
     await page.keyboard.press('w');
     await page.getByText('VOCÊ SAIU').waitFor();
+
+    await page.getByText('Entrar na mina').click();         // nova partida: fica sem ar
+    await page.keyboard.press('w');
+    await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
+    await page.evaluate(() => { window.__game.state.mineAir = .001; });
+    await page.getByText('VOCÊ APAGOU').waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
