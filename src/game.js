@@ -2,6 +2,7 @@
 import { rnd } from './util.js';
 import {
   SEGMENTS, BREATH_SECONDS, MINE_AIR_SECONDS, MINE_AIR_RECOVERY, BAD_AIR, segmentZ,
+  FIRST_VISIT, CALM_AFTER_VISIT, NOISE_LIMIT, VEINS_PER_RUN, VEIN_HITS, GOLD_PER_HIT,
 } from './config.js';
 import { initAudio, loadSounds } from './audio.js';
 import { sfx, FILES } from './content/sons.js';
@@ -17,14 +18,27 @@ export function createGame({ veins, creature }) {
     loadSounds(FILES);
     state = {
       on: true, segment: 0, z: 0, face: 0, lamp: true, gold: 0, noise: 0, walk: null, swing: 0,
-      enemy: null, calm: 14, air: 1, holding: false, gasped: false, exposed: 0, time: 0,
+      enemy: null, calm: FIRST_VISIT, visits: 0, air: 1, holding: false, gasped: false, exposed: 0, time: 0,
       dying: 0, held: 0, seenBack: false, cause: '',
       mineAir: 1, cough: 0, coughing: 0, warned: false, felt: false,
     };
-    veins.forEach(v => { v.hits = 3; v.group.visible = true; v.group.scale.setScalar(1); });
+    hideGold();
     creature.root.visible = false;
     hideMenu();
     say(SAY.start, 5);
+  }
+
+  // cada descida sorteia onde há ouro, e quanto
+  function hideGold() {
+    const whole = ([min, max]) => min + Math.floor(Math.random() * (max - min + 1));
+    const order = veins.map((v, i) => i).sort(() => Math.random() - .5);
+    const chosen = order.slice(0, whole(VEINS_PER_RUN));
+    veins.forEach((vein, i) => {
+      vein.hits = chosen.includes(i) ? whole(VEIN_HITS) : 0;
+      vein.grams = () => whole(GOLD_PER_HIT);
+      vein.group.visible = vein.hits > 0;
+      vein.group.scale.setScalar(.55 + vein.hits * .15);
+    });
   }
 
   function hush() {
@@ -40,6 +54,7 @@ export function createGame({ veins, creature }) {
   }
 
   function spawnEnemy() {
+    state.visits++;
     state.enemy = { z: state.z + 11, mode: 'come', time: 0, nextSound: 0, side: Math.random() < .5 ? -1 : 1 };
     // posiciona antes de mostrar, para ele não piscar onde estava da última vez
     creature.root.position.set(state.enemy.side * .55, 0, state.enemy.z);
@@ -114,7 +129,7 @@ export function createGame({ veins, creature }) {
       if (current !== state || !state.on) return;
       sfx.pick();
       vein.hits--;
-      state.gold += 10;
+      state.gold += vein.grams();
       state.noise += 26;
       vein.group.scale.setScalar(.55 + vein.hits * .15);
       if (vein.hits <= 0) { vein.group.visible = false; say(SAY.veinEmpty); }
@@ -216,7 +231,7 @@ export function createGame({ veins, creature }) {
         hush();
         creature.root.visible = false;
         state.noise = 0;
-        state.calm = rnd(12, 22);
+        state.calm = rnd(...CALM_AFTER_VISIT);
         return;
       }
     }
@@ -252,11 +267,12 @@ export function createGame({ veins, creature }) {
       state.noise = Math.max(0, state.noise - dt * .8);
       if (state.segment > 0) {
         state.calm -= dt;
-        if (state.noise > 55 || state.calm <= 0) spawnEnemy();
+        const limit = NOISE_LIMIT[Math.min(state.visits, NOISE_LIMIT.length - 1)];
+        if (state.noise > limit || state.calm <= 0) spawnEnemy();
       }
     }
     if (state.on) updateHud(dt, state);
   }
 
-  return { start, update, tap, turn, toggleLamp, step, spawnEnemy, die, get state() { return state; } };
+  return { veins, start, update, tap, turn, toggleLamp, step, spawnEnemy, die, get state() { return state; } };
 }

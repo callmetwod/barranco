@@ -25,15 +25,21 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
 
     await page.mouse.click(195, 370);                       // avança
     await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
+    // o ouro é sorteado: para o teste, põe um veio no primeiro trecho
+    await page.evaluate(() => {
+      const vein = window.__game.veins[0];
+      Object.assign(vein, { hits: 2, grams: () => 7 });
+      vein.group.visible = true;
+    });
     await page.mouse.click(345, 420);                       // cava
-    await page.waitForFunction(() => window.__game.state.gold === 10 && window.__game.state.swing === 0);
+    await page.waitForFunction(() => window.__game.state.gold === 7 && window.__game.state.swing === 0);
 
     await page.evaluate(() => { window.__game.spawnEnemy(); window.__game.state.enemy.z = window.__game.state.z + 2; });
     await page.mouse.click(83, 660);                        // toca no lampião: apaga
     assert.equal((await state()).lamp, false);
     await page.mouse.click(345, 420);                       // no escuro não dá para cavar
     await page.getByText('Não dá pra cavar no escuro.').waitFor();
-    assert.equal((await state()).gold, 10);
+    assert.equal((await state()).gold, 7);
     await page.mouse.move(195, 300);
     await page.mouse.down();                                // prende o ar
     await page.waitForFunction(() => window.__game.state.enemy?.mode === 'go', null, { timeout: 30_000 });
@@ -41,7 +47,7 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     assert.equal((await state()).on, true, 'deveria ter sobrevivido escondido');
     assert.equal((await state()).segment, 1, 'segurar o dedo não pode contar como toque');
 
-    await page.getByText('Ouro 10').waitFor();
+    await page.getByText('Ouro 0,7 g').waitFor();
     await page.evaluate(() => { window.__game.state.mineAir = .2; });
     await page.waitForFunction(() => window.__game.state.cough > 0);   // ar ruim faz tossir
 

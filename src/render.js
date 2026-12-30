@@ -33,7 +33,7 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     // lampião apagado = breu total: só sobram os olhos
     const dark = !state.lamp && state.dying <= 0;
     ambient.intensity = dark ? 0 : .1;
-    hands.pickaxe.visible = hands.lamp.visible = !dark;
+    hands.pickaxe.visible = hands.lamp.visible = !dark && state.dying <= 0;   // no susto, só ele
     if (dark) { exit.visible = false; gold.emissive.setHex(0); } else gold.emissive.copy(goldShine);
 
     const flicker = 1 + Math.sin(time * 13) * .05 + Math.sin(time * 29) * .04;
@@ -55,7 +55,7 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     if (state.dying > 0) {   // o bicho na sua cara
       state.dying -= dt;
       const direction = state.face ? 1 : -1;
-      creature.root.position.set(0, .22 + rnd(-.02, .02), state.z + direction * .95);
+      creature.root.position.set(0, .4 + rnd(-.02, .02), state.z + direction * 1.05);
       creature.root.rotation.y = state.face ? Math.PI : 0;
       creature.G.head.rotation.z = rnd(-.2, .2);
       lantern.intensity = 2.2;

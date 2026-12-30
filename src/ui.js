@@ -1,5 +1,5 @@
 import { $ } from './util.js';
-import { WARNING, ENTER } from './content/textos.js';
+import { WARNING, ENTER, grams } from './content/textos.js';
 
 let messageTime = 0;
 
@@ -11,7 +11,7 @@ export function say(text, seconds = 3) {
 export function updateHud(dt, state) {
   messageTime -= dt;
   if (messageTime <= 0) $('msg').textContent = '';
-  $('gold').textContent = 'Ouro ' + state.gold;
+  $('gold').textContent = 'Ouro ' + grams(state.gold);
   $('air').style.opacity = state.holding || state.air < 1 ? 1 : 0;
   $('air').firstElementChild.style.width = state.air * 100 + '%';
 }

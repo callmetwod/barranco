@@ -59,11 +59,11 @@ function buildExit(scene) {
 
 function buildVeins(scene) {
   const gold = new THREE.MeshLambertMaterial({ color: 0xffc93a, emissive: 0x3a2600 });
-  const nugget = new THREE.BoxGeometry(.13, .13, .13);
+  const nugget = new THREE.BoxGeometry(.075, .075, .075);
   const veins = [];
   for (let i = 1; i <= SEGMENTS; i++) {
     const group = new THREE.Group();
-    for (let k = 0; k < 14; k++) {
+    for (let k = 0; k < 7; k++) {
       const block = new THREE.Mesh(nugget, gold);
       block.position.set(rnd(-.06, .06), rnd(-.3, .3), rnd(-.35, .35));
       group.add(block);

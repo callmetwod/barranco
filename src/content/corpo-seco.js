@@ -1,29 +1,117 @@
 // Corpo-seco do Barranco. Conteúdo do jogo: não é coberto pela licença MIT (veja LICENSE-CONTEUDO.md).
-import { ell, cap, paint } from '../voxel.js';
+// Da lenda: ruim demais, nem a terra o aceitou. O corpo secou, e unhas e cabelo nunca pararam de crescer.
+import { ell, cap, paint, hash } from '../voxel.js';
 import { rig } from '../models/rig.js';
 
-const DRY = 0x7c7360, DRY2 = 0x4e4638, BLOOD = 0x8a0f0c, DARK = 0x140c08;
+const SKIN = 0x6e5a45, DEEP = 0x3b2c22, BONE = 0xb5a585, NAIL = 0x9c8a5e;
+const HAIR = 0x17110d, CLAY = 0x7a3118, ROOT = 0x3d2815, CLOTH = 0x2c2a26, DARK = 0x0a0605;
+
+const EYE = { x: 3.6, y: 65.5, z: 33 };
+const HEAD = [0, 66, 14];   // pivô da cabeça
 
 // Os olhos não recebem luz nem neblina: aparecem mesmo no breu.
-function addEyes(head) {
-  const geometry = new THREE.BoxGeometry(.05, .035, .02);
+function addEyes(head, scale) {
+  const geometry = new THREE.BoxGeometry(2 * scale, 1.6 * scale, scale);
   const material = new THREE.MeshBasicMaterial({ color: 0xff2a14, fog: false });
   for (const side of [-1, 1]) {
     const eye = new THREE.Mesh(geometry, material);
-    eye.position.set(side * .054, .148, .205);
+    eye.position.set(side * EYE.x * scale, (EYE.y - HEAD[1]) * scale, (EYE.z - HEAD[2]) * scale);
     head.add(eye);
   }
 }
 
+// Mecha de cabelo: fios finos que caem, cada um de um tamanho.
+function hair(x, y, z, length, seed) {
+  const drop = length * (.6 + hash(seed, 3, 7) * .7);
+  return cap([x, y, z], [x * 1.25, y - drop, z - 3 + hash(seed, 5, 1) * 5], 1.3, .8, HAIR);
+}
+
+// Dedos compridos terminando em unhas que arrastam no chão.
+function hand(x, y, z, side) {
+  const shapes = [ell([x, y, z], [3, 2.6, 3], DEEP)];
+  for (let k = -1; k <= 1; k++) {
+    const knuckle = [x + side * k * 3.2, y - 6, z + 4 + (k ? 0 : 1.5)];
+    const tip = [x + side * k * 4.8, Math.max(1, y - 17 + Math.abs(k) * 2), z + 8 + (k ? 0 : 3)];
+    shapes.push(cap([x, y, z], knuckle, 1.5, 1.1, SKIN), cap(knuckle, tip, 1.2, .7, NAIL));
+  }
+  return shapes;
+}
+
+// Um braço é mais comprido que o outro: nada nele está no lugar.
+function arm(side, reach) {
+  const shoulder = [side * 10, 66, 5], elbow = [side * 20, 41 - reach, -1], wrist = [side * 17, 20 - reach, 13];
+  return [shoulder, [
+    cap(shoulder, elbow, 3.2, 1.8, SKIN), ell(elbow, [2.6, 2.6, 2.6], BONE),
+    cap(elbow, wrist, 2, 1.4, SKIN), paint(ell(wrist, [4, 8, 6], DEEP)),
+    ...hand(...wrist, side),
+  ]];
+}
+
+// Perna dobrada como de quem morreu encolhido, com barro vermelho até a canela.
+function leg(side) {
+  const hip = [side * 5.5, 37, -3], knee = [side * 10, 23, 9], heel = [side * 8, 9, -6], foot = [side * 9, 2, 3];
+  return [hip, [
+    cap(hip, knee, 3.4, 2.2, SKIN), ell(knee, [2.8, 2.8, 2.8], BONE),
+    cap(knee, heel, 2.2, 1.5, SKIN), cap(heel, foot, 1.7, 2, SKIN),
+    cap(foot, [side * 12, 1, 11], 1.3, .6, NAIL), cap(foot, [side * 6, 1, 11], 1.3, .6, NAIL),
+    cap(hip, [side * 9, 26, 6], 4.2, 3, CLOTH),                  // o que sobrou da calça
+    paint(ell([side * 9, 4, 0], [9, 11, 14], CLAY)),
+  ]];
+}
+
+function body() {
+  const shapes = [
+    ell([0, 38, -3], [8, 5, 5.5], DEEP),
+    cap([0, 38, -3], [0, 50, -2], 3.2, 3.2, DEEP),             // cintura só de espinha
+    ell([0, 58, 1], [11, 12, 8], SKIN),
+    ell([0, 67, 2], [12, 7, 9], SKIN),                         // corcunda
+    paint(ell([0, 52, 10], [6, 11, 6], DARK)),                 // o oco do peito
+  ];
+  for (let k = 0; k < 4; k++) {                                // costelas
+    const y = 49 + k * 4.6;
+    shapes.push(cap([-10, y + 1.5, 4], [-3, y, 9], 1.1, .9, BONE), cap([10, y + 1.5, 4], [3, y, 9], 1.1, .9, BONE));
+  }
+  for (let k = 0; k < 7; k++) {                                // vértebras saltadas
+    const y = 44 + k * 4.6, z = -4 - Math.sin(k / 6 * Math.PI) * 4.5;
+    shapes.push(cap([0, y, z], [0, y + 2.5, z - 3.5], 1.7, .8, BONE));
+  }
+  // raízes que saem das costas: a terra tentou engolir e cuspiu
+  shapes.push(
+    cap([-6, 66, -5], [-17, 80, -11], 2, .8, ROOT), cap([-12, 74, -8], [-13, 85, -6], 1.1, .7, ROOT),
+    cap([7, 62, -6], [16, 72, -15], 1.8, .7, ROOT), cap([3, 70, -5], [6, 83, -13], 1.4, .7, ROOT),
+    paint(ell([-9, 57, 0], [6, 7, 9], CLAY)), paint(ell([8, 40, -3], [5, 6, 6], CLAY)),
+  );
+  return [[0, 38, -3], shapes];
+}
+
+// A cabeça pende para a frente, abaixo dos ombros, com o queixo solto.
+function head() {
+  const shapes = [
+    cap([0, 67, 8], [0, 65, 22], 3, 2.6, DEEP),                // pescoço esticado
+    ell([0, 66, 25], [7.5, 8, 7.5], SKIN),
+    paint(ell([0, 69, 31], [7, 5, 4], BONE)),                  // o osso aparecendo na testa e na face
+    paint(ell([-EYE.x, EYE.y, 32], [2.8, 2.6, 4], DARK)), paint(ell([EYE.x, EYE.y, 32], [2.8, 2.6, 4], DARK)),
+    paint(ell([0, 62, 32], [1.3, 1.8, 3], DARK)),              // nariz que não há
+    cap([-4.5, 58, 24], [0, 49, 30], 1.8, 1.6, SKIN), cap([4.5, 58, 24], [0, 49, 30], 1.8, 1.6, SKIN), // queixo caído
+    ell([0, 55, 25], [4, 5, 3], DARK),                         // goela
+    ell([0, 72, 23], [8.2, 4.5, 8], HAIR),
+  ];
+  for (const x of [-3.2, -1.1, 1.1, 3.2]) {                    // dentes
+    shapes.push(cap([x, 60, 31], [x, 57.5, 31], .8, .6, BONE), cap([x * .6, 50.5, 31], [x * .6, 53, 31.5], .7, .5, BONE));
+  }
+  const locks = [[-7.5, 70, 27, 22], [-8, 71, 22, 34], [-6, 73, 18, 40], [-2, 74, 17, 38], [2.5, 74, 17, 42],
+    [6, 73, 18, 36], [8, 71, 23, 30], [7.5, 69, 28, 17], [-5, 72, 30, 11], [-1.8, 73, 31, 7]];
+  locks.forEach(([x, y, z, length], i) => shapes.push(hair(x, y, z, length, i)));
+  return [HEAD, shapes];
+}
+
 export function createCorpoSeco() {
   const model = rig({
-  legL:[[-7,38,0],[cap([-6,38,0],[-9,20,4],3.5,2.6,DRY),cap([-9,20,4],[-8,4,0],2.6,2.2,DRY),ell([-8,3,4],[4,3,8],DRY2)]],
-  legR:[[7,38,0],[cap([6,38,0],[9,20,4],3.5,2.6,DRY),cap([9,20,4],[8,4,0],2.6,2.2,DRY),ell([8,3,4],[4,3,8],DRY2)]],
-  body:[[0,38,0],[cap([0,38,0],[0,58,7],6,10,DRY),ell([0,38,0],[9,6,7],DRY2),paint(ell([0,47,12],[11,1,8],DRY2)),paint(ell([0,52,13],[12,1,8],DRY2)),paint(ell([0,57,15],[12,1,8],DRY2)),paint(ell([6,50,10],[4,7,8],BLOOD))]],
-  armL:[[-11,58,6],[cap([-11,58,6],[-18,44,16],2.8,2,DRY),cap([-18,44,16],[-14,36,30],2,1.6,DRY),ell([-14,36,32],[3.5,2,4],DRY2)]],
-  armR:[[11,58,6],[cap([11,58,6],[18,44,16],2.8,2,DRY),cap([18,44,16],[14,36,30],2,1.6,DRY),ell([14,36,32],[3.5,2,4],DRY2)]],
-  head:[[0,62,9],[ell([0,71,11],[10,11,10],DRY),paint(ell([-4,73,20],[3.4,3,5],DARK)),paint(ell([4,73,20],[3.4,3,5],DARK)),paint(ell([0,64,19],[5,2.5,6],DARK)),paint(ell([2,79,13],[7,4,8],DRY2))]]
-});
-  addEyes(model.G.head);
+    legL: leg(-1), legR: leg(1),
+    body: body(),
+    armL: arm(-1, 3), armR: arm(1, 0),
+    head: head(),
+  }, 64);
+  addEyes(model.G.head, .0135);
   return model;
 }

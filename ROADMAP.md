@@ -23,7 +23,7 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 - [ ] Modelo do lampião com animação ao acender
 - [ ] Mãos com picareta e lampião de verdade
 - [ ] Sons polidos (bancos livres ou gerados), com créditos
-- [ ] Corpo-seco refeito
+- [x] Corpo-seco refeito
 - [ ] Teste de desempenho em celular fraco
 
 ## 4. Produção

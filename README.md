@@ -7,7 +7,7 @@ Roda no navegador do celular, sem instalar nada, e se joga com um dedo.
 
 ## Como se joga
 
-Entre, pegue o ouro e saia vivo. Quanto mais fundo, mais ouro e mais longe da luz do dia.
+Entre, pegue o ouro e saia vivo. Ouro é raro, e quanto mais fundo, mais longe da luz do dia.
 
 | Gesto | Ação |
 |---|---|

@@ -30,11 +30,14 @@ export const DEATH = {
   gasp: 'O ar acabou. Prenda só quando ele chegar perto.',
 };
 
+// o ouro é contado em décimos de grama
+export const grams = value => `${(value / 10).toFixed(1).replace('.', ',')} g`;
+
 export const ENDING = {
-  caught: gold => ({ title: 'ELE TE ACHOU', line: `Ficaram ${gold} de ouro na mina.` }),
+  caught: gold => ({ title: 'ELE TE ACHOU', line: `Ficaram ${grams(gold)} de ouro na mina.` }),
   fainted: gold => ({
     title: 'VOCÊ APAGOU',
-    lines: ['O ar da mina acabou. Quando a chama azular, volte.', `Ficaram ${gold} de ouro lá dentro.`],
+    lines: ['O ar da mina acabou. Quando a chama azular, volte.', `Ficaram ${grams(gold)} de ouro lá dentro.`],
   }),
-  escaped: gold => ({ title: 'VOCÊ SAIU', lines: [`Viu a luz do dia com <b>${gold}</b> de ouro.`] }),
+  escaped: gold => ({ title: 'VOCÊ SAIU', lines: [`Viu a luz do dia com <b>${grams(gold)}</b> de ouro.`] }),
 };

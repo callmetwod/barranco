@@ -7,3 +7,13 @@ export const BAD_AIR = .6;           // abaixo disso a chama e o corpo começam 
 export const HOLD_DELAY_MS = 260;  // a partir daqui o toque vira "segurar"
 export const SWIPE_PX = 55;        // arrasto para olhar para trás
 export const segmentZ = i => -i * SEGMENT_LENGTH;
+
+// O bicho: demora a aparecer no começo e vai ficando mais atento a cada visita.
+export const FIRST_VISIT = 45;              // segundos dentro da mina até a primeira visita
+export const CALM_AFTER_VISIT = [30, 50];   // sossego entre uma visita e outra
+export const NOISE_LIMIT = [95, 75, 60];    // barulho que chama: 1ª, 2ª, 3ª em diante
+
+// Ouro é raro. As quantidades são em décimos de grama.
+export const VEINS_PER_RUN = [1, 3];        // quantos trechos têm ouro
+export const VEIN_HITS = [1, 3];            // picaretadas que o veio aguenta
+export const GOLD_PER_HIT = [2, 8];         // 0,2 g a 0,8 g
