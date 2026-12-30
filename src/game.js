@@ -237,7 +237,7 @@ export function createGame({ veins, creature }) {
     }
     state.swing = Math.max(0, state.swing - dt);
     ambience = ambience || sfx.ambience();
-    if (ambience) ambience.set(.3);
+    if (ambience) ambience.set(.09);
 
     if (state.enemy) updateEnemy(dt);
     else {
