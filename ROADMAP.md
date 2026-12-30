@@ -14,6 +14,7 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 - [ ] Começo calmo, com a tensão subindo aos poucos
 - [ ] Morrer por erro: pânico, falta de ar, desabamento
 - [ ] Decisão de "mais um trecho ou voltar?" que pese de verdade
+- [ ] Equilibrar o ganho de ouro
 
 ## 3. Fatia vertical (um trecho com qualidade final)
 - [ ] Caverna mais detalhada (voxel até 4x)
@@ -29,6 +30,9 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 - [ ] Novas criaturas, cada uma com sua regra
 - [ ] Mais trechos e variações da mina
 - [ ] Progressão entre partidas
+- [ ] Mercador que compra o ouro, com mercado em alta e em baixa
+- [ ] Evento aleatório: fiscalização apreende o ouro e aplica multa
+- [ ] O garimpeiro adoece e precisa comprar remédio para continuar
 - [ ] Achados deixados por outros jogadores (assíncrono)
 
 ## 5. Beta
