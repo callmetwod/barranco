@@ -18,7 +18,10 @@ export const sfx = {
   pick() { play(pickOne('picareta', 0, 5), { volume: .8, rate: rnd(.92, 1.05) }); },
   step(delay) { play(pickOne('passo', 0, 5), { volume: .45, rate: rnd(.8, .95), delay }); },
   turn() { play('virar', { volume: .5 }); },
-  lampOn() { play('fosforo', { volume: .7 }); },
+  lighter(seconds) {   // dois riscos da pedra e a chama pegando
+    for (const at of [.28, .45]) play('picareta-0', { volume: .16, rate: 2.7, delay: at * seconds });
+    play('fosforo', { volume: .7, delay: .48 * seconds });
+  },
   creatureSteps(volume, pan) {   // um passo pesado, depois o outro pé arrastando
     play(pickOne('passo', 0, 5), { volume: volume * 2.5, pan, rate: rnd(.5, .58) });
     play('arrasto', { volume: volume * 2, pan, rate: rnd(.62, .75), delay: .42 });

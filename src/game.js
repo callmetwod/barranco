@@ -2,13 +2,14 @@
 import { rnd } from './util.js';
 import {
   SEGMENTS, END_WALL_Z, BREATH_SECONDS, MINE_AIR_SECONDS, MINE_AIR_RECOVERY, BAD_AIR, segmentZ,
-  FIRST_VISIT, CALM_AFTER_VISIT, NOISE_LIMIT, VEINS_PER_RUN, VEIN_HITS, GOLD_PER_HIT,
+  LIGHT_SECONDS, FIRST_VISIT, CALM_AFTER_VISIT, NOISE_LIMIT, VEINS_PER_RUN, VEIN_HITS, GOLD_PER_HIT,
 } from './config.js';
 import { initAudio, loadSounds } from './audio.js';
 import { sfx, FILES } from './content/sons.js';
 import { SAY, NEAR, DEATH, ENDING } from './content/textos.js';
 import { say, updateHud, hideMenu, showMenu, clearHud } from './ui.js';
 
+const smooth = k => k * k * (3 - 2 * k);
 const SINK_SECONDS = 2.4;   // quanto ele leva para sumir na parede
 
 export function createGame({ veins, creature, dirt }) {
@@ -19,7 +20,7 @@ export function createGame({ veins, creature, dirt }) {
     initAudio();
     loadSounds(FILES);
     state = {
-      on: true, segment: 0, z: 0, face: 0, lamp: true, gold: 0, noise: 0, walk: null, swing: 0,
+      on: true, segment: 0, z: 0, face: 0, lamp: true, lighting: 0, gold: 0, noise: 0, walk: null, swing: 0,
       enemy: null, calm: FIRST_VISIT, visits: 0, air: 1, holding: false, gasped: false, exposed: 0, time: 0,
       dying: 0, held: 0, seenBack: false, cause: '',
       mineAir: 1, cough: 0, coughing: 0, warned: false, felt: false,
@@ -70,7 +71,7 @@ export function createGame({ veins, creature, dirt }) {
 
   function die(cause) {
     if (!state.on) return;
-    Object.assign(state, { on: false, dying: 1.3, lamp: true, cause });
+    Object.assign(state, { on: false, dying: 1.3, lamp: true, lighting: 0, cause });
     creature.root.visible = true;
     creature.animate.reset();
     hush();
@@ -172,11 +173,21 @@ export function createGame({ veins, creature, dirt }) {
   }
 
   function toggleLamp() {
-    if (!state || !state.on) return;
+    if (!state || !state.on || state.lighting) return;
     initAudio();
-    state.lamp = !state.lamp;
-    if (state.lamp) sfx.lampOn();
-    if (!state.lamp && state.enemy) say(SAY.holdStill);
+    if (state.lamp) {
+      state.lamp = false;
+      if (state.enemy) say(SAY.holdStill);
+    } else {
+      state.lighting = LIGHT_SECONDS;   // a luz só volta quando o gesto termina
+      sfx.lighter(LIGHT_SECONDS);
+    }
+  }
+
+  function updateLighting(dt) {
+    if (!state.lighting) return;
+    state.lighting = Math.max(0, state.lighting - dt);
+    if (!state.lighting) state.lamp = true;
   }
 
   function updateBreath(dt, input) {
@@ -236,7 +247,13 @@ export function createGame({ veins, creature, dirt }) {
       if (enemy.z <= END_WALL_Z + .9) {   // deu na parede: entra na terra
         Object.assign(enemy, { mode: 'sink', time: 0, z: END_WALL_Z + .9 });
         sfx.intoEarth();
-      } else if (enemy.time > 7) { leave(); return; }
+      } else if (enemy.time > 3.5 && enemy.z - END_WALL_Z > 2.5 || Math.abs(enemy.z - state.z) < 1.5 && enemy.time > 1.5) {
+        Object.assign(enemy, { mode: 'sink', time: 0, wall: true });
+        sfx.intoEarth();
+      }
+    } else if (enemy.wall) {   // pela parede do lado
+      dirt.spill(dt, enemy.side * 1.3, enemy.z, enemy.side);
+      if (enemy.time > SINK_SECONDS) { leave(); return; }
     } else {
       enemy.z = END_WALL_Z + .9 - enemy.time * .55;
       dirt.spill(dt, enemy.side * .55, END_WALL_Z + .25);
@@ -245,8 +262,10 @@ export function createGame({ veins, creature, dirt }) {
     const sunk = enemy.mode === 'sink' ? enemy.time / SINK_SECONDS : 0;
     // só vira para o garimpeiro se a luz estiver acesa; no escuro, segue em frente
     const ahead = enemy.z < state.z;
-    const facing = ahead && state.lamp && enemy.mode !== 'sink' && enemy.mode !== 'go' ? 0 : Math.PI;
-    creature.root.position.set(enemy.side * .55, -sunk * sunk * 1.1, enemy.z);
+    let facing = ahead && state.lamp && enemy.mode !== 'sink' && enemy.mode !== 'go' ? 0 : Math.PI;
+    if (enemy.wall) facing = enemy.side > 0 ? Math.PI / 2 : Math.PI * 1.5;   // de cara para a parede
+    const into = enemy.wall ? smooth(sunk) * 1.7 : 0;
+    creature.root.position.set(enemy.side * (.55 + into), -sunk * sunk * (enemy.wall ? .5 : 1.1), enemy.z);
     creature.root.rotation.y += (facing - creature.root.rotation.y) * Math.min(1, dt * 1.8);
     // quanto a cabeça precisa virar para encarar quem está na frente dele
     const toward = Math.atan2(-creature.root.position.x, state.z - enemy.z) - creature.root.rotation.y;
@@ -268,6 +287,7 @@ export function createGame({ veins, creature, dirt }) {
     if (!state || !state.on) return;
     state.time += dt;
     updateBreath(dt, input);
+    updateLighting(dt);
     updateMineAir(dt);
     if (!state.on) return;
     if (state.walk) {

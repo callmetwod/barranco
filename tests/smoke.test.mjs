@@ -48,6 +48,9 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     assert.equal((await state()).segment, 1, 'segurar o dedo não pode contar como toque');
 
     await page.getByText('Ouro 0,7 g').waitFor();
+    await page.keyboard.press('l');                         // reacende com o isqueiro: demora um pouco
+    assert.equal((await state()).lamp, false);
+    await page.waitForFunction(() => window.__game.state.lamp);
     await page.evaluate(() => { window.__game.state.mineAir = .2; });
     await page.waitForFunction(() => window.__game.state.cough > 0);   // ar ruim faz tossir
 

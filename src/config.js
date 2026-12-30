@@ -18,3 +18,6 @@ export const NOISE_LIMIT = [95, 75, 60];    // barulho que chama: 1ª, 2ª, 3ª 
 export const VEINS_PER_RUN = [1, 3];        // quantos trechos têm ouro
 export const VEIN_HITS = [1, 3];            // picaretadas que o veio aguenta
 export const GOLD_PER_HIT = [2, 8];         // 0,2 g a 0,8 g
+
+export const SNUFF_SECONDS = .45;    // a chama apagando
+export const LIGHT_SECONDS = 1.2;    // tirar o isqueiro e reacender: a luz não volta na hora

@@ -15,14 +15,16 @@ export function createDirt(scene) {
   let next = 0, wait = 0;
 
   return {
-    spill(dt, x, z) {
+    // side: 0 = parede do fundo; -1 ou 1 = parede da esquerda ou da direita
+    spill(dt, x, z, side = 0) {
       wait -= dt;
       while (wait <= 0) {
         wait += .03;
         const bit = bits[next++ % COUNT];
-        bit.mesh.position.set(x + rnd(-.6, .6), rnd(.2, 1.9), z + rnd(0, .2));
+        const along = rnd(-.6, .6), out = rnd(.1, .8);
+        bit.mesh.position.set(side ? x - side * rnd(0, .2) : x + along, rnd(.2, 1.9), side ? z + along : z + rnd(0, .2));
         bit.mesh.scale.setScalar(rnd(.5, 1.6));
-        bit.speed.set(rnd(-.4, .4), rnd(-.2, .6), rnd(.1, .8));
+        bit.speed.set(side ? -side * out : rnd(-.4, .4), rnd(-.2, .6), side ? rnd(-.4, .4) : out);
         bit.life = 1.6;
         bit.mesh.visible = true;
       }

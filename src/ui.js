@@ -34,7 +34,7 @@ export function showMenu(title, lines, onStart) {
       <li><b>Toque no ouro</b> para cavar</li>
       <li><b>Toque no fundo escuro</b> para avançar</li>
       <li><b>Arraste para o lado</b> para olhar para trás</li>
-      <li><b>Toque no lampião</b> para apagar. No escuro, toque no mesmo canto para acender</li>
+      <li><b>Toque no lampião</b> para apagar. No escuro, toque no mesmo canto: o isqueiro demora um instante</li>
       <li><b>Segure o dedo</b> para prender a respiração</li>
     </ul>
     <p>${WARNING}</p>`;

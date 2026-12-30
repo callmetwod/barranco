@@ -27,6 +27,8 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 - [x] Animação do Corpo-seco (primeira passada)
 - [x] Fim da mina com parede
 - [x] Passos cravados no chão, andar arrastado e boca que abre e fecha
+- [x] Mãos, picareta nova e isqueiro para reacender
+- [ ] Som de isqueiro de verdade
 - [x] Clima: trilho, pedras, raízes, poeira, sombra e luz mais fechada
 - [ ] Teste de desempenho em celular fraco
 

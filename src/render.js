@@ -3,7 +3,7 @@ import { rnd } from './util.js';
 import { SEGMENT_LENGTH, BAD_AIR } from './config.js';
 
 export function createView({ camera, ambient, lantern }, hands, creature, exit, gold) {
-  let yaw = 0, time = 0, ignite = 1, lowered = 0;
+  let yaw = 0, time = 0, lowered = 0;
   const daylight = exit.material.color.clone();
   const goldShine = gold.emissive.clone();
 
@@ -30,30 +30,28 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     camera.position.set(state.walk ? Math.sin(time * 4.5) * .03 : 0, 1.45 + bob - Math.abs(jolt), state.z);
     camera.rotation.set(-.08 - jolt, yaw, 0);
 
-    // lampião apagado = breu total: só sobram os olhos
-    const dark = !state.lamp && state.dying <= 0;
-    ambient.intensity = dark ? 0 : .05;
-    hands.pickaxe.visible = hands.lamp.visible = !dark && state.dying <= 0;   // no susto, só ele
-    if (dark) { exit.visible = false; gold.emissive.setHex(0); } else gold.emissive.copy(goldShine);
-
-    // chama nervosa, com uma ou outra engasgada
     const flicker = 1 + Math.sin(time * 13) * .06 + Math.sin(time * 29) * .05
-      - Math.max(0, Math.sin(time * .9) * Math.sin(time * 2.7) - .7) * 1.1;
+      - Math.max(0, Math.sin(time * .9) * Math.sin(time * 2.7) - .7) * 1.1;   // chama nervosa
     const quality = Math.min(1, state.mineAir / BAD_AIR);   // 1 = ar bom, 0 = nada
     const gutter = 1 - (1 - quality) * Math.max(0, Math.sin(time * 7) * Math.sin(time * 2.3)) * .5;
-    lantern.intensity = state.lamp ? 2.1 * flicker * gutter * (.4 + .6 * quality) : 0;
+    const lit = state.lamp || state.dying > 0;
+    const { power, dark } = hands.update(dt, { lit, lighting: state.lighting, quality, flicker: gutter * flicker, time });
+
+    // lampião apagado = breu total: só sobram os olhos
+    ambient.intensity = dark ? 0 : .05 * Math.min(1, power + .2);
+    hands.pickaxe.visible = !dark && state.dying <= 0 && !state.lighting;   // no susto, só ele
+    hands.lamp.visible = !dark && state.dying <= 0;
+    if (dark) { exit.visible = false; gold.emissive.setHex(0); } else gold.emissive.copy(goldShine);
+
+    lantern.intensity = 2.1 * flicker * gutter * (.4 + .6 * quality) * power;
     lantern.distance = 8 * (.55 + .45 * quality);
     lantern.color.copy(badLight).lerp(goodLight, quality);
-    ignite = state.lamp ? Math.min(1, ignite + dt / .5) : 0;   // a chama sobe ao acender
-    lantern.intensity *= ignite;
-    hands.updateLamp({ quality, height: ignite * gutter * flicker, time });
-    hands.lamp.position.x = -Math.min(.3, .27 * camera.aspect);
     lantern.position.set(state.face ? .35 : -.35, 1.3, state.z + (state.face ? .6 : -.6));
 
     const swing = state.swing > 0 ? Math.sin((1 - state.swing / .45) * Math.PI) : 0;
     // com ele do lado, o garimpeiro abaixa a picareta (e dá para ver o bicho)
     lowered += ((state.enemy && state.enemy.mode === 'here' ? 1 : 0) - lowered) * Math.min(1, dt * 4);
-    hands.pickaxe.position.set(Math.min(.24, .32 * camera.aspect), -.3 + swing * .08 - lowered * .22, -.62);
+    hands.pickaxe.position.set(Math.min(.24, .32 * camera.aspect), -.26 + swing * .08 - lowered * .22, -.62);
     hands.pickaxe.rotation.set(-.3 - swing * 1.2, 0, -.35 + swing * .3);
 
     if (state.dying > 0) {   // o bicho na sua cara
