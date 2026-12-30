@@ -63,6 +63,7 @@ export function createGame({ veins, creature, dirt }) {
     creature.root.position.set(state.enemy.side * .55, 0, state.enemy.z);
     creature.root.rotation.y = Math.PI;
     creature.root.visible = true;
+    creature.animate.reset();
     const lines = NEAR.corpoSeco;
     say(state.face ? SAY.watched : lines[Math.floor(Math.random() * lines.length)]);
   }
@@ -71,6 +72,7 @@ export function createGame({ veins, creature, dirt }) {
     if (!state.on) return;
     Object.assign(state, { on: false, dying: 1.3, lamp: true, cause });
     creature.root.visible = true;
+    creature.animate.reset();
     hush();
     clearHud();
     sfx.scream();
@@ -241,10 +243,10 @@ export function createGame({ veins, creature, dirt }) {
     const sunk = enemy.mode === 'sink' ? enemy.time / SINK_SECONDS : 0;
     const facing = enemy.mode !== 'here' && (enemy.mode !== 'come' || enemy.z > state.z) ? Math.PI : 0;
     creature.root.position.set(enemy.side * .55, -sunk * sunk * 1.1, enemy.z);
-    creature.root.rotation.y = facing;
+    creature.root.rotation.y += (facing - creature.root.rotation.y) * Math.min(1, dt * 4);   // vira sem estalo
     // a cabeça procura o garimpeiro enquanto ele está do lado
     const look = enemy.mode === 'here' ? Math.atan2(-enemy.side * .55, state.z - enemy.z) : 0;
-    creature.animate(dt, { mode: enemy.mode, look: Math.max(-1.2, Math.min(1.2, look)), slow: !!state.walk });
+    creature.animate(dt, { mode: enemy.mode, look: Math.max(-1, Math.min(1, look)) });
   }
 
   function leave() {

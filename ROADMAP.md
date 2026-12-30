@@ -26,6 +26,8 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 - [x] Corpo-seco refeito
 - [x] Animação do Corpo-seco (primeira passada)
 - [x] Fim da mina com parede
+- [x] Passos cravados no chão e cabelo com física
+- [x] Clima: trilho, pedras, raízes, poeira, sombra e luz mais fechada
 - [ ] Teste de desempenho em celular fraco
 
 ## 4. Produção

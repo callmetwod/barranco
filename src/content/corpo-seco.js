@@ -1,7 +1,8 @@
 // Corpo-seco do Barranco. Conteúdo do jogo: não é coberto pela licença MIT (veja LICENSE-CONTEUDO.md).
 // Da lenda: ruim demais, nem a terra o aceitou. O corpo secou, e unhas e cabelo nunca pararam de crescer.
-import { ell, cap, paint, hash } from '../voxel.js';
+import { ell, cap, paint } from '../voxel.js';
 import { rig } from '../models/rig.js';
+import { createHair } from './corpo-seco-cabelo.js';
 import { createAnimation } from './corpo-seco-anim.js';
 
 const SKIN = 0x6e5a45, DEEP = 0x3b2c22, BONE = 0xb5a585, NAIL = 0x9c8a5e;
@@ -19,12 +20,6 @@ function addEyes(head, scale) {
     eye.position.set(side * EYE.x * scale, (EYE.y - HEAD[1]) * scale, (EYE.z - HEAD[2]) * scale);
     head.add(eye);
   }
-}
-
-// Mecha de cabelo: fios finos que caem, cada um de um tamanho.
-function hair(x, y, z, length, seed) {
-  const drop = length * (.6 + hash(seed, 3, 7) * .7);
-  return cap([x, y, z], [x * 1.25, y - drop, z - 3 + hash(seed, 5, 1) * 5], 1.3, .8, HAIR);
 }
 
 // Dedos compridos terminando em unhas que arrastam no chão.
@@ -104,9 +99,6 @@ function head() {
   for (const x of [-3.2, -1.1, 1.1, 3.2]) {                    // dentes
     shapes.push(cap([x, 60, 31], [x, 57.5, 31], .8, .6, BONE));
   }
-  const locks = [[-7.5, 70, 27, 22], [-8, 71, 22, 34], [-6, 73, 18, 40], [-2, 74, 17, 38], [2.5, 74, 17, 42],
-    [6, 73, 18, 36], [8, 71, 23, 30], [7.5, 69, 28, 17], [-5, 72, 30, 11], [-1.8, 73, 31, 7]];
-  locks.forEach(([x, y, z, length], i) => shapes.push(hair(x, y, z, length, i)));
   return [HEAD, shapes, 'body'];
 }
 
@@ -131,6 +123,11 @@ export function createCorpoSeco() {
   }, 64);
   addEyes(model.G.head, .0135);
   model.root.scale.setScalar(SCALE);
-  model.animate = createAnimation(model.G);
+  const hair = createHair(model.G.head, SCALE);
+  const move = createAnimation(model.G, model.root);
+  model.hair = hair.mesh;   // vai na cena, não no boneco: os fios se mexem no espaço do mundo
+  model.animate = (dt, pose) => { move(dt, pose); hair.update(Math.min(dt, .033)); };
+  model.animate.limbs = move.limbs;
+  model.animate.reset = () => { move.reset(); hair.reset(); };
   return model;
 }

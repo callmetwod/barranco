@@ -6,14 +6,14 @@ export function createScene(container) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0);
-  scene.fog = new THREE.Fog(0x000000, 3, 13);
+  scene.fog = new THREE.Fog(0x050201, 1.6, 10);
 
   const camera = new THREE.PerspectiveCamera(72, 1, .05, 40);
   camera.rotation.order = 'YXZ';
   scene.add(camera);
 
-  const ambient = new THREE.HemisphereLight(0x55607a, 0x100a06, .1);
-  const lantern = new THREE.PointLight(0xffa850, 1.6, 9, 1.3);
+  const ambient = new THREE.HemisphereLight(0x3c4a70, 0x0a0503, .05);
+  const lantern = new THREE.PointLight(0xff9a40, 2, 8, 1.6);
   scene.add(ambient, lantern);
 
   const resize = () => {

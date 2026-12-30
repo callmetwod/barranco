@@ -2,6 +2,7 @@
 html,body{height:100%;background:#000;color:#cfc4b4;font-family:system-ui,sans-serif;overflow:hidden}
 #view{position:fixed;inset:0;touch-action:none}
 canvas{display:block}
+#view::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 70% at 50% 48%,transparent 35%,#000b 78%,#000 100%)}
 #gold{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top));font-weight:600;color:#f0c96a;pointer-events:none}
 #msg{position:fixed;left:18px;right:18px;top:calc(46px + env(safe-area-inset-top));text-align:center;font-size:15px;line-height:21px;pointer-events:none;text-shadow:0 1px 4px #000}
 #air{position:fixed;left:25%;width:50%;bottom:calc(112px + env(safe-area-inset-bottom));height:6px;border:1px solid #777;border-radius:3px;opacity:0;pointer-events:none}

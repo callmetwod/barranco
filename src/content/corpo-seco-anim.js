@@ -1,59 +1,174 @@
 // Jeito de se mexer do Corpo-seco. Conteúdo do jogo: não é coberto pela licença MIT (veja LICENSE-CONTEUDO.md).
-// Cada junta persegue um alvo, então as mudanças de pose entram suaves.
+// Mãos e pés cravam no chão do mundo e só saem dali para dar o próximo passo (cinemática inversa),
+// então o corpo se arrasta em quatro apoios sem deslizar.
 import { rnd } from '../util.js';
 
-export function createAnimation(G) {
-  let time = 0, stride = 0, twitch = 0, nextTwitch = 1, tilt = 0;
-  const rest = G.body.position.y;
+const U = .0135;          // unidade do modelo -> unidade do boneco
+const CROUCH = 4 * U;     // anda um pouco agachado, para alcançar o chão
 
-  function to(part, axis, target, dt, speed = 10) {
-    const rotation = G[part].rotation;
-    rotation[axis] += (target - rotation[axis]) * Math.min(1, dt * speed);
+// cada membro: peça de cima, peça de baixo, pivôs e ponta (em unidades do modelo)
+const LIMBS = [
+  { up: 'legL', low: 'shinL', a: [-5.5, 37, -3], b: [-10, 23, 9], end: [-9, 2, 3], pair: 0, lift: .16 },
+  { up: 'armR', low: 'foreR', a: [10, 66, 5], b: [20, 41, -1], end: [17, 5, 22], pair: 0, lift: .26, hand: true },
+  { up: 'legR', low: 'shinR', a: [5.5, 37, -3], b: [10, 23, 9], end: [9, 2, 3], pair: 1, lift: .16 },
+  { up: 'armL', low: 'foreL', a: [-10, 66, 5], b: [-20, 38, -1], end: [-17, 3, 22], pair: 1, lift: .26, hand: true },
+];
+
+const vec = p => new THREE.Vector3(p[0] * U, p[1] * U, p[2] * U);
+const smooth = k => k * k * (3 - 2 * k);
+
+// base ortonormal a partir da direção do osso e do lado para onde a junta dobra
+function basis(matrix, direction, pole) {
+  const x = direction.clone().normalize();
+  const y = pole.clone().addScaledVector(x, -pole.dot(x)).normalize();
+  return matrix.makeBasis(x, y, new THREE.Vector3().crossVectors(x, y));
+}
+
+function prepare(limb) {
+  const a = vec(limb.a), b = vec(limb.b), end = vec(limb.end);
+  const v1 = b.clone().sub(a), v2 = end.clone().sub(b);
+  const line = end.clone().sub(a).normalize();
+  const pole = v1.clone().addScaledVector(line, -v1.dot(line)).normalize();
+  const transposed = direction => basis(new THREE.Matrix4(), direction, pole).transpose();
+  return {
+    ...limb, pole, l1: v1.length(), l2: v2.length(),
+    rest1: transposed(v1), rest2: transposed(v2),
+    home: end, pos: new THREE.Vector3(), from: new THREE.Vector3(), to: new THREE.Vector3(),
+    step: 1, duration: .25,
+  };
+}
+
+const matrix = new THREE.Matrix4(), inverse = new THREE.Quaternion();
+
+// dobra as duas peças para a ponta chegar no alvo (dado no mundo)
+function reach(G, limb, target) {
+  const upper = G[limb.up], lower = G[limb.low];
+  const goal = upper.parent.worldToLocal(target.clone()).sub(upper.position);
+  const d = Math.max(Math.abs(limb.l1 - limb.l2) + .01, Math.min(limb.l1 + limb.l2 - .005, goal.length()));
+  const direction = goal.clone().normalize();
+  const a = (limb.l1 * limb.l1 - limb.l2 * limb.l2 + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, limb.l1 * limb.l1 - a * a));
+  const side = limb.pole.clone().addScaledVector(direction, -limb.pole.dot(direction)).normalize();
+  const joint = direction.clone().multiplyScalar(a).addScaledVector(side, h);
+  upper.quaternion.setFromRotationMatrix(basis(matrix, joint, limb.pole).multiply(limb.rest1));
+  inverse.copy(upper.quaternion).invert();
+  const rest = direction.multiplyScalar(d).sub(joint).applyQuaternion(inverse);
+  lower.quaternion.setFromRotationMatrix(basis(matrix, rest, limb.pole.clone().applyQuaternion(inverse)).multiply(limb.rest2));
+}
+
+export function createAnimation(G, root) {
+  const limbs = LIMBS.map(prepare);
+  const bodyY = G.body.position.y, legY = G.legL.position.y;
+  const spring = {};
+  const last = new THREE.Vector3(), velocity = new THREE.Vector3(), target = new THREE.Vector3();
+  let time = 0, turn = 0, twitch = 0, nextTwitch = 1, tilt = 0, here = 0, fidget = 2, fresh = true;
+
+  // mola: a junta passa um pouquinho do ponto e volta, como carne
+  function sway(part, axis, goal, dt, stiffness = 40, damping = 9) {
+    const key = part + axis;
+    const s = spring[key] || (spring[key] = { x: 0, v: 0 });
+    s.v += ((goal - s.x) * stiffness - s.v * damping) * dt;
+    s.x += s.v * dt;
+    G[part].rotation[axis] = s.x;
+  }
+
+  const world = (local, out) => root.localToWorld(out.copy(local));
+
+  function startStep(limb, offsetX = 0, offsetZ = 0) {
+    limb.step = 0;
+    limb.duration = rnd(.2, .3) * (limb.hand ? 1.15 : 1);
+    limb.from.copy(limb.pos);
+    world(limb.home, limb.to).addScaledVector(velocity, limb.duration * .9);
+    limb.to.x += offsetX;
+    limb.to.z += offsetZ;
   }
 
   // mode: 'come' (chegando), 'here' (farejando), 'go' (indo), 'sink' (entrando na terra), 'scream' (te pegou)
-  return function animate(dt, { mode, look = 0, slow = false }) {
+  function animate(dt, { mode, look = 0 }) {
     time += dt;
-    const walking = mode === 'come' || mode === 'go';
-    const scream = mode === 'scream', sink = mode === 'sink';
-    stride += dt * (walking ? (slow ? 2.6 : 4.4) : sink ? 3 : 0);
+    const scream = mode === 'scream', sink = mode === 'sink', planted = !scream && !sink;
+    here = mode === 'here' ? here + dt : 0;
+    root.updateMatrixWorld(true);
 
-    // espasmos: de vez em quando a cabeça estala para um lado
-    nextTwitch -= dt;
-    if (nextTwitch <= 0) { nextTwitch = rnd(.5, 2.2); twitch = .18; tilt = rnd(-.6, .6); }
-    twitch = Math.max(0, twitch - dt);
+    // velocidade do corpo, para o próximo apoio cair à frente
+    if (fresh || last.distanceTo(root.position) > 1) velocity.set(0, 0, 0);
+    else velocity.lerp(target.copy(root.position).sub(last).divideScalar(Math.max(dt, .001)).setY(0), .3);
+    last.copy(root.position);
 
-    // manca: um lado demora mais que o outro
-    const gait = stride + Math.sin(stride) * .35;
-    for (const [side, phase] of [['L', 0], ['R', Math.PI]]) {
-      const step = walking || sink ? Math.sin(gait + phase) : 0;
-      const lift = walking || sink ? Math.max(0, Math.cos(gait + phase)) : 0;
-      to(`leg${side}`, 'x', -step * .45 - lift * .25, dt);
-      to(`shin${side}`, 'x', lift * .8, dt);
-      // braços arrastam atrasados; no susto, vêm para cima de você
-      const drag = Math.sin(gait + phase + Math.PI - .7);
-      const armX = scream ? -1.25 + rnd(-.1, .1) : sink ? -1.3 + Math.sin(gait + phase) * .4
-        : walking ? drag * .38 : Math.sin(time * 1.3 + phase) * .06;
-      const foreX = scream ? -.5 : sink ? -.3 : walking ? -.15 - Math.max(0, drag) * .5 : -.25;
-      to(`arm${side}`, 'x', armX, dt, scream ? 18 : 7);
-      to(`fore${side}`, 'x', foreX, dt, scream ? 18 : 6);
-      to(`arm${side}`, 'z', (side === 'L' ? -1 : 1) * (scream ? .35 : .04), dt);
+    const stepping = limbs.filter(limb => limb.step < 1);
+    if (planted && !stepping.length) {
+      const error = limb => world(limb.home, target).setY(limb.pos.y).distanceTo(limb.pos);
+      const worst = pair => Math.max(...limbs.filter(l => l.pair === pair).map(error));
+      const pair = worst(turn) > .2 ? turn : worst(1 - turn) > .34 ? 1 - turn : -1;
+      if (pair >= 0) {
+        limbs.filter(l => l.pair === pair).forEach(l => startStep(l));
+        turn = 1 - pair;
+      } else if (here > 1 && (fidget -= dt) < 0) {   // parado, ele tateia o chão
+        const hand = limbs[Math.random() < .5 ? 1 : 3];
+        startStep(hand, rnd(-.2, .2), rnd(-.25, .25));
+        hand.duration = .7;
+        fidget = rnd(.8, 2.2);
+      }
     }
 
-    const breath = Math.sin(time * (mode === 'here' ? 2.1 : 3));
-    G.body.position.y = rest + (walking ? Math.abs(Math.cos(gait)) * .025 : 0) + breath * .006;
-    G.body.scale.set(1 + breath * .025, 1, 1 + breath * .04);   // o peito enche
-    to('body', 'x', scream ? .1 : sink ? .55 : mode === 'here' ? .22 : .05, dt, 5);
-    to('body', 'z', walking ? Math.sin(gait) * .1 : 0, dt);
+    let lifted = 0;
+    for (const limb of limbs) {
+      if (planted) {
+        if (fresh || world(limb.home, target).distanceTo(limb.pos) > 1.6) {
+          world(limb.home, limb.pos);
+          limb.step = 1;
+        } else if (limb.step < 1) {
+          limb.step = Math.min(1, limb.step + dt / limb.duration);
+          limb.pos.lerpVectors(limb.from, limb.to, smooth(limb.step));
+          const arc = Math.sin(limb.step * Math.PI);
+          limb.pos.y += arc * limb.lift;
+          lifted += arc * (limb.pair ? -1 : 1);
+        }
+      } else {
+        limb.step = 1;
+        const side = Math.sign(limb.a[0]), wave = Math.sin(time * (scream ? 23 : 5) + side * 1.7);
+        if (limb.hand) {
+          // no susto, as mãos vêm na sua cara; na terra, cavam a parede
+          target.copy(vec(scream ? [side * (25 + wave * 2), 62 + wave * 3, 40] : [side * 15, 46 + wave * 20, 36 + wave * 6]));
+        } else {
+          target.copy(limb.home);
+          if (sink) target.y += Math.max(0, wave) * .12;
+        }
+        limb.pos.lerp(root.localToWorld(target), Math.min(1, dt * (scream ? 14 : 7)));
+      }
+    }
 
-    const snap = twitch > 0 ? tilt : 0;
-    to('head', 'y', scream ? rnd(-.15, .15) : look, dt, scream ? 30 : 4);
-    to('head', 'z', scream ? rnd(-.25, .25) : snap + Math.sin(time * .9) * .12, dt, 30);
-    to('head', 'x', scream ? -.25 : mode === 'here' ? -.15 + Math.sin(time * 5) * .07 : -.05, dt, 8);
+    // o corpo pende para o lado apoiado e afunda no meio do passo
+    const breath = Math.sin(time * (mode === 'here' ? 2.1 : 3.2));
+    G.body.position.y = bodyY - CROUCH - Math.abs(lifted) * .035 + breath * .008;
+    G.legL.position.y = G.legR.position.y = legY - CROUCH;
+    G.body.scale.set(1 + breath * .025, 1, 1 + breath * .045);
 
-    // queixo: ofega, bate os dentes e escancara
-    const pant = .12 + Math.max(0, breath) * .28;
+    nextTwitch -= dt;
+    if (nextTwitch <= 0) { nextTwitch = rnd(.6, 2.6); twitch = .2; tilt = rnd(-.45, .45); }
+    twitch = Math.max(0, twitch - dt);
+
+    // para olhar, primeiro ele trava; depois o tronco gira junto e a cabeça entorta
+    const gaze = here > .6 ? look : 0;
+    sway('body', 'x', scream ? .12 : sink ? .6 : mode === 'here' ? .2 : .08, dt, 25);
+    sway('body', 'y', gaze * .4 + lifted * .07, dt, 14, 6);
+    sway('body', 'z', lifted * .1, dt, 60);
+    sway('head', 'y', gaze * .45 - lifted * .1, dt, 16, 5.5);
+    sway('head', 'z', (scream ? rnd(-.4, .4) : twitch > 0 ? tilt : 0) + gaze * .35, dt, scream ? 300 : 90, 11);
+    sway('head', 'x', scream ? -.3 : sink ? -.6 : mode === 'here' ? -.2 + Math.sin(time * 4.3) * .08 : -.08, dt, 30);
+    const pant = .1 + Math.max(0, breath) * .25;
     const chatter = twitch > 0 ? Math.abs(Math.sin(time * 40)) * .3 : 0;
-    to('jaw', 'x', scream ? .95 + rnd(-.15, .15) : pant + chatter, dt, 25);
+    sway('jaw', 'x', scream || sink ? .95 : pant + chatter, dt, 200, 16);
+
+    root.updateMatrixWorld(true);
+    for (const limb of limbs) reach(G, limb, limb.pos);
+    fresh = false;
+  }
+
+  animate.reset = () => {
+    fresh = true; here = 0;
+    for (const key in spring) spring[key] = { x: 0, v: 0 };
   };
+  animate.limbs = limbs;
+  return animate;
 }

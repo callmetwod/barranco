@@ -1,6 +1,7 @@
 import { $ } from './util.js';
 import { createScene } from './scene.js';
 import { buildMine } from './world/mine.js';
+import { buildDecor, createDust, createShadow } from './world/decor.js';
 import { createDirt } from './world/dirt.js';
 import { createHands } from './world/hands.js';
 import { createCorpoSeco } from './content/corpo-seco.js';
@@ -17,7 +18,8 @@ function boot() {
 
   const creature = createCorpoSeco();
   creature.root.visible = false;
-  stage.scene.add(creature.root);
+  stage.scene.add(creature.root, creature.hair);
+  buildDecor(stage.scene);
 
   const game = createGame({ veins, creature, dirt: createDirt(stage.scene) });
   const input = createInput($('view'), {
@@ -27,6 +29,9 @@ function boot() {
     onStep: () => game.state && game.step(game.state.face ? -1 : 1),
   });
   const draw = createView(stage, hands, creature, exit, gold);
+  const dust = createDust(stage.scene);
+  const shadow = createShadow(stage.scene, creature);
+  let clock = 0;
 
   let last = performance.now();
   function loop(now) {
@@ -35,6 +40,11 @@ function boot() {
     last = now;
     game.update(dt, input);
     draw(dt, game.state);
+    clock += dt;
+    creature.hair.visible = creature.root.visible;
+    shadow();
+    const state = game.state;
+    dust.update(clock, state ? state.z : -4, state ? state.face : 0, !state || state.lamp);
     stage.renderer.render(stage.scene, stage.camera);
   }
   showMenu(TITLE, [TAGLINE], game.start);
