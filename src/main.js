@@ -1,6 +1,7 @@
 import { $ } from './util.js';
 import { createScene } from './scene.js';
 import { buildMine } from './world/mine.js';
+import { createDirt } from './world/dirt.js';
 import { createHands } from './world/hands.js';
 import { createCorpoSeco } from './content/corpo-seco.js';
 import { createInput } from './input.js';
@@ -15,11 +16,10 @@ function boot() {
   const hands = createHands(stage.camera);
 
   const creature = createCorpoSeco();
-  creature.root.scale.setScalar(1.15);
   creature.root.visible = false;
   stage.scene.add(creature.root);
 
-  const game = createGame({ veins, creature });
+  const game = createGame({ veins, creature, dirt: createDirt(stage.scene) });
   const input = createInput($('view'), {
     onTap: (x, y) => game.tap(x, y, stage.camera, hands.lamp),
     onSwipe: game.turn,

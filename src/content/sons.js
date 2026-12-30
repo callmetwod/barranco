@@ -23,6 +23,10 @@ export const sfx = {
     play(pickOne('passo', 0, 5), { volume: volume * 2.5, pan, rate: rnd(.5, .58) });
     play('arrasto', { volume: volume * 2, pan, rate: rnd(.62, .75), delay: .42 });
   },
+  intoEarth() {   // terra cedendo
+    [0, .45, 1, 1.5].forEach((delay, k) => play(`passo-${k}`, { volume: .8, rate: rnd(.4, .55), delay }));
+    play('arrasto', { volume: .9, rate: .5, delay: .2 });
+  },
   cough(heavy) { play(heavy ? 'tosse-longa' : pickOne('tosse', 1, 2), { volume: .8 }); },
   breathe(volume = .5) { play('folego', { volume, rate: BREATH_RATE }); },
   scream() { play('susto', { volume: 1 }); },

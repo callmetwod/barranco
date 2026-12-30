@@ -24,6 +24,8 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 - [ ] Mãos com picareta e lampião de verdade
 - [ ] Sons polidos (bancos livres ou gerados), com créditos
 - [x] Corpo-seco refeito
+- [x] Animação do Corpo-seco (primeira passada)
+- [x] Fim da mina com parede
 - [ ] Teste de desempenho em celular fraco
 
 ## 4. Produção

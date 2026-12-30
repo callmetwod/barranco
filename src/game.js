@@ -1,7 +1,7 @@
 // Regras da partida: andar, cavar, barulho, respiração e o Corpo-seco.
 import { rnd } from './util.js';
 import {
-  SEGMENTS, BREATH_SECONDS, MINE_AIR_SECONDS, MINE_AIR_RECOVERY, BAD_AIR, segmentZ,
+  SEGMENTS, END_WALL_Z, BREATH_SECONDS, MINE_AIR_SECONDS, MINE_AIR_RECOVERY, BAD_AIR, segmentZ,
   FIRST_VISIT, CALM_AFTER_VISIT, NOISE_LIMIT, VEINS_PER_RUN, VEIN_HITS, GOLD_PER_HIT,
 } from './config.js';
 import { initAudio, loadSounds } from './audio.js';
@@ -9,7 +9,9 @@ import { sfx, FILES } from './content/sons.js';
 import { SAY, NEAR, DEATH, ENDING } from './content/textos.js';
 import { say, updateHud, hideMenu, showMenu, clearHud } from './ui.js';
 
-export function createGame({ veins, creature }) {
+const SINK_SECONDS = 2.4;   // quanto ele leva para sumir na parede
+
+export function createGame({ veins, creature, dirt }) {
   let state = null, ambience = null;
   const projected = new THREE.Vector3();
 
@@ -24,6 +26,7 @@ export function createGame({ veins, creature }) {
     };
     hideGold();
     creature.root.visible = false;
+    dirt.reset();
     hideMenu();
     say(SAY.start, 5);
   }
@@ -213,7 +216,7 @@ export function createGame({ veins, creature }) {
       enemy.z -= dt * (state.walk ? .6 : 1.35);
       if (enemy.z - state.z < 1.4) { Object.assign(enemy, { mode: 'here', time: 0 }); state.exposed = 0; state.gasped = false; }
     } else if (enemy.mode === 'here') {
-      enemy.z = state.z + 1.2 - enemy.time * .5;
+      enemy.z = state.z + 1.2 - enemy.time * .68;   // passa por você e para à frente, olhando
       let cause = null;
       if (state.lamp) cause = DEATH.lamp;
       else if (!state.holding) cause = DEATH.breath;
@@ -224,28 +227,36 @@ export function createGame({ veins, creature }) {
         if (state.exposed > 1.5) { die(cause); return; }
       }
       if (enemy.time > 5) { Object.assign(enemy, { mode: 'go', time: 0 }); say(SAY.enemyGone); }
-    } else {
+    } else if (enemy.mode === 'go') {
       enemy.z -= dt * 1.8;
-      if (enemy.time > 4.5) {
-        state.enemy = null;
-        hush();
-        creature.root.visible = false;
-        state.noise = 0;
-        state.calm = rnd(...CALM_AFTER_VISIT);
-        return;
-      }
+      if (enemy.z <= END_WALL_Z + .9) {   // deu na parede: entra na terra
+        Object.assign(enemy, { mode: 'sink', time: 0, z: END_WALL_Z + .9 });
+        sfx.intoEarth();
+      } else if (enemy.time > 4.5) { leave(); return; }
+    } else {
+      enemy.z = END_WALL_Z + .9 - enemy.time * .55;
+      dirt.spill(dt, enemy.side * .55, END_WALL_Z + .25);
+      if (enemy.time > SINK_SECONDS) { leave(); return; }
     }
-    creature.root.position.set(enemy.side * .55, 0, enemy.z);
-    creature.root.rotation.y = enemy.mode === 'go' || enemy.z > state.z ? Math.PI : 0;
-    const w = state.time * 5, parts = creature.G;
-    parts.legL.rotation.x = Math.sin(w) * .5;
-    parts.legR.rotation.x = -Math.sin(w) * .5;
-    parts.armL.rotation.x = Math.sin(w * .6) * .3;
-    parts.armR.rotation.x = -Math.sin(w * .6) * .3;
-    parts.head.rotation.z = Math.sin(state.time * 2.3) * .3;
+    const sunk = enemy.mode === 'sink' ? enemy.time / SINK_SECONDS : 0;
+    const facing = enemy.mode !== 'here' && (enemy.mode !== 'come' || enemy.z > state.z) ? Math.PI : 0;
+    creature.root.position.set(enemy.side * .55, -sunk * sunk * 1.1, enemy.z);
+    creature.root.rotation.y = facing;
+    // a cabeça procura o garimpeiro enquanto ele está do lado
+    const look = enemy.mode === 'here' ? Math.atan2(-enemy.side * .55, state.z - enemy.z) : 0;
+    creature.animate(dt, { mode: enemy.mode, look: Math.max(-1.2, Math.min(1.2, look)), slow: !!state.walk });
+  }
+
+  function leave() {
+    state.enemy = null;
+    hush();
+    creature.root.visible = false;
+    state.noise = 0;
+    state.calm = rnd(...CALM_AFTER_VISIT);
   }
 
   function update(dt, input) {
+    dirt.update(dt);
     if (!state || !state.on) return;
     state.time += dt;
     updateBreath(dt, input);

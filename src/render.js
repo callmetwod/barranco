@@ -55,9 +55,9 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     if (state.dying > 0) {   // o bicho na sua cara
       state.dying -= dt;
       const direction = state.face ? 1 : -1;
-      creature.root.position.set(0, .4 + rnd(-.02, .02), state.z + direction * 1.05);
+      creature.root.position.set(0, .02 + rnd(-.02, .02), state.z + direction * 1.3);
       creature.root.rotation.y = state.face ? Math.PI : 0;
-      creature.G.head.rotation.z = rnd(-.2, .2);
+      creature.animate(dt, { mode: 'scream' });
       lantern.intensity = 2.2;
       lantern.position.set(0, 1.6, state.z);
     }

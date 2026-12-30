@@ -7,6 +7,7 @@ export const BAD_AIR = .6;           // abaixo disso a chama e o corpo começam 
 export const HOLD_DELAY_MS = 260;  // a partir daqui o toque vira "segurar"
 export const SWIPE_PX = 55;        // arrasto para olhar para trás
 export const segmentZ = i => -i * SEGMENT_LENGTH;
+export const END_WALL_Z = segmentZ(SEGMENTS) - 4.3;   // a mina acaba aqui
 
 // O bicho: demora a aparecer no começo e vai ficando mais atento a cada visita.
 export const FIRST_VISIT = 45;              // segundos dentro da mina até a primeira visita

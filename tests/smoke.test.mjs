@@ -18,8 +18,8 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     page.on('pageerror', e => errors.push(e.message));
     await page.route('**/three.min.js', r => r.fulfill({ path: require.resolve('three/build/three.min.js'), contentType: 'text/javascript' }));
     await page.goto(`http://127.0.0.1:${server.address().port}/?test`);
-    const sounds = [];
-    page.on('response', r => { if (r.url().endsWith('.mp3')) sounds.push(r.status()); });
+    const sounds = new Map();
+    page.on('response', r => { if (r.url().endsWith('.mp3')) sounds.set(r.url(), r.status()); });
     await page.getByText('Entrar na mina').click();
     const state = () => page.evaluate(() => window.__game.state);
 
@@ -57,14 +57,27 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     await page.keyboard.press('w');
     await page.getByText('VOCÊ SAIU').waitFor();
 
+    await page.getByText('Entrar na mina').click();         // nova partida: no fundo, ele entra na terra
+    await page.evaluate(() => {
+      const game = window.__game;
+      Object.assign(game.state, { segment: 6, z: -24, lamp: false });
+      game.spawnEnemy();
+      Object.assign(game.state.enemy, { mode: 'go', time: 0, z: -25 });
+    });
+    await page.waitForFunction(() => window.__game.state.enemy?.mode === 'sink');
+    await page.waitForFunction(() => window.__game.state.enemy === null, null, { timeout: 20_000 });
+    await page.keyboard.press('w');
+    await page.getByText('Fim da mina. Daqui, só voltando.').waitFor();
+    await page.reload();
+
     await page.getByText('Entrar na mina').click();         // nova partida: fica sem ar
     await page.keyboard.press('w');
     await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
     await page.evaluate(() => { window.__game.state.mineAir = .001; });
     await page.getByText('VOCÊ APAGOU').waitFor();
     const files = readdirSync(new URL('../assets/sons', import.meta.url)).filter(f => f.endsWith('.mp3'));
-    assert.equal(sounds.length, files.length, 'todos os sons gravados devem ser pedidos');
-    assert.ok(sounds.every(status => status === 200), 'algum som não foi encontrado');
+    assert.equal(sounds.size, files.length, 'todos os sons gravados devem ser pedidos');
+    assert.ok([...sounds.values()].every(status => status === 200), 'algum som não foi encontrado');
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

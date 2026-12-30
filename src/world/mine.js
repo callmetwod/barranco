@@ -1,13 +1,13 @@
 // O túnel: paredes em blocos (um único desenho), escoras, saída e veios de ouro.
 import { hash } from '../voxel.js';
 import { rnd } from '../util.js';
-import { SEGMENT_LENGTH, SEGMENTS, segmentZ } from '../config.js';
+import { SEGMENT_LENGTH, SEGMENTS, END_WALL_Z, segmentZ } from '../config.js';
 
 const BLOCK = .25;
 
 function buildWalls(scene) {
   const blocks = [];
-  const zEnd = -(SEGMENTS * SEGMENT_LENGTH + 10);
+  const zEnd = END_WALL_Z - BLOCK;
   for (let z = 2; z > zEnd; z -= BLOCK) {
     for (let y = 0; y < 2.75; y += BLOCK) {
       for (const side of [-1, 1]) {
@@ -20,6 +20,17 @@ function buildWalls(scene) {
       const b = hash(Math.round(x / BLOCK), Math.round(z / BLOCK), 2);
       blocks.push([x, -.14 + (a > .85 ? .07 : 0), z, a, 0x39261a]);
       blocks.push([x, 2.7 + (b > .7 ? -.14 : 0), z, b, 0x332014]);
+    }
+  }
+  // o fundo: barranco cru, com terra desmoronada no pé
+  for (let x = -1.625; x < 1.7; x += BLOCK) {
+    for (let y = 0; y < 2.9; y += BLOCK) {
+      const a = hash(Math.round(x / BLOCK), Math.round(y / BLOCK), 7);
+      // manchas grandes de pedra saltada, para não parecer parede de tijolo
+      const lump = hash(Math.floor((x + y * .6) / .75), Math.floor((y - x * .3) / .6), 9);
+      const bulge = lump * .45 + a * .12;
+      blocks.push([x, y, END_WALL_Z + bulge, a * .5 + lump * .5, lump > .6 ? 0x6a3520 : 0x3f2416]);
+      if (y < .8 && a + (.8 - y) > .95) blocks.push([x, y, END_WALL_Z + BLOCK + bulge, a, 0x5a2c18]);
     }
   }
   const walls = new THREE.InstancedMesh(new THREE.BoxGeometry(BLOCK, BLOCK, BLOCK), new THREE.MeshLambertMaterial(), blocks.length);
@@ -75,8 +86,20 @@ function buildVeins(scene) {
   return { veins, gold };
 }
 
+// escora caída no fundo: ninguém passou daqui
+function buildCaveIn(scene) {
+  const wood = new THREE.MeshLambertMaterial({ color: 0x55361b });
+  for (const [length, x, y, tilt] of [[2.6, -.15, .95, .62], [1.7, .7, .5, -.95]]) {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(length, .18, .18), wood);
+    beam.position.set(x, y, END_WALL_Z + .7);
+    beam.rotation.z = tilt;
+    scene.add(beam);
+  }
+}
+
 export function buildMine(scene) {
   buildWalls(scene);
+  buildCaveIn(scene);
   buildSupports(scene);
   return { exit: buildExit(scene), ...buildVeins(scene) };
 }

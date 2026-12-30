@@ -11,7 +11,7 @@ export const SAY = {
   badAir: 'A chama está estranha…',
   tooDark: 'Não dá pra cavar no escuro.',
   badAirDark: 'O ar está ficando pesado…',
-  collapsed: 'A mina desabou daqui para frente. Volte.',
+  collapsed: 'Fim da mina. Daqui, só voltando.',
   veinEmpty: 'Esse veio acabou.',
   wayOut: 'Para sair, é por aqui.',
   holdStill: 'Segure o dedo na tela e não respire.',

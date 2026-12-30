@@ -2,6 +2,7 @@
 // Da lenda: ruim demais, nem a terra o aceitou. O corpo secou, e unhas e cabelo nunca pararam de crescer.
 import { ell, cap, paint, hash } from '../voxel.js';
 import { rig } from '../models/rig.js';
+import { createAnimation } from './corpo-seco-anim.js';
 
 const SKIN = 0x6e5a45, DEEP = 0x3b2c22, BONE = 0xb5a585, NAIL = 0x9c8a5e;
 const HAIR = 0x17110d, CLAY = 0x7a3118, ROOT = 0x3d2815, CLOTH = 0x2c2a26, DARK = 0x0a0605;
@@ -38,25 +39,30 @@ function hand(x, y, z, side) {
 }
 
 // Um braço é mais comprido que o outro: nada nele está no lugar.
-function arm(side, reach) {
+function arm(side, reach, name) {
   const shoulder = [side * 10, 66, 5], elbow = [side * 20, 41 - reach, -1], wrist = [side * 17, 20 - reach, 13];
-  return [shoulder, [
-    cap(shoulder, elbow, 3.2, 1.8, SKIN), ell(elbow, [2.6, 2.6, 2.6], BONE),
-    cap(elbow, wrist, 2, 1.4, SKIN), paint(ell(wrist, [4, 8, 6], DEEP)),
-    ...hand(...wrist, side),
-  ]];
+  return {
+    [`arm${name}`]: [shoulder, [cap(shoulder, elbow, 3.2, 1.8, SKIN), ell(elbow, [2.6, 2.6, 2.6], BONE)], 'body'],
+    [`fore${name}`]: [elbow, [
+      cap(elbow, wrist, 2, 1.4, SKIN), paint(ell(wrist, [4, 8, 6], DEEP)), ...hand(...wrist, side),
+    ], `arm${name}`],
+  };
 }
 
 // Perna dobrada como de quem morreu encolhido, com barro vermelho até a canela.
-function leg(side) {
+function leg(side, name) {
   const hip = [side * 5.5, 37, -3], knee = [side * 10, 23, 9], heel = [side * 8, 9, -6], foot = [side * 9, 2, 3];
-  return [hip, [
-    cap(hip, knee, 3.4, 2.2, SKIN), ell(knee, [2.8, 2.8, 2.8], BONE),
-    cap(knee, heel, 2.2, 1.5, SKIN), cap(heel, foot, 1.7, 2, SKIN),
-    cap(foot, [side * 12, 1, 11], 1.3, .6, NAIL), cap(foot, [side * 6, 1, 11], 1.3, .6, NAIL),
-    cap(hip, [side * 9, 26, 6], 4.2, 3, CLOTH),                  // o que sobrou da calça
-    paint(ell([side * 9, 4, 0], [9, 11, 14], CLAY)),
-  ]];
+  return {
+    [`leg${name}`]: [hip, [
+      cap(hip, knee, 3.4, 2.2, SKIN), ell(knee, [2.8, 2.8, 2.8], BONE),
+      cap(hip, [side * 9, 26, 6], 4.2, 3, CLOTH),              // o que sobrou da calça
+    ]],
+    [`shin${name}`]: [knee, [
+      cap(knee, heel, 2.2, 1.5, SKIN), cap(heel, foot, 1.7, 2, SKIN),
+      cap(foot, [side * 12, 1, 11], 1.3, .6, NAIL), cap(foot, [side * 6, 1, 11], 1.3, .6, NAIL),
+      paint(ell([side * 9, 4, 0], [9, 11, 14], CLAY)),
+    ], `leg${name}`],
+  };
 }
 
 function body() {
@@ -92,26 +98,39 @@ function head() {
     paint(ell([0, 69, 31], [7, 5, 4], BONE)),                  // o osso aparecendo na testa e na face
     paint(ell([-EYE.x, EYE.y, 32], [2.8, 2.6, 4], DARK)), paint(ell([EYE.x, EYE.y, 32], [2.8, 2.6, 4], DARK)),
     paint(ell([0, 62, 32], [1.3, 1.8, 3], DARK)),              // nariz que não há
-    cap([-4.5, 58, 24], [0, 49, 30], 1.8, 1.6, SKIN), cap([4.5, 58, 24], [0, 49, 30], 1.8, 1.6, SKIN), // queixo caído
     ell([0, 55, 25], [4, 5, 3], DARK),                         // goela
     ell([0, 72, 23], [8.2, 4.5, 8], HAIR),
   ];
   for (const x of [-3.2, -1.1, 1.1, 3.2]) {                    // dentes
-    shapes.push(cap([x, 60, 31], [x, 57.5, 31], .8, .6, BONE), cap([x * .6, 50.5, 31], [x * .6, 53, 31.5], .7, .5, BONE));
+    shapes.push(cap([x, 60, 31], [x, 57.5, 31], .8, .6, BONE));
   }
   const locks = [[-7.5, 70, 27, 22], [-8, 71, 22, 34], [-6, 73, 18, 40], [-2, 74, 17, 38], [2.5, 74, 17, 42],
     [6, 73, 18, 36], [8, 71, 23, 30], [7.5, 69, 28, 17], [-5, 72, 30, 11], [-1.8, 73, 31, 7]];
   locks.forEach(([x, y, z, length], i) => shapes.push(hair(x, y, z, length, i)));
-  return [HEAD, shapes];
+  return [HEAD, shapes, 'body'];
 }
+
+// O queixo, solto: é o que abre quando ele respira e quando te pega.
+function jaw() {
+  const shapes = [
+    cap([-4.5, 58, 24], [0, 53, 30], 1.8, 1.6, SKIN), cap([4.5, 58, 24], [0, 53, 30], 1.8, 1.6, SKIN),
+    cap([-2.5, 54, 29], [2.5, 54, 29], 1.4, 1.4, DEEP),
+  ];
+  for (const x of [-2, -.7, .7, 2]) shapes.push(cap([x, 54, 31], [x, 56.5, 31.5], .7, .5, BONE));
+  return [[0, 59, 23], shapes, 'head'];
+}
+
+export const SCALE = 1.6;   // maior que o garimpeiro
 
 export function createCorpoSeco() {
   const model = rig({
-    legL: leg(-1), legR: leg(1),
+    ...leg(-1, 'L'), ...leg(1, 'R'),
     body: body(),
-    armL: arm(-1, 3), armR: arm(1, 0),
-    head: head(),
+    ...arm(-1, 3, 'L'), ...arm(1, 0, 'R'),
+    head: head(), jaw: jaw(),
   }, 64);
   addEyes(model.G.head, .0135);
+  model.root.scale.setScalar(SCALE);
+  model.animate = createAnimation(model.G);
   return model;
 }
