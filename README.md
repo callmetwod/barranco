@@ -50,4 +50,7 @@ A organização das pastas está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e
 
 Criado por [callmetwod](https://github.com/callmetwod), com ajuda de inteligência artificial no código e nos modelos.
 
-Todos os direitos reservados.
+## Licença
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md). Pode estudar, modificar e compartilhar para fins não comerciais,
+mantendo o crédito. Vender o jogo ou usar o código com fim comercial só com autorização do autor.

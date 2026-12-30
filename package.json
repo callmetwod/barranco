@@ -2,6 +2,7 @@
   "name": "barranco",
   "version": "0.1.0",
   "private": true,
+  "license": "PolyForm-Noncommercial-1.0.0",
   "description": "Terror em primeira pessoa numa mina de ouro abandonada, no navegador.",
   "type": "module",
   "scripts": {
