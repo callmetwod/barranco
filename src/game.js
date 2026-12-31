@@ -2,7 +2,7 @@
 import { rnd } from './util.js';
 import {
   SEGMENTS, END_WALL_Z, BREATH_SECONDS, MINE_AIR_SECONDS, MINE_AIR_RECOVERY, BAD_AIR, segmentZ,
-  LIGHT_SECONDS, FIRST_VISIT, CALM_AFTER_VISIT, NOISE_LIMIT, VEINS_PER_RUN, VEIN_HITS, GOLD_PER_HIT, DEPTH_BONUS,
+  LIGHT_SECONDS, FIRST_VISIT, CALM_AFTER_VISIT, NOISE_LIMIT, VEINS_PER_RUN, VEIN_HITS, GOLD_PER_HIT, DEPTH_VALUE, GLINT_RANGE,
 } from './config.js';
 import { initAudio, loadSounds } from './audio.js';
 import { sfx, FILES } from './content/sons.js';
@@ -34,6 +34,8 @@ export function createGame({ veins, creature, dirt, onHit }) {
     say(SAY.start, 5);
   }
 
+  const swell = vein => vein.group.scale.setScalar((.7 + vein.hits * .12) * (vein.size || 1));
+
   // cada descida sorteia onde há ouro, e quanto
   function hideGold() {
     const whole = ([min, max]) => min + Math.floor(Math.random() * (max - min + 1));
@@ -43,11 +45,14 @@ export function createGame({ veins, creature, dirt, onHit }) {
     const chosen = order.slice(0, whole(VEINS_PER_RUN));
     veins.forEach((vein, i) => {
       vein.hits = chosen.includes(i) ? whole(VEIN_HITS) : 0;
-      vein.grams = () => Math.round(whole(GOLD_PER_HIT) * (1 + i * DEPTH_BONUS));
+      vein.grams = () => Math.round(whole(GOLD_PER_HIT) * DEPTH_VALUE[i]);
+      vein.size = 1 + i * .09;   // e o veio do fundo é visivelmente maior
       vein.group.visible = vein.hits > 0;
-      vein.group.scale.setScalar(.7 + vein.hits * .12);
+      swell(vein);
     });
   }
+
+  const glintsFrom = (vein, z) => { const ahead = z - vein.group.position.z; return ahead > GLINT_RANGE[0] && ahead < GLINT_RANGE[1]; };
 
   function hush() {
     if (!state) return;
@@ -153,7 +158,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
       onHit(vein, grams);
       if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) { /* sem vibração */ }
       state.noise += 26;
-      vein.group.scale.setScalar(.7 + vein.hits * .12);
+      swell(vein);
       if (vein.hits <= 0) { vein.group.visible = false; say(SAY.veinEmpty); }
     }, 150);
   }
@@ -329,6 +334,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
     if (!state.walk && !state.enemy && state.lamp) {
       if (vein && vein.hits > 0 && !state.face) teach('teachDig');
       else if (state.gold > 0 && !state.face) teach('teachBack');
+      else if (state.segment > 0 && !state.face && veins.some(v => v.hits > 0 && glintsFrom(v, state.z))) teach('glint');
     }
     ambience = ambience || sfx.ambience();
     if (ambience) ambience.set(.09);

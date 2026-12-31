@@ -21,7 +21,20 @@ function stone(side) {
   return part;
 }
 
+// O ouro pega a luz do lampião de longe: um risco em cruz, no mesmo grão do resto
+function glintMap() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 9;
+  const g = canvas.getContext('2d');
+  g.fillStyle = 'rgba(255,190,60,.55)'; g.fillRect(4, 0, 1, 9); g.fillRect(0, 4, 9, 1); g.fillRect(3, 3, 3, 3);
+  g.fillStyle = '#fff3c4'; g.fillRect(4, 2, 1, 5); g.fillRect(2, 4, 5, 1);
+  const map = new THREE.CanvasTexture(canvas);
+  map.magFilter = map.minFilter = THREE.NearestFilter;
+  return map;
+}
+
 export function buildVeins(scene) {
+  const star = glintMap();
   const gold = new THREE.MeshLambertMaterial({ color: 0xd9a328, emissive: 0x3a2600 });
   const nugget = new THREE.BoxGeometry(1, 1, 1);
   const veins = [];
@@ -43,7 +56,13 @@ export function buildVeins(scene) {
     group.add(nuggets);
     group.position.set(side * 1.17, 1.15, segmentZ(i) - 3.1);
     scene.add(group);
-    veins.push({ group, hits: 3, side });
+    const glint = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: star, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    }));
+    glint.position.set(side * .98, 1.2, group.position.z + .1);
+    glint.visible = false;
+    scene.add(glint);
+    veins.push({ group, glint, hits: 3, side });
   }
   return { veins, gold };
 }

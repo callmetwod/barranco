@@ -11,7 +11,7 @@ Roda no navegador do celular, sem instalar nada, e se joga com um dedo.
 
 ## Como se joga
 
-Entre, pegue o ouro e saia vivo. Ouro é raro, e quanto mais fundo, mais longe da luz do dia.
+Entre, pegue o ouro e saia vivo. Ouro é raro. O do fundo vale muito mais e pisca no escuro, mas pesa e fica longe da luz do dia.
 
 | Gesto | Ação |
 |---|---|

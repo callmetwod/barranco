@@ -1,6 +1,6 @@
 // Traduz o estado da partida em câmera, luz e mãos.
 import { rnd } from './util.js';
-import { SEGMENT_LENGTH, BAD_AIR } from './config.js';
+import { SEGMENT_LENGTH, BAD_AIR, GLINT_RANGE } from './config.js';
 
 const ease = k => k * k * (3 - 2 * k);
 // golpe em três tempos: levanta a ferramenta, desce de uma vez e volta devagar
@@ -12,7 +12,7 @@ function swingPose(left) {
   return { raise: 0, strike: 1 - ease((k - .46) / .54) };
 }
 
-export function createView({ camera, ambient, lantern }, hands, creature, exit, gold, candle) {
+export function createView({ camera, ambient, lantern }, hands, creature, exit, gold, candle, veins) {
   const home = new THREE.Vector3();   // onde a mão da picareta descansa
   let yaw = 0, time = 0, lowered = 0, stride = 0, focus = 0;
   const daylight = exit.material.color.clone();
@@ -23,6 +23,17 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     const near = Math.max(0, Math.min(1, 1 + z / SEGMENT_LENGTH));
     exit.visible = near > 0;
     exit.material.color.copy(daylight).multiplyScalar(near);
+  }
+  // pisca de vez em quando; entre uma piscada e outra fica só uma brasa
+  function glints(z, lit) {
+    veins.forEach((vein, i) => {
+      const ahead = z - vein.group.position.z;
+      vein.glint.visible = lit && vein.hits > 0 && ahead > GLINT_RANGE[0] && ahead < GLINT_RANGE[1];
+      if (!vein.glint.visible) return;
+      const flash = Math.pow(Math.max(0, Math.sin(time * 2.2 + i * 1.9)), 10);
+      vein.glint.material.opacity = (.55 + .45 * flash) * Math.min(1, (GLINT_RANGE[1] - ahead) / 3 + .3);
+      vein.glint.scale.setScalar(ahead * (.03 + .05 * flash) * (vein.size || 1));
+    });
   }
   const goodLight = new THREE.Color(0xffa850), badLight = new THREE.Color(0x5874c8);
 
@@ -68,6 +79,7 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     hands.pickaxe.visible = !dark && state.dying <= 0 && !state.lighting;   // no susto, só ele
     hands.lamp.visible = !dark && state.dying <= 0;
     candle.visible = !dark;
+    glints(camera.position.z, !dark && state.lamp);
     if (dark) { exit.visible = false; gold.emissive.setHex(0); } else gold.emissive.copy(goldShine).multiplyScalar(1 + Math.pow(Math.max(0, Math.sin(time * 2.6)), 12) * 1.3);   // o brilho pisca: chama o olho
 
     lantern.intensity = 2.1 * flicker * gutter * (.4 + .6 * quality) * power;

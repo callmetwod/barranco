@@ -34,7 +34,7 @@ function boot() {
     onToggleLamp: game.toggleLamp,
     onStep: () => game.state && game.step(game.state.face ? -1 : 1),
   });
-  const draw = createView(stage, hands, creature, exit, gold, candle);
+  const draw = createView(stage, hands, creature, exit, gold, candle, veins);
   const dust = createDust(stage.scene);
   const shadow = createShadow(stage.scene, creature);
   let clock = 0;
