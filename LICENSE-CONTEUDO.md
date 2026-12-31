@@ -8,7 +8,8 @@ que é conteúdo do jogo e não pode ser copiado, redistribuído nem vendido sem
 - o nome "Barranco";
 - tudo em `src/content/` (criaturas, textos e sons);
 - os textos de `README.md`, `ROADMAP.md` e da descrição do jogo;
-- artes, músicas e modelos que forem adicionados em `src/content/` ou `assets/`.
+- artes, músicas e modelos que forem adicionados em `src/content/` ou `assets/`;
+- as imagens do jogo em `docs/imagens/`.
 
 Os sons gravados de `assets/sons/` são de terceiros, em domínio público (CC0), e ficam de fora desta reserva.
 

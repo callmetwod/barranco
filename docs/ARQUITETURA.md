@@ -9,9 +9,11 @@
 | `src/ui.js` | Textos, barras e telas |
 | `src/audio.js` | Toca as gravações |
 | `src/scene.js` | Renderizador, câmera e luzes |
-| `src/world/` | Túnel, saída, veios, objetos, lascas e mãos |
+| `src/world/` | Túnel, saída, veios, objetos e lascas |
+| `src/world/hands.js` | Picareta, lampião, isqueiro e a animação deles |
+| `src/world/held.js` | Monta as mãos e o cabo a partir das formas de `content/hand-shapes.js` |
 | `src/models/` | Montagem dos personagens em voxel |
-| `src/content/` | Criaturas, textos e sons do Barranco (direitos reservados) |
+| `src/content/` | Criaturas, mãos, textos e sons do Barranco (direitos reservados) |
 | `src/voxel.js` | Formas simples → blocos → malha |
 | `src/config.js` | Números de ajuste |
 

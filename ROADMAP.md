@@ -21,15 +21,16 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 - [x] Lampião apagado = breu total, sem poder minerar
 - [ ] Iluminação melhor
 - [ ] Modelo do lampião com animação ao acender
-- [ ] Mãos com picareta e lampião de verdade
+- [x] Mãos com picareta e lampião de verdade
 - [ ] Sons polidos (bancos livres ou gerados), com créditos
 - [x] Corpo-seco refeito
 - [x] Animação do Corpo-seco (primeira passada)
 - [x] Fim da mina com parede
 - [x] Passos cravados no chão, andar arrastado e boca que abre e fecha
-- [x] Mãos, picareta nova e isqueiro para reacender
+- [x] Isqueiro para reacender
 - [x] Caverna, mãos, picareta e lampião no mesmo voxel do bicho
-- [x] Saída com fim de tarde, veios em quartzo, objetos de garimpo
+- [x] Veios em quartzo e objetos de garimpo
+- [x] Saída como um clarão na rocha
 - [x] Menu limpo, dicas durante o jogo, resposta ao cavar e melhor marca
 - [ ] Som de isqueiro de verdade
 - [x] Clima: trilho, pedras, raízes, poeira, sombra e luz mais fechada

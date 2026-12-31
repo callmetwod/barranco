@@ -1,9 +1,13 @@
 # Barranco
 
+[![testes](https://github.com/callmetwod/barranco/actions/workflows/test.yml/badge.svg)](https://github.com/callmetwod/barranco/actions/workflows/test.yml)
+
 Terror em primeira pessoa numa mina de ouro abandonada no interior do Brasil.
 Roda no navegador do celular, sem instalar nada, e se joga com um dedo.
 
-> **Estado atual:** protótipo (0.1). Um trecho de mina, uma criatura e sons provisórios.
+> **Estado atual:** protótipo (0.1). Uma mina de seis trechos e uma criatura.
+
+![Três telas do jogo: a mina à luz do lampião, o Corpo-seco atrás e o clarão da saída](docs/imagens/telas.jpg)
 
 ## Como se joga
 
@@ -43,10 +47,11 @@ npm test
 
 ## Tecnologia
 
-JavaScript puro (módulos ES), [Three.js](https://threejs.org) r128 e WebAudio. Não há etapa de build.
-Os modelos em voxel são gerados por código. Os sons são gravações
+JavaScript puro (módulos ES), [Three.js](https://threejs.org) r128 e WebAudio. Roda direto, sem etapa de build; `npm run build` junta tudo num HTML só, em `dist/`.
+Os modelos são feitos em código. Os sons são gravações
 em domínio público (veja os [créditos](assets/sons/CREDITOS.md)).
-A organização das pastas está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e os próximos passos, no [ROADMAP.md](ROADMAP.md).
+A organização das pastas está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), os próximos passos no
+[ROADMAP.md](ROADMAP.md), o que já mudou no [CHANGELOG.md](CHANGELOG.md) e como ajudar no [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Autoria
 

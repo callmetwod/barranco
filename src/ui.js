@@ -2,6 +2,7 @@ import { $ } from './util.js';
 import { WARNING, ENTER, AGAIN, HOWTO, HOWTO_TITLE, BEST, grams } from './content/textos.js';
 
 let messageTime = 0;
+const REARM_MS = 1200;
 
 export function say(text, seconds = 3) {
   $('msg').textContent = text;
@@ -68,5 +69,11 @@ export function showMenu(title, lines, onStart, ended = false) {
     <button>${ended ? AGAIN : ENTER}</button>
     <details><summary>${HOWTO_TITLE}</summary><ul>${HOWTO.map(l => `<li>${l}</li>`).join('')}</ul></details>
     <p class="warning">${WARNING}</p>`;
-  panel.querySelector('button').onclick = onStart;
+  const button = panel.querySelector('button');
+  button.onclick = onStart;
+  // no fim da partida o botão nasce embaixo do dedo: só vale depois de um respiro
+  if (ended) {
+    button.disabled = true;
+    setTimeout(() => { button.disabled = false; }, REARM_MS);
+  }
 }
