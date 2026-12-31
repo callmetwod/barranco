@@ -1,4 +1,8 @@
-# Créditos dos sons
+# Créditos
+
+## Sons
+
+Ficam em `assets/sons/`.
 
 Todos publicados em [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público), cortados,
 nivelados e convertidos para MP3 mono. O crédito não é obrigatório, mas é merecido.
@@ -15,3 +19,19 @@ nivelados e convertidos para MP3 mono. O crédito não é obrigatório, mas é m
 | `susto` | [Horror scream1](https://opengameart.org/content/horror-scream1) | Vinrax |
 | `gotas` | [Dripping water loop](https://opengameart.org/content/dripping-water-loop) | qubodup |
 | `fosforo` | [Fantasy Sound Effects (Tinysized SFX)](https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx) | Vehicle |
+
+## Fonte
+
+| Arquivos | Original | Autor | Licença |
+|---|---|---|---|
+| `assets/fontes/caveat-*` (letra da caderneta) | [Caveat](https://github.com/googlefonts/caveat) | The Caveat Project Authors | [SIL Open Font License 1.1](assets/fontes/LICENCA-Caveat.txt) |
+
+## Bibliotecas
+
+| Uso | Original | Licença |
+|---|---|---|
+| Desenho 3D | [Three.js](https://threejs.org) r128 | MIT |
+
+## Arte e modelos
+
+Feitos para o jogo, em código, com ajuda de inteligência artificial. Não há arquivo de modelo nem textura de terceiros.

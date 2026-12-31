@@ -51,7 +51,7 @@ npm test
 
 JavaScript puro (módulos ES), [Three.js](https://threejs.org) r128 e WebAudio. Roda direto, sem etapa de build; `npm run build` junta tudo num HTML só, em `dist/`.
 Os modelos são feitos em código. Os sons são gravações
-em domínio público (veja os [créditos](assets/sons/CREDITOS.md)).
+em domínio público (veja os [créditos](CREDITS.md)).
 A organização das pastas está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), os próximos passos no
 [ROADMAP.md](ROADMAP.md), o que já mudou no [CHANGELOG.md](CHANGELOG.md) e como ajudar no [CONTRIBUTING.md](CONTRIBUTING.md).
 
