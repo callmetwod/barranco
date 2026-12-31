@@ -1,5 +1,7 @@
 import { $ } from './util.js';
 import { account, gear } from './debt.js';
+import { PARCEL_RUNS } from './config.js';
+import { load, store } from './save.js';
 import { LEDGER, WARNING, ENTER, AGAIN, HOWTO, HOWTO_TITLE, BEST, grams } from './content/textos.js';
 
 let messageTime = 0;
@@ -14,11 +16,10 @@ export function updateHud(dt, state) {
   messageTime -= dt;
   if (messageTime <= 0) $('msg').textContent = '';
   $('gold').textContent = 'Ouro ' + grams(state.gold);
-  $('debt').textContent = LEDGER.hud(state.owe);
   $('air').style.opacity = state.holding || state.air < 1 ? 1 : 0;
   $('air').firstElementChild.style.width = state.air * 100 + '%';
   // prendendo o ar, a vista vai fechando
-  $('hold').style.opacity = state.holding ? Math.min(1, .35 + (1 - state.air) * .65) : 0;
+  $('hold').style.opacity = state.holding ? Math.min(1, 0.35 + (1 - state.air) * 0.65) : 0;
 }
 
 export function clearHud() {
@@ -30,7 +31,6 @@ export function clearHud() {
 export function hideMenu() {
   $('panel').style.display = 'none';
   $('gold').style.display = '';
-  $('debt').style.display = '';
 }
 
 export function popGold(value, x, y) {
@@ -50,27 +50,30 @@ export function flashScare() {
   flash.classList.add('on');
 }
 
-// o melhor garimpo fica guardado no aparelho (quando o navegador deixa)
+// o melhor garimpo fica guardado no aparelho
 export function bestGold(value = 0) {
-  let best = 0;
-  try {
-    best = +localStorage.getItem('barranco.best') || 0;
-    if (value > best) localStorage.setItem('barranco.best', best = value);
-  } catch (e) { best = value; }
-  return best;
+  const best = load().best || 0;
+  if (value <= best) return best;
+  store({ best: value });
+  return value;
 }
 
 // uma folha do caderno: o que se deve, o que entrou e o que foi tomado
 function ledger(note, ended) {
-  const d = account(), { rustyPick, weakLamp } = gear(d);
-  const row = (label, value, kind = '') => `<div class="row ${kind}"><span>${label}</span><i></i><b>${value}</b></div>`;
+  const d = account(),
+    { rustyPick, weakLamp } = gear(d);
+  const quota = d.quota || d.due; // conta guardada antes de existir a barra
+  const filled = Math.max(0, Math.min(1, 1 - d.due / quota));
+  const boxes = Array.from({ length: PARCEL_RUNS }, (_, i) => `<i class="${i < PARCEL_RUNS - d.left ? 'used' : ''}"></i>`).join('');
   return `<section class="ledger">
     <h2>${LEDGER.title}</h2>
-    ${d.log.map(e => e.pago ? row(LEDGER.payment, '− ' + grams(e.pago), 'paid') : row(LEDGER.interest(e.dias), '+ ' + grams(e.juros), 'old')).join('')}
-    ${row(LEDGER.total, grams(d.total), 'total')}
-    ${row(LEDGER.parcel, grams(d.due))}
-    <p class="deadline">${LEDGER.deadline(d.left)}</p>
-    ${[rustyPick, weakLamp].map((taken, i) => taken && !ended ? `<p class="red">${LEDGER.taken[i]}</p>` : '').join('')}
+    <p class="label">${LEDGER.parcel}</p>
+    <p class="amount">${grams(d.due)}</p>
+    <div class="bar"><i style="width:${filled * 100}%"></i></div>
+    <div class="days">${boxes}</div>
+    <p class="label">${LEDGER.days(d.left)}</p>
+    <p class="total">${LEDGER.total(d.total)}</p>
+    ${[rustyPick, weakLamp].map((taken, i) => (taken && !ended ? `<p class="red">${LEDGER.taken[i]}</p>` : '')).join('')}
     ${note ? `<p class="red note">${note}</p>` : ''}
   </section>`;
 }
@@ -78,7 +81,6 @@ function ledger(note, ended) {
 export function showMenu(title, lines, onStart, ended = false, note = '') {
   clearHud();
   $('gold').style.display = 'none';
-  $('debt').style.display = 'none';
   const panel = $('panel');
   panel.style.display = 'flex';
   panel.className = ended ? 'ended' : '';
@@ -94,6 +96,8 @@ export function showMenu(title, lines, onStart, ended = false, note = '') {
   // no fim da partida o botão nasce embaixo do dedo: só vale depois de um respiro
   if (ended) {
     button.disabled = true;
-    setTimeout(() => { button.disabled = false; }, REARM_MS);
+    setTimeout(() => {
+      button.disabled = false;
+    }, REARM_MS);
   }
 }

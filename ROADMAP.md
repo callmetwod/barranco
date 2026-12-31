@@ -40,9 +40,10 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 Uma etapa por vez, testando antes da próxima.
 
 - [x] Dívida com o atravessador
-- [ ] Caderneta escrita à mão: dívida, menu e fim de descida
+- [ ] Caderneta escrita à mão: dívida, menu e fim de descida (em teste)
 - [ ] Gastar o ouro: remédio e melhorias de lampião, picareta e fôlego
 - [ ] Escolha de minas, com bilhetes de lendas
+- [ ] Passada de interface e HUD: menus e telas no estilo do jogo, mínimo na tela durante a partida
 - [ ] Abertura narrada
 - [ ] Segunda mina, com uma criatura de regra própria
 - [ ] Eventos: fiscalização e desabamento
@@ -50,7 +51,14 @@ Uma etapa por vez, testando antes da próxima.
 
 ## 5. Beta
 - [ ] Testes com outras pessoas e ajustes
-- [ ] Opções de som e acessibilidade
+- [ ] Ajustes: volume de música e efeitos, vibração, acessibilidade, versão na tela e som nos botões
+- [ ] Modo leve para celular fraco
 
 ## 6. Lançamento
+Começa quando a primeira mina estiver completa, com pelo menos um bônus.
+
+- [ ] Link para jogar
+- [ ] Endereço de teste com save separado
+- [ ] Contador anônimo de visitas e partidas
+- [ ] Redes e vídeos
 - [ ] Publicar e acompanhar

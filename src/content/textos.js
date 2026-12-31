@@ -8,7 +8,7 @@ export const BEST = 'Seu melhor garimpo:';
 export const HOWTO_TITLE = 'Como jogar';
 export const HOWTO = [
   '<b>Toque no veio de ouro</b> para cavar',
-  '<b>Toque no fundo escuro</b> para avançar',
+  '<b>Toque para andar</b>, toque de novo para parar',
   '<b>Arraste para o lado</b> para olhar para trás',
   '<b>Toque no lampião</b> para apagar e acender',
   '<b>Segure o dedo</b> para prender a respiração',
@@ -16,11 +16,13 @@ export const HOWTO = [
 ];
 
 export const SAY = {
-  start: 'Toque no fundo escuro para avançar.',
+  start: 'Toque para andar. Toque de novo para parar.',
   teachDig: 'Ouro na parede! Toque nele para cavar.',
   teachBack: 'A saída ficou atrás. Arraste para o lado para olhar.',
   teachLamp: 'Ele segue a luz. Toque no lampião.',
   watched: 'Você se sente vigiado.',
+  blind: 'Eu não enxergo um palmo à minha frente, não dá pra ir assim.',
+  rush: 'Ele viu a luz! Apague!',
   enemyGone: 'Ele passou…',
   badAir: 'A chama está estranha…',
   tooDark: 'Não dá pra cavar no escuro.',
@@ -51,22 +53,20 @@ export const DEATH = {
 export const grams = value => `${(value / 10).toFixed(1).replace('.', ',')} g`;
 
 // O caderno do atravessador: a dívida que o pai deixou.
-const descents = n => n === 1 ? '1 descida' : `${n} descidas`;
-const remaining = n => n === 0 ? 'vence nesta descida' : n === 1 ? 'resta 1 descida' : `restam ${descents(n)}`;
+const descents = n => (n === 1 ? '1 descida' : `${n} descidas`);
 export const LEDGER = {
   title: 'Conta do seu pai',
-  total: 'Deve ao todo',
-  parcel: 'Parcela',
-  deadline: left => left === 1 ? 'é a última descida do prazo' : `prazo: ${descents(left)}`,
-  interest: days => days > 1 ? `juros de ${days} dias` : 'juros do dia',
-  payment: 'ouro entregue',
+  parcel: 'Falta para a parcela',
+  days: left => (left === 1 ? 'Última descida do prazo' : `Você tem ${descents(left)}`),
+  total: total => `Dívida toda: ${grams(total)}. Cresce a cada descida.`,
   taken: ['levou a picareta boa', 'levou o vidro do lampião'],
-  hud: ({ due, left }) => `Parcela ${grams(due)} · ${remaining(left)}`,
-  paid: ({ due, returned }) => `Parcela paga.${returned ? (returned === 1 ? ' Ele devolveu a picareta boa.' : ' Ele devolveu o vidro do lampião.') : ''} A próxima é de ${grams(due)}.`,
-  owing: ({ due, left }) => `Faltam ${grams(due)} da parcela, ${remaining(left)}.`,
-  seized: ({ strikes }) => strikes === 1
-    ? 'Não pagou. Levaram a sua picareta e deixaram uma enferrujada.'
-    : 'Não pagou de novo. Levaram o vidro do lampião. Na próxima, tomam tudo.',
+  paid: ({ due, returned }) =>
+    `Parcela paga.${returned ? (returned === 1 ? ' Ele devolveu a picareta boa.' : ' Ele devolveu o vidro do lampião.') : ''} A próxima é de ${grams(due)}.`,
+  owing: () => '', // a folha já mostra quanto falta
+  seized: ({ strikes }) =>
+    strikes === 1
+      ? 'Não pagou. Levaram a sua picareta e deixaram uma enferrujada.'
+      : 'Não pagou de novo. Levaram o vidro do lampião. Na próxima, tomam tudo.',
   collected: () => 'Terceira falta. Tomaram tudo, e a conta recomeça.',
   free: () => 'Conta quitada. Você não deve mais nada a ninguém.',
 };

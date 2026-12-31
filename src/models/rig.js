@@ -1,7 +1,7 @@
 import { voxelize, mesh } from '../voxel.js';
 
-const RESOLUTION = 48;   // altura do boneco em blocos
-const SCALE = .0135;     // unidades do modelo -> unidades do mundo
+const RESOLUTION = 48; // altura do boneco em blocos
+const SCALE = 0.0135; // unidades do modelo -> unidades do mundo
 
 const material = new THREE.MeshLambertMaterial({ vertexColors: true });
 

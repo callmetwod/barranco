@@ -8,6 +8,10 @@ subprocess.run(['npx', 'esbuild', 'src/main.js', '--bundle', '--format=iife', '-
                 '--log-level=warning'], cwd=root, check=True)
 sounds = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((root / 'assets/sons').glob('*.mp3'))}
 html = (root / 'index.html').read_text(encoding='utf-8')
+# se o index mudar de forma, o pacote sairia sem estilo ou sem jogo: melhor parar aqui
+for tag in ('<link rel="stylesheet" href="css/style.css">', '<script type="module" src="src/main.js"></script>'):
+    if tag not in html:
+        raise SystemExit('index.html não tem mais: ' + tag)
 css = (root / 'css/style.css').read_text(encoding='utf-8')
 for font in (root / 'assets/fontes').glob('*.woff2'):
     css = css.replace('url(../assets/fontes/' + font.name + ')', 'url(data:font/woff2;base64,' + base64.b64encode(font.read_bytes()).decode() + ')')

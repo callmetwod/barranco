@@ -1,9 +1,17 @@
 // Motor de som (WebAudio). Toca somente gravações de `assets/sons/`.
-let ac = null, master = null;
+let ac = null,
+  master = null;
 
 export function initAudio() {
-  if (ac) { ac.resume(); return; }
-  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  if (ac) {
+    ac.resume();
+    return;
+  }
+  try {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+  } catch (e) {
+    return;
+  }
   master = ac.createGain();
   master.connect(ac.destination);
   // saiu da aba ou apagou a tela: o som para junto
@@ -36,14 +44,19 @@ export function loadSounds(files) {
     buffers[file] = null;
     bytes(file)
       .then(data => new Promise((ok, fail) => ac.decodeAudioData(data, ok, fail)))
-      .then(buffer => { buffers[file] = buffer; })
-      .catch(() => { delete buffers[file]; });
+      .then(buffer => {
+        buffers[file] = buffer;
+      })
+      .catch(() => {
+        delete buffers[file];
+      });
   }
 }
 
 export function play(file, { volume = 1, pan = 0, rate = 1, delay = 0 } = {}) {
   if (!ac || !buffers[file]) return;
-  const source = ac.createBufferSource(), gain = ac.createGain();
+  const source = ac.createBufferSource(),
+    gain = ac.createGain();
   source.buffer = buffers[file];
   source.playbackRate.value = rate;
   gain.gain.value = volume;
@@ -54,26 +67,30 @@ export function play(file, { volume = 1, pan = 0, rate = 1, delay = 0 } = {}) {
 
 // Som em repetição com volume ajustável: as mudanças entram e saem suaves (fade).
 export function loop(file) {
-  if (!ac || !buffers[file]) return null;   // ainda carregando: tente de novo depois
-  const source = ac.createBufferSource(), gain = ac.createGain();
+  if (!ac || !buffers[file]) return null; // ainda carregando: tente de novo depois
+  const source = ac.createBufferSource(),
+    gain = ac.createGain();
   const panner = ac.createStereoPanner ? ac.createStereoPanner() : null;
   source.buffer = buffers[file];
   source.loop = true;
-  source.loopStart = .05;                              // pula o silêncio que o MP3 põe nas pontas
-  source.loopEnd = buffers[file].duration - .05;
+  source.loopStart = 0.05; // pula o silêncio que o MP3 põe nas pontas
+  source.loopEnd = buffers[file].duration - 0.05;
   gain.gain.value = 0;
   source.connect(gain);
-  if (panner) { gain.connect(panner); panner.connect(master); } else gain.connect(master);
+  if (panner) {
+    gain.connect(panner);
+    panner.connect(master);
+  } else gain.connect(master);
   source.start();
   return {
     set(volume, pan = 0, rate = 1) {
-      gain.gain.setTargetAtTime(volume, ac.currentTime, .35);
-      source.playbackRate.setTargetAtTime(rate, ac.currentTime, .3);
-      if (panner) panner.pan.setTargetAtTime(pan, ac.currentTime, .2);
+      gain.gain.setTargetAtTime(volume, ac.currentTime, 0.35);
+      source.playbackRate.setTargetAtTime(rate, ac.currentTime, 0.3);
+      if (panner) panner.pan.setTargetAtTime(pan, ac.currentTime, 0.2);
     },
     stop() {
-      gain.gain.setTargetAtTime(0, ac.currentTime, .12);
-      source.stop(ac.currentTime + .8);
+      gain.gain.setTargetAtTime(0, ac.currentTime, 0.12);
+      source.stop(ac.currentTime + 0.8);
     },
   };
 }

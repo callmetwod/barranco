@@ -25,14 +25,14 @@ function boot() {
   const chips = createChips(stage.scene);
   const onHit = (vein, grams) => {
     chips.burst(vein.group.position, vein.side);
-    popGold(grams, innerWidth / 2, innerHeight * .4);
+    popGold(grams, innerWidth / 2, innerHeight * 0.4);
   };
   const game = createGame({ veins, creature, dirt: createDirt(stage.scene), onHit });
   const input = createInput($('view'), {
     onTap: (x, y) => game.tap(x, y, stage.camera, hands.lamp),
     onSwipe: game.turn,
     onToggleLamp: game.toggleLamp,
-    onStep: () => game.state && game.step(game.state.face ? -1 : 1),
+    onStep: game.walk,
   });
   const draw = createView(stage, hands, creature, exit, gold, candle, veins);
   const dust = createDust(stage.scene);
@@ -42,7 +42,7 @@ function boot() {
   let last = performance.now();
   function loop(now) {
     requestAnimationFrame(loop);
-    const dt = Math.min(.05, (now - last) / 1000);
+    const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     game.update(dt, input);
     draw(dt, game.state);

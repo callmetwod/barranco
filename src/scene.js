@@ -8,11 +8,11 @@ export function createScene(container) {
   scene.background = new THREE.Color(0);
   scene.fog = new THREE.Fog(0x050201, 1.6, 10);
 
-  const camera = new THREE.PerspectiveCamera(72, 1, .05, 22);   // a névoa fecha em 10: o resto nem é desenhado
+  const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 22); // a névoa fecha em 10: o resto nem é desenhado
   camera.rotation.order = 'YXZ';
   scene.add(camera);
 
-  const ambient = new THREE.HemisphereLight(0x3c4a70, 0x0a0503, .05);
+  const ambient = new THREE.HemisphereLight(0x3c4a70, 0x0a0503, 0.05);
   const lantern = new THREE.PointLight(0xff9a40, 2, 8, 1.6);
   scene.add(ambient, lantern);
 
