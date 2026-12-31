@@ -85,8 +85,8 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     // com ele do lado, o garimpeiro abaixa a picareta (e dá para ver o bicho)
     lowered += ((state.enemy && state.enemy.mode === 'here' ? 1 : 0) - lowered) * Math.min(1, dt * 4);
     hands.pickaxe.position.set(
-      Math.min(.4, .25 * camera.aspect) - strike * (.06 - focus * .02) + side * .022 + drag,
-      -.27 + raise * .05 + strike * (.04 + focus * .11) - step * .03 + breath * .004 - lowered * .2,
+      Math.min(.4, .23 * camera.aspect) - strike * (.06 - focus * .02) + side * .022 + drag,
+      -.215 + raise * .05 + strike * (.04 + focus * .11) - step * .03 + breath * .004 - lowered * .2,
       -.62 - strike * .07);
     hands.pickaxe.rotation.set(
       raise * .4 - strike * 1.05,
