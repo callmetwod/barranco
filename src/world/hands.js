@@ -48,12 +48,12 @@ const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x35170a, transparent:
 const SKIN = 0xdc9668, SKIN_TIP = 0xeaa676, SKIN_BACK = 0xc8865c, SHADE = 0x6e3e26;
 
 // barra reta de um ponto a outro (um osso do dedo, um pedaço da palma ou do braço)
-function bar(a, b, high, thick, col = SKIN) {
+function bar(a, b, high, thick, col = SKIN, upright) {
   const from = new THREE.Vector3(...a), dir = new THREE.Vector3(...b).sub(from);
   const geometry = new THREE.BoxGeometry(dir.length() + thick * .25, high, thick).toNonIndexed();
   const axis = dir.clone().normalize();
   // a altura da barra fica na vertical sempre que der
-  const up = Math.abs(axis.y) > .95 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+  const up = upright ? new THREE.Vector3(-axis.y, axis.x, 0) : Math.abs(axis.y) > .95 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
   const side = new THREE.Vector3().crossVectors(axis, up).normalize();
   const top = new THREE.Vector3().crossVectors(side, axis);
   geometry.applyMatrix4(new THREE.Matrix4().makeBasis(axis, top, side).setPosition(from.addScaledVector(dir, .5)));
@@ -67,26 +67,6 @@ function bar(a, b, high, thick, col = SKIN) {
   // o contorno escuro é o que separa um dedo do outro na tela pequena
   piece.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), edgeMaterial));
   return piece;
-}
-
-// peças ligadas por uma fileira de juntas, afinando na ponta
-function chain(joints, high, thick, colors) {
-  return joints.slice(1).map((end, i) => bar(joints[i], end, high, thick - i * .25, colors[i]));
-}
-
-// mão direita fechada: palma no lado +x, quatro dedos dando a volta pela frente, polegar por cima
-function fist() {
-  const hand = new THREE.Group();
-  // indicador, médio, anelar e mindinho: saem da palma por trás do cabo e voltam pela frente,
-  // então de quem joga se vê as pontas separadas de um lado e a palma do outro
-  for (const [y, reach] of [[4.2, 1], [0, 1.04], [-4.2, .96], [-8.3, .84]]) hand.add(...chain(
-    [[4.5, y, -3.4], [-4 * reach, y, -3.6], [-6 * reach, y, 2.6], [-.4, y, 4.8]], 2.25, 3.3, [SKIN_BACK, SKIN, SKIN_TIP]));
-  hand.add(
-    bar([6, -10, -1.6], [6, 5, -1.6], 8.4, 4.4, SKIN_BACK),          // costas da mão
-    bar([4.6, -9, -3], [4.6, 3, -3], 4, 3, SKIN_BACK),               // almofada da palma
-    ...chain([[6.4, 3, -.5], [4.8, 7.6, 2.4], [.2, 8.4, 4.4], [-3.8, 6.6, 4.2]], 3.2, 3.8, [SKIN_BACK, SKIN, SKIN_TIP]),
-  );
-  return hand;
 }
 
 // antebraço: do punho até fora da tela, engrossando, com a manga arregaçada
@@ -131,17 +111,48 @@ function rightHand() {
   return group;
 }
 
-// no lampião: espelhada e deitada, dorso para cima, polegar para o lado de dentro
+// Punho fechado na alça do lampião, como na folha de referência: o arame entra na tela (eixo z),
+// o braço chega pela esquerda, o dorso fica em cima e os dedos descem pela frente e voltam por baixo.
 function leftHand() {
-  const group = new THREE.Group(), mirrored = fist(), laid = new THREE.Group();
-  mirrored.scale.x = -1;
-  laid.add(mirrored);
-  laid.rotation.set(.25, .08, -Math.PI / 2 + .3, 'ZYX');
-  laid.position.set(0, 36, 0);                              // em volta do arame
-  group.add(laid, arm([-7, 40, -2], [-27, 26, 2], [-68, -2, 12]),
-    bar([-6.5, 37.6, 2.6], [6, 38.8, 2.6], 4.2, 2.4));               // fecha o vão: o arame some dentro do punho
-  group.scale.setScalar(UNIT);
-  return group;
+  const hand = new THREE.Group();
+  // indicador ao mindinho, lado a lado ao longo do arame: [z, quanto o dedo avança]
+  for (const [z, reach] of [[4, 1], [0, 1.08], [-4, 1], [-7.8, .84]]) {
+    const joints = [[-2.5, 5.6], [3.2 * reach, 5.4], [6 * reach, 1.6], [4.4 * reach, -3], [0, -3.8]];
+    joints.slice(1).forEach(([x, y], i) => hand.add(bar(
+      [...joints[i], z], [x, y, z], 3.2 - i * .25, 3.3, [SKIN_BACK, SKIN, SKIN_TIP, SKIN_BACK][i], true)));
+  }
+  hand.add(
+    bar([-11, 4.2, -1.8], [-1.6, 5, -1.8], 6.4, 14.4, SKIN_BACK),            // dorso
+    bar([-12, .8, 6], [-6.8, -1.8, 7.6], 5.4, 4.6, SKIN),                        // base do polegar
+    bar([-7.4, -1.6, 8], [-3.4, -5, 8.2], 3.8, 4, SKIN_TIP, true),           // polegar
+    bar([-3.4, -5, 8.2], [1.6, -5.4, 6.6], 3.2, 3.6, SKIN_TIP, true),
+    bar([-13, 4, -1.2], [-10.4, 4, -1.2], 10, 13.4, SKIN),                   // punho
+    bar([-12.5, 3.8, -1], [-24, 2, 0], 8.6, 10.4, SKIN),                     // antebraço
+    bar([-23, 2.2, 0], [-40, -10, 5], 10.4, 11.4, SKIN_BACK),
+    bar([-39, -9, 4.6], [-78, -42, 16], 13, 14, SHIRT),                      // manga
+  );
+  return hand;
+}
+
+// alça e mão giram juntas em volta do eixo do lampião
+function createHandle() {
+  const wire = sculpt([
+    cap([-9, 15, 0], [-10, 28, 0], 1.5, 1.5, IRON), cap([-10, 28, 0], [-7, 36, 0], 1.5, 1.5, IRON),
+    cap([-7, 36, 0], [7, 36, 0], 1.5, 1.5, IRON), cap([7, 36, 0], [10, 28, 0], 1.5, 1.5, IRON),
+    cap([10, 28, 0], [9, 15, 0], 1.5, 1.5, IRON),
+  ]);
+  wire.rotation.y = Math.PI / 2;
+  const hand = leftHand(), handle = new THREE.Group();
+  // este lado pega a chama de frente: um tom abaixo para não estourar
+  hand.traverse(part => {
+    const color = part.geometry && part.geometry.attributes.color;
+    if (color) for (let i = 0; i < color.array.length; i++) color.array[i] *= .9;
+  });
+  hand.scale.setScalar(UNIT);
+  hand.position.y = 36 * UNIT;
+  handle.add(wire, hand);
+  handle.rotation.y = .1;                                  // de perfil, com um pouco das juntas
+  return handle;
 }
 
 // o grupo nasce no punho: balanço e golpe giram em volta da mão, não do meio do cabo
@@ -209,15 +220,12 @@ function createLamp() {
     ell([0, -13, 0], [11, 5, 11], BRASS), drum(-9, -7, 8, DARK),       // tanque de querosene
     drum(13, 16, 10, BRASS), ell([0, 17, 0], [8, 5, 8], DARK), drum(20, 24, 4, BRASS),   // chapéu
     paint(ell([6, -12, 7], [5, 4, 5], RUST)),
-    // alça de arame em arco
-    cap([-9, 15, 0], [-10, 28, 0], 1.7, 1.7, IRON), cap([-10, 28, 0], [-7, 36, 0], 1.7, 1.7, IRON),
-    cap([-7, 36, 0], [7, 36, 0], 1.7, 1.7, IRON), cap([7, 36, 0], [10, 28, 0], 1.7, 1.7, IRON), cap([10, 28, 0], [9, 15, 0], 1.7, 1.7, IRON),
   ];
   for (const x of [-7, 7]) for (const z of [-5, 5]) metal.push(cap([x, -8, z], [x, 14, z], 1.2, 1.2, DARK));
   lamp.add(sculpt(metal), new THREE.Mesh(new THREE.CylinderGeometry(.036, .036, .1, 10, 1, true), glass));
   lamp.children[1].position.y = .012;
 
-  lamp.add(leftHand());
+  lamp.add(createHandle());
 
   const { flame, outer, core } = createFlame();
   flame.position.y = -.032;
