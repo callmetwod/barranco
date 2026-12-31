@@ -122,12 +122,23 @@ export function createLeftHand() {
   return group;
 }
 
-// cabo da picareta: duas faces e o veio no meio
+// cabo da picareta: um pau oitavado, que fica inteiro de qualquer lado que se olhe
 export function createHandle() {
-  const board = (x0, x1, x2, x3, z) => [[x0, 850, z], [x1, 850, z], [x2, 1366, z], [x3, 1366, z], [x0, 850, -22], [x1, 850, -22], [x2, 1366, -22], [x3, 1366, -22]];
-  const tones = [[.44, .215, .07], [.29, .137, .047], [.227, .106, .035]], light = [1, 1.1, .7, .8, .6, .6];
-  return build([board(486, 522, 583, 558, 17), board(522, 539, 606, 583, 12), board(517, 523, 584, 578, 19)], RIGHT_GRIP, 1, litMaterial(null, 1.2),
-    (_, face, __, index) => ({ color: tones[index].map(v => v * light[face]) }));
+  const top = new THREE.Vector3(...place([510, 838, -2], RIGHT_GRIP)), end = new THREE.Vector3(...place([579, 1366, -2], RIGHT_GRIP));
+  const axis = top.clone().sub(end);
+  const geometry = new THREE.CylinderGeometry(.0125, .0142, axis.length(), 8, 1).toNonIndexed();
+  geometry.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize())));
+  geometry.translate(...top.clone().add(end).multiplyScalar(.5).toArray());
+  const normal = geometry.attributes.normal, colors = [];
+  for (let i = 0; i < normal.count; i += 3) {
+    // uma cor por face; a luz vem de cima e da esquerda, onde está o lampião
+    const nx = (normal.getX(i) + normal.getX(i + 1) + normal.getX(i + 2)) / 3, nz = (normal.getZ(i) + normal.getZ(i + 1) + normal.getZ(i + 2)) / 3;
+    const k = .72 - nx * .3 + Math.max(0, nz) * .22;
+    for (let v = 0; v < 3; v++) colors.push(.46 * k, .235 * k, .085 * k);
+  }
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(normal.count * 2), 2));
+  return new THREE.Mesh(geometry, litMaterial(null, 1.2));
 }
 export const HEAD_POSITION = place([507, 838, 0], RIGHT_GRIP);
 export const LAMP_SCALE = .6 / DEPTH;                               // o lampião fica um pouco mais perto
