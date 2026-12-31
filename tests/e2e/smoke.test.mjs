@@ -57,6 +57,9 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     assert.equal((await state()).segment, 1, 'segurar o dedo não pode contar como toque');
 
     await page.getByText('Ouro 0,7 g').waitFor();
+    await page.keyboard.press('w'); // no escuro também não se anda
+    await page.getByText('Eu não enxergo um palmo').waitFor();
+    assert.deepEqual([(await state()).walk, (await state()).heading], [null, 0]);
     await page.keyboard.press('l'); // reacende com o isqueiro: demora um pouco
     assert.equal((await state()).lamp, false);
     await page.waitForFunction(() => window.__game.state.lamp);
@@ -99,6 +102,9 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     });
     await page.waitForFunction(() => window.__game.state.enemy?.mode === 'sink');
     await page.waitForFunction(() => window.__game.state.enemy === null, null, { timeout: 20_000 });
+    await page.evaluate(() => {
+      window.__game.state.lamp = true;
+    });
     await page.keyboard.press('w');
     await page.getByText('Fim da mina. Daqui, só voltando.').waitFor();
     await page.reload();

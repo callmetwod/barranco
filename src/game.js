@@ -211,6 +211,10 @@ export function createGame({ veins, creature, dirt, onHit }) {
       halt();
       return;
     }
+    if (!state.lamp) {
+      say(SAY.blind); // no breu ninguém anda
+      return;
+    }
     state.heading = state.face ? -1 : 1;
     step();
   }
@@ -364,6 +368,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
     state.focus = 0;
     if (state.lamp) {
       state.lamp = false;
+      halt();
       say('');
       if (state.enemy) say(SAY.holdStill);
     } else {

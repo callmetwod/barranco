@@ -8,6 +8,7 @@
 - Ar da mina, tosse e fôlego.
 - Sons gravados em domínio público.
 - Um toque faz andar, outro faz parar.
+- Com o lampião apagado não dá para andar.
 - Durante a partida, só o ouro fica na tela.
 - Luz acesa faz o bicho disparar; a chama falha para avisar.
 - Caderno do atravessador escrito à mão: dívida com juros, parcela com prazo e equipamento tomado por atraso.
