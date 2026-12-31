@@ -37,14 +37,16 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 - [ ] Teste de desempenho em celular fraco
 
 ## 4. Produção
-- [ ] Novas criaturas, cada uma com sua regra
-- [ ] Mais trechos e variações da mina
-- [ ] Progressão entre partidas
+Uma etapa por vez, testando antes da próxima.
+
 - [x] Dívida com o atravessador
-- [ ] Mercador que compra o ouro, com mercado em alta e em baixa
-- [ ] Evento aleatório: fiscalização apreende o ouro e aplica multa
-- [ ] O garimpeiro adoece e precisa comprar remédio para continuar
-- [ ] Achados deixados por outros jogadores (assíncrono)
+- [ ] Caderneta escrita à mão: dívida, menu e fim de descida
+- [ ] Gastar o ouro: remédio e melhorias de lampião, picareta e fôlego
+- [ ] Escolha de minas, com bilhetes de lendas
+- [ ] Abertura narrada
+- [ ] Segunda mina, com uma criatura de regra própria
+- [ ] Eventos: fiscalização e desabamento
+- [ ] Achados de quem não voltou e descida do dia
 
 ## 5. Beta
 - [ ] Testes com outras pessoas e ajustes
