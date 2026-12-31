@@ -6,6 +6,8 @@ export function initAudio() {
   try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
   master = ac.createGain();
   master.connect(ac.destination);
+  // saiu da aba ou apagou a tela: o som para junto
+  document.addEventListener('visibilitychange', () => (document.hidden ? ac.suspend() : ac.resume()));
 }
 
 function output(pan) {

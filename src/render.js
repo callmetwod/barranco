@@ -12,8 +12,8 @@ function swingPose(left) {
   return { raise: 0, strike: 1 - ease((k - .46) / .54) };
 }
 
-export function createView({ camera, ambient, lantern }, hands, creature, exit, gold) {
-  let yaw = 0, time = 0, lowered = 0, stride = 0;
+export function createView({ camera, ambient, lantern }, hands, creature, exit, gold, candle) {
+  let yaw = 0, time = 0, lowered = 0, stride = 0, focus = 0;
   const daylight = exit.material.color.clone();
   const goldShine = gold.emissive.clone();
 
@@ -39,6 +39,21 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     const jolt = Math.sin(state.coughing * 25) * state.coughing * .08;   // tosse
     camera.position.set(state.walk ? Math.sin(time * 4.5) * .03 : 0, 1.45 + bob - Math.abs(jolt), state.z);
     camera.rotation.set(-.08 - jolt, yaw, 0);
+    // cavando, o garimpeiro dá um passo até o veio e olha para ele
+    focus += ((state.focus > 0 ? 1 : 0) - focus) * Math.min(1, dt * 7);
+    if (state.vein && focus > .001) {
+      const at = state.vein.group.position, k = focus * focus * (3 - 2 * focus);
+      const x = at.x * .3, z = state.z + (at.z + 1.25 - state.z) * k;
+      camera.position.x += x * k;
+      camera.position.z = z;
+      // mira um pouco abaixo e ao lado, para o veio aparecer acima das mãos
+      camera.rotation.y += (Math.atan2(-(at.x - x), -(at.z - z)) + .02) * k;
+      camera.rotation.x -= .24 * k;
+    }
+    if (state.shake > 0) {
+      camera.position.x += rnd(-1, 1) * state.shake * .07;
+      camera.position.y += rnd(-1, 1) * state.shake * .07;
+    }
 
     const flicker = 1 + Math.sin(time * 13) * .06 + Math.sin(time * 29) * .05
       - Math.max(0, Math.sin(time * .9) * Math.sin(time * 2.7) - .7) * 1.1;   // chama nervosa
@@ -51,12 +66,13 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     ambient.intensity = dark ? 0 : .05 * Math.min(1, power + .2);
     hands.pickaxe.visible = !dark && state.dying <= 0 && !state.lighting;   // no susto, só ele
     hands.lamp.visible = !dark && state.dying <= 0;
-    if (dark) { exit.visible = false; gold.emissive.setHex(0); } else gold.emissive.copy(goldShine);
+    candle.visible = !dark;
+    if (dark) { exit.visible = false; gold.emissive.setHex(0); } else gold.emissive.copy(goldShine).multiplyScalar(1 + Math.pow(Math.max(0, Math.sin(time * 2.6)), 12) * 1.3);   // o brilho pisca: chama o olho
 
     lantern.intensity = 2.1 * flicker * gutter * (.4 + .6 * quality) * power;
     lantern.distance = 8 * (.55 + .45 * quality);
     lantern.color.copy(badLight).lerp(goodLight, quality);
-    lantern.position.set(state.face ? .35 : -.35, 1.3, state.z + (state.face ? .6 : -.6));
+    lantern.position.set(state.face ? .35 : -.35, 1.3, camera.position.z + (state.face ? .6 : -.6));
 
     // passos: a mão desenha um oito, no mesmo compasso da câmera (entra e sai aos poucos)
     stride += ((state.walk ? 1 : 0) - stride) * Math.min(1, dt * 7);
@@ -69,8 +85,8 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     // com ele do lado, o garimpeiro abaixa a picareta (e dá para ver o bicho)
     lowered += ((state.enemy && state.enemy.mode === 'here' ? 1 : 0) - lowered) * Math.min(1, dt * 4);
     hands.pickaxe.position.set(
-      Math.min(.4, .25 * camera.aspect) - strike * .06 + side * .022 + drag,
-      -.27 + raise * .05 + strike * .04 - step * .03 + breath * .004 - lowered * .2,
+      Math.min(.4, .25 * camera.aspect) - strike * (.06 - focus * .02) + side * .022 + drag,
+      -.27 + raise * .05 + strike * (.04 + focus * .11) - step * .03 + breath * .004 - lowered * .2,
       -.62 - strike * .07);
     hands.pickaxe.rotation.set(
       raise * .4 - strike * 1.05,
@@ -82,14 +98,21 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     hands.lamp.position.y += -step * .02 + breath * .003;
     hands.lamp.rotation.z += Math.sin(time * 4.5 - 1.2) * stride * .09;
 
-    if (state.dying > 0) {   // o bicho na sua cara
+    if (state.dying > 0) {   // o bicho na sua cara: chega num bote
       state.dying -= dt;
       const direction = state.face ? 1 : -1;
-      creature.root.position.set(0, .02 + rnd(-.02, .02), state.z + direction * 1.3);
+      const since = 1.3 - state.dying, lunge = ease(Math.min(1, since / .22));
+      creature.root.position.set(rnd(-.02, .02), .02 + rnd(-.02, .02), state.z + direction * (2.1 - lunge * .9));
       creature.root.rotation.y = state.face ? Math.PI : 0;
       creature.animate(dt, { mode: 'scream' });
-      lantern.intensity = 2.2;
-      lantern.position.set(0, 1.6, state.z);
+      const tremor = .05 * Math.max(0, 1 - since);
+      camera.position.x += rnd(-tremor, tremor);
+      camera.position.y += rnd(-tremor, tremor);
+      // luz de baixo, para o rosto ter sombra
+      lantern.intensity = 2.3 + rnd(-.4, .4);
+      lantern.distance = 6;
+      lantern.color.setHex(0xff8a48);
+      lantern.position.set(-.45, 1.25, state.z + direction * .35);
     }
   };
 }

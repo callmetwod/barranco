@@ -13,7 +13,7 @@ function noise(x, y, seed) {
 
 // Um pedaço de parede. `at(u, v, d)` leva a célula para o mundo (d = quanto salta para dentro do túnel).
 // `relief(u, v)` devolve quantos cubinhos salta e `paint(u, v, d)` a cor.
-export function relief({ u0, u1, v0, v1, at, relief: height, paint, step = CELL }) {
+export function relief({ u0, u1, v0, v1, at, relief: height, paint, step = CELL, skip }) {
   const positions = [], colors = [], color = new THREE.Color();
 
   function quad(corners, shades) {
@@ -28,8 +28,9 @@ export function relief({ u0, u1, v0, v1, at, relief: height, paint, step = CELL 
 
   for (let u = u0; u < u1; u++) {
     for (let v = v0; v < v1; v++) {
+      if (skip && skip(u, v)) continue;
       const h = height(u, v);
-      color.setHex(paint(u, v, h)).multiplyScalar(.86 + hash(u, v, 31) * .28);
+      color.setHex(paint(u, v, h)).multiplyScalar(.9 + hash(u, v, 31) * .2);
       // canto com vizinho mais alto fica na sombra
       const corner = (du, dv) => {
         const higher = (height(u + du, v) > h) + (height(u, v + dv) > h) + (height(u + du, v + dv) > h);
@@ -41,8 +42,8 @@ export function relief({ u0, u1, v0, v1, at, relief: height, paint, step = CELL 
       // laterais do degrau até o vizinho mais baixo
       for (const [du, dv, a, b] of [[1, 0, [1, 0], [1, 1]], [-1, 0, [0, 1], [0, 0]], [0, 1, [1, 1], [0, 1]], [0, -1, [0, 0], [1, 0]]]) {
         const next = height(u + du, v + dv);
-        if (next >= h) continue;
-        const low = next * step / CELL;
+        if (next >= h && !(skip && skip(u + du, v + dv))) continue;
+        const low = skip && skip(u + du, v + dv) ? depth - 4 : next * step / CELL;
         const side = dv < 0 ? .45 : dv > 0 ? .85 : .62;
         quad([[u + a[0], v + a[1], low], [u + b[0], v + b[1], low], [u + b[0], v + b[1], depth], [u + a[0], v + a[1], depth]],
           [side * .7, side * .7, side, side]);

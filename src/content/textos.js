@@ -3,9 +3,22 @@ export const TITLE = 'BARRANCO';
 export const TAGLINE = 'Pegue o ouro e saia vivo.';
 export const WARNING = 'Barulho chama o que mora aqui. Use fone.';
 export const ENTER = 'Entrar na mina';
+export const AGAIN = 'Descer de novo';
+export const BEST = 'Seu melhor garimpo:';
+export const HOWTO_TITLE = 'Como jogar';
+export const HOWTO = [
+  '<b>Toque no veio de ouro</b> para cavar',
+  '<b>Toque no fundo escuro</b> para avançar',
+  '<b>Arraste para o lado</b> para olhar para trás',
+  '<b>Toque no lampião</b> para apagar e acender',
+  '<b>Segure o dedo</b> para prender a respiração',
+];
 
 export const SAY = {
   start: 'Toque no fundo escuro para avançar.',
+  teachDig: 'Ouro na parede! Toque nele para cavar.',
+  teachBack: 'A saída ficou atrás. Arraste para o lado para olhar.',
+  teachLamp: 'Ele segue a luz. Toque no lampião.',
   watched: 'Você se sente vigiado.',
   enemyGone: 'Ele passou…',
   badAir: 'A chama está estranha…',

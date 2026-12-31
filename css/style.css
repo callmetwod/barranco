@@ -7,8 +7,20 @@ canvas{display:block}
 #msg{position:fixed;left:18px;right:18px;top:calc(46px + env(safe-area-inset-top));text-align:center;font-size:15px;line-height:21px;pointer-events:none;text-shadow:0 1px 4px #000}
 #air{position:fixed;left:25%;width:50%;bottom:calc(112px + env(safe-area-inset-bottom));height:6px;border:1px solid #777;border-radius:3px;opacity:0;pointer-events:none}
 #air i{display:block;height:100%;background:#9fc4d8}
-#panel{position:fixed;inset:0;background:#000d;padding:calc(30px + env(safe-area-inset-top)) 22px 30px;display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:auto}
-#panel h1{font-size:28px;color:#f0c96a}
+#hold{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse 60% 45% at 50% 48%,transparent 20%,#02060ad0 75%,#000 100%)}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,#5a000000 55%,#5a0000 100%)}
+#flash.on{animation:flash .8s ease-out}
+@keyframes flash{0%{opacity:.7}100%{opacity:0}}
+.pop{position:fixed;transform:translate(-50%,0);pointer-events:none;color:#ffd35a;font:800 22px system-ui;text-shadow:0 2px 6px #000;animation:pop .9s ease-out forwards}
+@keyframes pop{0%{opacity:0;margin-top:10px}15%{opacity:1}100%{opacity:0;margin-top:-46px}}
+#panel{position:fixed;inset:0;background:linear-gradient(#000a,#000d 40%,#000e);padding:calc(30px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:auto;text-align:center}
+#panel.ended{background:#000e}
+#panel>*{width:100%;max-width:360px}
+#panel h1{font:800 40px Georgia,serif;letter-spacing:.12em;color:#f0c96a;text-shadow:0 3px 0 #3a2208}
 #panel p,#panel li{font-size:15px;line-height:22px}
-#panel ul{padding-left:18px}
-#panel button{min-height:54px;border-radius:10px;border:1px solid #8a5a2b;background:#ead9b0;color:#2a1808;font:700 16px system-ui}
+#panel .best{color:#f0c96a}
+#panel .warning{color:#8d8172;font-size:13px}
+#panel button{min-height:54px;margin-top:10px;border-radius:6px;border:2px solid #8a5a2b;background:#ead9b0;color:#2a1808;font:700 17px system-ui}
+#panel summary{font-size:14px;color:#b9ab96;min-height:44px;line-height:44px}
+#panel ul{list-style:none;text-align:left}
+#panel li{padding:4px 0}

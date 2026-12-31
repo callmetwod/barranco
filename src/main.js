@@ -8,12 +8,13 @@ import { createCorpoSeco } from './content/corpo-seco.js';
 import { createInput } from './input.js';
 import { createGame } from './game.js';
 import { createView } from './render.js';
-import { showMenu } from './ui.js';
+import { showMenu, popGold } from './ui.js';
+import { createChips } from './world/chips.js';
 import { TITLE, TAGLINE } from './content/textos.js';
 
 function boot() {
   const stage = createScene($('view'));
-  const { veins, gold, exit } = buildMine(stage.scene);
+  const { veins, gold, exit, candle } = buildMine(stage.scene);
   const hands = createHands(stage.camera);
 
   const creature = createCorpoSeco();
@@ -21,14 +22,19 @@ function boot() {
   stage.scene.add(creature.root);
   buildDecor(stage.scene);
 
-  const game = createGame({ veins, creature, dirt: createDirt(stage.scene) });
+  const chips = createChips(stage.scene);
+  const onHit = (vein, grams) => {
+    chips.burst(vein.group.position, vein.side);
+    popGold(grams, innerWidth / 2, innerHeight * .4);
+  };
+  const game = createGame({ veins, creature, dirt: createDirt(stage.scene), onHit });
   const input = createInput($('view'), {
     onTap: (x, y) => game.tap(x, y, stage.camera, hands.lamp),
     onSwipe: game.turn,
     onToggleLamp: game.toggleLamp,
     onStep: () => game.state && game.step(game.state.face ? -1 : 1),
   });
-  const draw = createView(stage, hands, creature, exit, gold);
+  const draw = createView(stage, hands, creature, exit, gold, candle);
   const dust = createDust(stage.scene);
   const shadow = createShadow(stage.scene, creature);
   let clock = 0;
@@ -40,6 +46,7 @@ function boot() {
     last = now;
     game.update(dt, input);
     draw(dt, game.state);
+    chips.update(dt);
     clock += dt;
     shadow();
     const state = game.state;
@@ -50,7 +57,7 @@ function boot() {
   requestAnimationFrame(loop);
 
   // usado pelos testes automáticos
-  if (location.search.includes('test')) window.__game = game;
+  if (location.search.includes('test')) Object.assign(window, { __game: game, __camera: stage.camera });
 }
 
 try {

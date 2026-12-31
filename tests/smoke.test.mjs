@@ -60,7 +60,7 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     await page.keyboard.press('w');
     await page.getByText('VOCÊ SAIU').waitFor();
 
-    await page.getByText('Entrar na mina').click();         // nova partida: no fundo, ele entra na terra
+    await page.getByText('Descer de novo').click();         // nova partida: no fundo, ele entra na terra
     await page.evaluate(() => {
       const game = window.__game;
       Object.assign(game.state, { segment: 6, z: -24, lamp: false });

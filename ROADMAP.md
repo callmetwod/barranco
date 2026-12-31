@@ -29,6 +29,8 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 - [x] Passos cravados no chão, andar arrastado e boca que abre e fecha
 - [x] Mãos, picareta nova e isqueiro para reacender
 - [x] Caverna, mãos, picareta e lampião no mesmo voxel do bicho
+- [x] Saída com fim de tarde, veios em quartzo, objetos de garimpo
+- [x] Menu limpo, dicas durante o jogo, resposta ao cavar e melhor marca
 - [ ] Som de isqueiro de verdade
 - [x] Clima: trilho, pedras, raízes, poeira, sombra e luz mais fechada
 - [ ] Teste de desempenho em celular fraco

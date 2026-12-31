@@ -22,7 +22,7 @@ function sculpt(shapes) {
   const part = mesh(voxelize(shapes, RESOLUTION), 48, paintMaterial);   // sem grão: de perto ele suja a forma
   const color = part.geometry.attributes.color, normal = part.geometry.attributes.normal;
   for (let i = 0; i < color.count; i++) {
-    const k = .9 + normal.getY(i) * .34 - normal.getX(i) * .3 + Math.max(0, normal.getZ(i)) * .1;
+    const k = .94 + normal.getY(i) * .2 - normal.getX(i) * .14 + Math.max(0, normal.getZ(i)) * .06;
     color.setXYZ(i, color.getX(i) * k, color.getY(i) * k, color.getZ(i) * k);
   }
   part.scale.setScalar(UNIT);
@@ -147,20 +147,20 @@ function createLamp() {
   lamp.children[1].position.y = .012;
 
   // a mão que segura a alça, com o braço vindo da esquerda
-  // punho fechado no alto do arame: dorso, quatro dedos descendo pela frente e o polegar
-  const hand = [ell([-2, 40, -3], [8, 4, 4], SKIN)];
-  [-7, -2.5, 2, 6.5].forEach((x, i) => {
-    hand.push(cap([x, 41, -1], [x, 38, 4], 1.9, 1.8, SKIN), cap([x, 36, 4], [x, 31, 3], 1.6, 1.4, i % 2 ? KNUCKLE : SKIN));
+  // mão vista por cima do arame: dorso liso, quatro dedos pendurados com vão escuro entre eles
+  const palm = [ell([-1, 42, -2], [9.5, 4, 5], SKIN)];
+  [-7.5, -2.5, 2.5, 7.5].forEach((x, i) => {
+    const low = i === 0 || i === 3 ? 33.5 : 31.5;
+    palm.push(cap([x, 42, 1], [x, 39, 5], 2.2, 2.1, BONY), cap([x, 39, 5], [x, low, 3], 1.9, 1.6, SKIN));
   });
-  hand.push(
-    cap([7, 39, -3], [9, 33, 0], 2, 1.5, SKIN),
-    cap([-8, 39, -3], [-15, 31, 0], 3.6, 3.8, SKIN),             // pulso
-    cap([-15, 31, 0], [-34, 2, 10], 4.6, 7, SLEEVE),            // braço descendo para fora da tela
-    paint(ell([-16, 30, 0], [4, 4, 6], CUFF)),
-  );
-  const grip = sculpt(hand);
-  grip.position.set(0, -.004, 0);
-  lamp.add(grip);
+  for (const x of [-5, 0, 5]) palm.push(paint(slab([x, 36, 4], [1.6, 11, 10], DIRT)));
+  const grip = sculpt(palm);
+  lamp.add(grip, sculpt([
+    cap([-9, 39, -2], [-15, 30, 0], 3.6, 3.8, SKIN),
+    cap([-15, 30, 0], [-27, 4, 8], 4, 6, SKIN),
+    cap([-27, 4, 8], [-48, -52, 26], 7.8, 10, SHIRT),
+    paint(ell([-27.5, 3, 8], [9, 3.5, 9], FOLD)),
+  ]));
 
   const { flame, outer, core } = createFlame();
   flame.position.y = -.032;
@@ -198,7 +198,7 @@ function createLighter() {
 
 // fio de fumaça do pavio apagado
 function createSmoke() {
-  const material = new THREE.MeshBasicMaterial({ color: 0x8a8480, transparent: true, opacity: .3, depthWrite: false });
+  const material = new THREE.MeshBasicMaterial({ color: 0x8a8480, transparent: true, opacity: .13, depthWrite: false });
   return Array.from({ length: 6 }, () => box(.012, .012, .012, material));
 }
 

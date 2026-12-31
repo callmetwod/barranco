@@ -1,5 +1,5 @@
 import { $ } from './util.js';
-import { WARNING, ENTER, grams } from './content/textos.js';
+import { WARNING, ENTER, AGAIN, HOWTO, HOWTO_TITLE, BEST, grams } from './content/textos.js';
 
 let messageTime = 0;
 
@@ -14,32 +14,59 @@ export function updateHud(dt, state) {
   $('gold').textContent = 'Ouro ' + grams(state.gold);
   $('air').style.opacity = state.holding || state.air < 1 ? 1 : 0;
   $('air').firstElementChild.style.width = state.air * 100 + '%';
+  // prendendo o ar, a vista vai fechando
+  $('hold').style.opacity = state.holding ? Math.min(1, .35 + (1 - state.air) * .65) : 0;
 }
 
 export function clearHud() {
   $('msg').textContent = '';
   $('air').style.opacity = 0;
+  $('hold').style.opacity = 0;
 }
 
 export function hideMenu() {
   $('panel').style.display = 'none';
+  $('gold').style.display = '';
 }
 
-export function showMenu(title, lines, onStart) {
+export function popGold(value, x, y) {
+  const pop = document.createElement('div');
+  pop.className = 'pop';
+  pop.textContent = '+' + grams(value);
+  pop.style.left = x + 'px';
+  pop.style.top = y + 'px';
+  document.body.appendChild(pop);
+  setTimeout(() => pop.remove(), 900);
+}
+
+export function flashScare() {
+  const flash = $('flash');
+  flash.classList.remove('on');
+  void flash.offsetWidth;
+  flash.classList.add('on');
+}
+
+// o melhor garimpo fica guardado no aparelho (quando o navegador deixa)
+export function bestGold(value = 0) {
+  let best = 0;
+  try {
+    best = +localStorage.getItem('barranco.best') || 0;
+    if (value > best) localStorage.setItem('barranco.best', best = value);
+  } catch (e) { best = value; }
+  return best;
+}
+
+export function showMenu(title, lines, onStart, ended = false) {
   clearHud();
+  $('gold').style.display = 'none';
   const panel = $('panel');
   panel.style.display = 'flex';
+  panel.className = ended ? 'ended' : '';
+  const best = bestGold();
   panel.innerHTML = `<h1>${title}</h1>${lines.map(l => `<p>${l}</p>`).join('')}
-    <ul>
-      <li><b>Toque no ouro</b> para cavar</li>
-      <li><b>Toque no fundo escuro</b> para avançar</li>
-      <li><b>Arraste para o lado</b> para olhar para trás</li>
-      <li><b>Toque no lampião</b> para apagar. No escuro, toque no mesmo canto: o isqueiro demora um instante</li>
-      <li><b>Segure o dedo</b> para prender a respiração</li>
-    </ul>
-    <p>${WARNING}</p>`;
-  const button = document.createElement('button');
-  button.textContent = ENTER;
-  button.onclick = onStart;
-  panel.appendChild(button);
+    ${best ? `<p class="best">${BEST} ${grams(best)}</p>` : ''}
+    <button>${ended ? AGAIN : ENTER}</button>
+    <details><summary>${HOWTO_TITLE}</summary><ul>${HOWTO.map(l => `<li>${l}</li>`).join('')}</ul></details>
+    <p class="warning">${WARNING}</p>`;
+  panel.querySelector('button').onclick = onStart;
 }
