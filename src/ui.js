@@ -16,7 +16,6 @@ export function updateHud(dt, state) {
   messageTime -= dt;
   if (messageTime <= 0) $('msg').textContent = '';
   $('gold').textContent = 'Ouro ' + grams(state.gold);
-  $('debt').textContent = LEDGER.hud(state.owe.due - state.gold, state.owe.left);
   $('air').style.opacity = state.holding || state.air < 1 ? 1 : 0;
   $('air').firstElementChild.style.width = state.air * 100 + '%';
   // prendendo o ar, a vista vai fechando
@@ -32,7 +31,6 @@ export function clearHud() {
 export function hideMenu() {
   $('panel').style.display = 'none';
   $('gold').style.display = '';
-  $('debt').style.display = '';
 }
 
 export function popGold(value, x, y) {
@@ -83,7 +81,6 @@ function ledger(note, ended) {
 export function showMenu(title, lines, onStart, ended = false, note = '') {
   clearHud();
   $('gold').style.display = 'none';
-  $('debt').style.display = 'none';
   const panel = $('panel');
   panel.style.display = 'flex';
   panel.className = ended ? 'ended' : '';

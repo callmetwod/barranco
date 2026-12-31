@@ -47,7 +47,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
     loadSounds(FILES);
     const owe = startDescent();
     state = {
-      owe: { due: owe.due, left: owe.left },
+      owe: { due: owe.due },
       gear: gear(owe),
       slipped: false,
       on: true,

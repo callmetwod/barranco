@@ -59,8 +59,6 @@ export const LEDGER = {
   days: left => (left === 1 ? 'Última descida do prazo' : `Você tem ${descents(left)}`),
   total: total => `Dívida toda: ${grams(total)}. Cresce a cada descida.`,
   taken: ['levou a picareta boa', 'levou o vidro do lampião'],
-  hud: (missing, left) =>
-    missing > 0 ? `Falta ${grams(missing)} · ${left ? `mais ${descents(left)}` : 'última descida'}` : 'Parcela garantida: saia vivo',
   paid: ({ due, returned }) =>
     `Parcela paga.${returned ? (returned === 1 ? ' Ele devolveu a picareta boa.' : ' Ele devolveu o vidro do lampião.') : ''} A próxima é de ${grams(due)}.`,
   owing: () => '', // a folha já mostra quanto falta
