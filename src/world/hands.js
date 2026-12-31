@@ -15,14 +15,14 @@ const smooth = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 
 // Mesmo tamanho de cubinho que o bicho aparenta na tela: 1 cm aqui, perto da câmera.
 // As formas são medidas em unidades de 5 mm e cada cubinho ocupa duas.
-const UNIT = .005, RESOLUTION = 50;
+const UNIT = .005, RESOLUTION = 66;
 // as mãos ficam coladas na câmera, de costas para o lampião: a sombra é pintada e o brilho vem de `update`
 const paintMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
 function sculpt(shapes) {
-  const part = mesh(voxelize(shapes, RESOLUTION), 64, paintMaterial);   // 64: mesmo grão de cor do bicho
+  const part = mesh(voxelize(shapes, RESOLUTION), 48, paintMaterial);   // sem grão: de perto ele suja a forma
   const color = part.geometry.attributes.color, normal = part.geometry.attributes.normal;
   for (let i = 0; i < color.count; i++) {
-    const k = .72 + normal.getY(i) * .28 - normal.getX(i) * .18 + Math.max(0, normal.getZ(i)) * .1;
+    const k = .9 + normal.getY(i) * .34 - normal.getX(i) * .3 + Math.max(0, normal.getZ(i)) * .1;
     color.setXYZ(i, color.getX(i) * k, color.getY(i) * k, color.getZ(i) * k);
   }
   part.scale.setScalar(UNIT);
@@ -39,8 +39,8 @@ function slab([x, y, z], [w, h, d], col) {
   return { col, min, max, f: (a, b, c) => a >= min[0] && a <= max[0] && b >= min[1] && b <= max[1] && c >= min[2] && c <= max[2] };
 }
 
-const SKIN = 0x9a6440, KNUCKLE = 0x7c4a2e, DIRT = 0x5a3320, SLEEVE = 0x4a4436, CUFF = 0x2f2b22;
-const BRASS = 0x8a6a2e, DARK = 0x4a3a28, WOOD = 0x6e421f, LEATHER = 0x2e1c10, IRON = 0x6d7078, EDGE = 0xb9bcc4, RUST = 0x7a3c1c;
+const BONY = 0xbd8256, SHIRT = 0x8d7d5e, FOLD = 0x65573f, SKIN = 0x9a6440, KNUCKLE = 0x7c4a2e, DIRT = 0x5a3320, SLEEVE = 0x4a4436, CUFF = 0x2f2b22;
+const BRASS = 0x8a6a2e, DARK = 0x4a3a28, WOOD = 0x6e421f, IRON = 0x6d7078, EDGE = 0xb9bcc4, RUST = 0x7a3c1c;
 
 // mão fechada em volta de um cabo vertical, com o braço saindo para baixo e para o lado
 function gripHand(y, side) {
@@ -59,20 +59,46 @@ function gripHand(y, side) {
   return sculpt(shapes);
 }
 
+// punho fechado num cabo vertical: quatro dedos grossos abraçando pela frente, com vão fundo
+// entre eles, a palma por trás e o polegar apontando para cima, encostado no cabo
+function fist() {
+  const shapes = [cap([5, 5, -1], [5, -9, -1], 5, 4.4, SKIN)];          // palma
+  [[6, 2.5], [.6, 2.6], [-4.8, 2.5], [-10, 2.1]].forEach(([y, r]) => {
+    shapes.push(
+      cap([6, y, 2], [1, y, 5.5], r, r, SKIN),                            // primeira falange
+      cap([1, y, 5.5], [-4, y, 3.5], r, r * .9, BONY),                    // dobra
+      cap([-4, y, 3.5], [-4, y, -1], r * .9, r * .8, KNUCKLE),            // ponta, voltando para a palma
+    );
+  });
+  shapes.push(cap([7, 6, 1], [3.5, 11, 3], 3.2, 2.5, SKIN), cap([3.5, 11, 3], [1, 15, 2], 2.5, 1.8, BONY));
+  return sculpt(shapes);
+}
+
+// antebraço: vem do canto de baixo, por isso não acompanha a inclinação do cabo
+function forearm() {
+  return sculpt([
+    cap([5, -9, 0], [8, -18, 4], 4, 3.6, SKIN),                     // pulso fino
+    cap([8, -18, 4], [13, -32, 10], 3.8, 5.8, SKIN),
+    cap([13, -32, 10], [26, -72, 26], 7.6, 9.5, SHIRT),             // manga arregaçada
+    paint(ell([13.5, -33, 10], [9, 3.5, 9], FOLD)),
+    paint(ell([18, -47, 16], [9, 2.5, 9], FOLD)),
+  ]);
+}
+
+// o grupo nasce no punho: balanço e golpe giram em volta da mão, não do meio do cabo
 function createPickaxe() {
-  const pickaxe = new THREE.Group();
-  const shapes = [
-    cap([0, -44, 0], [0, 40, 0], 3.8, 3.4, WOOD),
-    paint(ell([0, -30, 0], [6, 13, 6], LEATHER)),
-    ell([0, 43, 0], [5.5, 6.5, 5], IRON),
+  const pickaxe = new THREE.Group(), tool = new THREE.Group();
+  tool.add(sculpt([
+    cap([0, -12, 0], [0, 40, 0], 2.8, 2.6, WOOD),
+    ell([0, 41, 0], [4, 4.5, 3.6], IRON),
     // um lado afiado e curvo, o outro chato
-    cap([0, 45, 0], [-15, 44, 0], 4, 3, IRON), cap([-15, 44, 0], [-26, 39, 0], 3, 2, IRON), cap([-26, 39, 0], [-34, 31, 0], 2, .8, EDGE),
-    cap([0, 45, 0], [14, 44, 0], 4, 3.4, IRON), cap([14, 44, 0], [23, 40, 0], 3.4, 3.2, IRON),
-    paint(ell([24, 39, 0], [3, 5, 5], EDGE)),
-    paint(cap([-2, 49, 0], [-24, 42, 0], 1.4, 1.1, EDGE)),
-    paint(ell([7, 43, 3], [5, 4, 3], RUST)), paint(ell([-13, 41, -2], [4, 3, 3], RUST)),
-  ];
-  pickaxe.add(sculpt(shapes), gripHand(-12, 1));
+    cap([0, 42, 0], [-10, 41, 0], 2.9, 2.3, IRON), cap([-10, 41, 0], [-18, 37, 0], 2.3, 1.7, IRON), cap([-18, 37, 0], [-24, 31, 0], 1.7, 1, EDGE),
+    cap([0, 42, 0], [9, 41, 0], 2.9, 2.5, IRON), cap([9, 41, 0], [15, 38, 0], 2.5, 2.3, IRON),
+    paint(ell([16, 37, 0], [2, 4, 4], EDGE)),
+    paint(ell([5, 40, 2], [3, 3, 3], RUST)), paint(ell([-10, 39, -1], [3, 3, 3], RUST)),
+  ]), fist());
+  tool.rotation.set(-.3, -.35, .46);
+  pickaxe.add(tool, forearm());
   return pickaxe;
 }
 

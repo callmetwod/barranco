@@ -2,8 +2,18 @@
 import { rnd } from './util.js';
 import { SEGMENT_LENGTH, BAD_AIR } from './config.js';
 
+const ease = k => k * k * (3 - 2 * k);
+// golpe em três tempos: levanta a ferramenta, desce de uma vez e volta devagar
+function swingPose(left) {
+  if (left <= 0) return { raise: 0, strike: 0 };
+  const k = 1 - left / .45;
+  if (k < .28) return { raise: ease(k / .28), strike: 0 };
+  if (k < .46) { const hit = (k - .28) / .18; return { raise: 1 - hit, strike: hit * hit }; }
+  return { raise: 0, strike: 1 - ease((k - .46) / .54) };
+}
+
 export function createView({ camera, ambient, lantern }, hands, creature, exit, gold) {
-  let yaw = 0, time = 0, lowered = 0;
+  let yaw = 0, time = 0, lowered = 0, stride = 0;
   const daylight = exit.material.color.clone();
   const goldShine = gold.emissive.clone();
 
@@ -48,11 +58,29 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     lantern.color.copy(badLight).lerp(goodLight, quality);
     lantern.position.set(state.face ? .35 : -.35, 1.3, state.z + (state.face ? .6 : -.6));
 
-    const swing = state.swing > 0 ? Math.sin((1 - state.swing / .45) * Math.PI) : 0;
+    // passos: a mão desenha um oito, no mesmo compasso da câmera (entra e sai aos poucos)
+    stride += ((state.walk ? 1 : 0) - stride) * Math.min(1, dt * 7);
+    const side = Math.sin(time * 4.5) * stride, step = Math.abs(Math.cos(time * 4.5)) * stride;
+    const breath = state.holding ? 0 : Math.sin(time * 1.7);
+    // virando o corpo, o que está na mão chega atrasado
+    const drag = Math.max(-1, Math.min(1, state.face * Math.PI - yaw)) * .035;
+
+    const { raise, strike } = swingPose(state.swing);
     // com ele do lado, o garimpeiro abaixa a picareta (e dá para ver o bicho)
     lowered += ((state.enemy && state.enemy.mode === 'here' ? 1 : 0) - lowered) * Math.min(1, dt * 4);
-    hands.pickaxe.position.set(Math.min(.14, .2 * camera.aspect), -.17 + swing * .08 - lowered * .22, -.62);
-    hands.pickaxe.rotation.set(-.25 - swing * 1.1, -.75, .5 + swing * .2);
+    hands.pickaxe.position.set(
+      Math.min(.4, .25 * camera.aspect) - strike * .06 + side * .022 + drag,
+      -.27 + raise * .05 + strike * .04 - step * .03 + breath * .004 - lowered * .2,
+      -.62 - strike * .07);
+    hands.pickaxe.rotation.set(
+      raise * .4 - strike * 1.05,
+      strike * .25,
+      strike * .3 - raise * .15 + side * .07 + breath * .008);
+
+    // o lampião pende da mão: balança junto, um pouco atrasado
+    hands.lamp.position.x += Math.sin(time * 4.5 - .6) * stride * .014 + drag;
+    hands.lamp.position.y += -step * .02 + breath * .003;
+    hands.lamp.rotation.z += Math.sin(time * 4.5 - 1.2) * stride * .09;
 
     if (state.dying > 0) {   // o bicho na sua cara
       state.dying -= dt;
