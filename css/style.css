@@ -4,7 +4,8 @@ html,body{height:100%;background:#000;color:#cfc4b4;font-family:system-ui,sans-s
 canvas{display:block}
 #view::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 70% at 50% 48%,transparent 35%,#000b 78%,#000 100%)}
 #gold{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top));font-weight:600;color:#f0c96a;pointer-events:none}
-#msg{position:fixed;left:18px;right:18px;top:calc(46px + env(safe-area-inset-top));text-align:center;font-size:15px;line-height:21px;pointer-events:none;text-shadow:0 1px 4px #000}
+#debt{position:fixed;right:14px;top:calc(34px + env(safe-area-inset-top));font-size:13px;color:#c9b08a;pointer-events:none;text-shadow:0 1px 4px #000}
+#msg{position:fixed;left:18px;right:18px;top:calc(58px + env(safe-area-inset-top));text-align:center;font-size:15px;line-height:21px;pointer-events:none;text-shadow:0 1px 4px #000}
 #air{position:fixed;left:25%;width:50%;bottom:calc(112px + env(safe-area-inset-bottom));height:6px;border:1px solid #777;border-radius:3px;opacity:0;pointer-events:none}
 #air i{display:block;height:100%;background:#9fc4d8}
 #hold{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse 60% 45% at 50% 48%,transparent 20%,#02060ad0 75%,#000 100%)}
@@ -19,6 +20,7 @@ canvas{display:block}
 #panel h1{font:800 40px Georgia,serif;letter-spacing:.12em;color:#f0c96a;text-shadow:0 3px 0 #3a2208}
 #panel p,#panel li{font-size:15px;line-height:22px}
 #panel .best{color:#f0c96a}
+#panel .debt{color:#e8d3a8}
 #panel .warning{color:#8d8172;font-size:13px}
 #panel button{min-height:54px;margin-top:10px;border-radius:6px;border:2px solid #8a5a2b;background:#ead9b0;color:#2a1808;font:700 17px system-ui}
 #panel button{transition:opacity .3s}

@@ -40,6 +40,7 @@ Regra do projeto: primeiro provar que é divertido, depois deixar bonito.
 - [ ] Novas criaturas, cada uma com sua regra
 - [ ] Mais trechos e variações da mina
 - [ ] Progressão entre partidas
+- [x] Dívida com o atravessador
 - [ ] Mercador que compra o ouro, com mercado em alta e em baixa
 - [ ] Evento aleatório: fiscalização apreende o ouro e aplica multa
 - [ ] O garimpeiro adoece e precisa comprar remédio para continuar

@@ -12,6 +12,7 @@ export const HOWTO = [
   '<b>Arraste para o lado</b> para olhar para trás',
   '<b>Toque no lampião</b> para apagar e acender',
   '<b>Segure o dedo</b> para prender a respiração',
+  '<b>Pague a dívida:</b> só vale o ouro que sai da mina',
 ];
 
 export const SAY = {
@@ -26,6 +27,7 @@ export const SAY = {
   badAirDark: 'O ar está ficando pesado…',
   collapsed: 'Fim da mina. Daqui, só voltando.',
   glint: 'Alguma coisa brilha lá na frente…',
+  enough: 'Já dá para pagar. Agora é sair vivo.',
   veinEmpty: 'Esse veio acabou.',
   wayOut: 'Para sair, é por aqui.',
   holdStill: 'Segure o dedo na tela e não respire.',
@@ -46,6 +48,16 @@ export const DEATH = {
 
 // o ouro é contado em décimos de grama
 export const grams = value => `${(value / 10).toFixed(1).replace('.', ',')} g`;
+
+// O atravessador comprou o seu equipamento fiado e quer o ouro dele.
+const descents = n => n === 1 ? '1 descida' : `${n} descidas`;
+export const DEBT = {
+  menu: ({ debt, left }) => `Você deve <b>${grams(debt)}</b> ao atravessador. ${left === 1 ? 'É a última descida.' : `Você tem ${descents(left)}.`}`,
+  hud: ({ debt, left }) => `Deve ${grams(debt)} · ${left ? `faltam ${descents(left)}` : 'última descida'}`,
+  paid: ({ debt, left }) => `<b>Dívida paga.</b> Ele já quer mais: ${grams(debt)} em ${descents(left)}.`,
+  owing: ({ debt, left }) => `Falta pagar ${grams(debt)}. ${left === 1 ? 'Resta 1 descida.' : `Restam ${descents(left)}.`}`,
+  collected: ({ debt }) => `<b>O atravessador veio cobrar.</b> Faltaram ${grams(debt)}. A conta recomeça do zero.`,
+};
 
 export const ENDING = {
   caught: gold => ({ title: 'ELE TE ACHOU', line: `Ficaram ${grams(gold)} de ouro na mina.` }),

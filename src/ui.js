@@ -1,5 +1,6 @@
 import { $ } from './util.js';
-import { WARNING, ENTER, AGAIN, HOWTO, HOWTO_TITLE, BEST, grams } from './content/textos.js';
+import { debt } from './debt.js';
+import { DEBT, WARNING, ENTER, AGAIN, HOWTO, HOWTO_TITLE, BEST, grams } from './content/textos.js';
 
 let messageTime = 0;
 const REARM_MS = 1200;
@@ -13,6 +14,7 @@ export function updateHud(dt, state) {
   messageTime -= dt;
   if (messageTime <= 0) $('msg').textContent = '';
   $('gold').textContent = 'Ouro ' + grams(state.gold);
+  $('debt').textContent = DEBT.hud(state.owe);
   $('air').style.opacity = state.holding || state.air < 1 ? 1 : 0;
   $('air').firstElementChild.style.width = state.air * 100 + '%';
   // prendendo o ar, a vista vai fechando
@@ -28,6 +30,7 @@ export function clearHud() {
 export function hideMenu() {
   $('panel').style.display = 'none';
   $('gold').style.display = '';
+  $('debt').style.display = '';
 }
 
 export function popGold(value, x, y) {
@@ -60,11 +63,13 @@ export function bestGold(value = 0) {
 export function showMenu(title, lines, onStart, ended = false) {
   clearHud();
   $('gold').style.display = 'none';
+  $('debt').style.display = 'none';
   const panel = $('panel');
   panel.style.display = 'flex';
   panel.className = ended ? 'ended' : '';
   const best = bestGold();
   panel.innerHTML = `<h1>${title}</h1>${lines.map(l => `<p>${l}</p>`).join('')}
+    ${ended ? '' : `<p class="debt">${DEBT.menu(debt())}</p>`}
     ${best ? `<p class="best">${BEST} ${grams(best)}</p>` : ''}
     <button>${ended ? AGAIN : ENTER}</button>
     <details><summary>${HOWTO_TITLE}</summary><ul>${HOWTO.map(l => `<li>${l}</li>`).join('')}</ul></details>
