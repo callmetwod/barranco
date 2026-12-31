@@ -21,6 +21,7 @@ export const SAY = {
   teachBack: 'A saída ficou atrás. Arraste para o lado para olhar.',
   teachLamp: 'Ele segue a luz. Toque no lampião.',
   watched: 'Você se sente vigiado.',
+  rush: 'Ele viu a luz! Apague!',
   enemyGone: 'Ele passou…',
   badAir: 'A chama está estranha…',
   tooDark: 'Não dá pra cavar no escuro.',

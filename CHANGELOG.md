@@ -8,6 +8,7 @@
 - Ar da mina, tosse e fôlego.
 - Sons gravados em domínio público.
 - Um toque faz andar, outro faz parar.
+- Luz acesa faz o bicho disparar; a chama falha para avisar.
 - Caderno do atravessador escrito à mão: dívida com juros, parcela com prazo e equipamento tomado por atraso.
 - O ouro lá na frente pisca no escuro, e o fundo da mina paga muito mais.
 - O fim de partida não recomeça mais com o toque que tirou você da mina.

@@ -1,4 +1,6 @@
 export const SEGMENT_LENGTH = 4; // comprimento de um trecho da mina
+export const RUSH_GRACE = 1.5; // segundos de luz acesa até o bicho disparar
+export const RUSH_BOOST = 3; // quanto ele acelera (1 + isto)
 export const SEGMENTS = 6; // até onde dá para avançar
 export const BREATH_SECONDS = 8; // quanto o ar dura
 export const MINE_AIR_SECONDS = 90; // quanto o ar da mina dura no 3º trecho (mais fundo, menos)

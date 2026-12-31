@@ -99,9 +99,9 @@ export function createAnimation(G, root) {
 
   const world = (local, out) => root.localToWorld(out.copy(local));
 
-  function startStep(limb, offsetX = 0, offsetZ = 0) {
+  function startStep(limb, offsetX = 0, offsetZ = 0, rush = 0) {
     limb.step = 0;
-    limb.duration = rnd(0.42, 0.6) * (limb.hand ? 1.1 : 1);
+    limb.duration = rnd(0.42, 0.6) * (limb.hand ? 1.1 : 1) * (1 - 0.6 * rush); // correndo, passada curta e sem hesitar
     limb.from.copy(limb.pos);
     world(limb.home, limb.to).addScaledVector(velocity, limb.duration * 1.1);
     limb.to.x += offsetX;
@@ -109,7 +109,7 @@ export function createAnimation(G, root) {
   }
 
   // mode: 'come' (chegando), 'here' (farejando), 'go' (indo), 'sink' (entrando na terra), 'scream' (te pegou)
-  function animate(dt, { mode, watch = false, look = 0 }) {
+  function animate(dt, { mode, watch = false, look = 0, rush = 0 }) {
     time += dt;
     const scream = mode === 'scream',
       sink = mode === 'sink',
@@ -123,13 +123,13 @@ export function createAnimation(G, root) {
     last.copy(root.position);
 
     const stepping = limbs.filter(limb => limb.step < 1);
-    rest = stepping.length ? rnd(0, 0.22) : rest - dt; // hesita entre um passo e outro
+    rest = rush ? 0 : stepping.length ? rnd(0, 0.22) : rest - dt; // hesita entre um passo e outro
     if (planted && !stepping.length && rest <= 0) {
       const error = limb => world(limb.home, target).setY(limb.pos.y).distanceTo(limb.pos);
       const worst = pair => Math.max(...limbs.filter(l => l.pair === pair).map(error));
       const pair = worst(turn) > 0.15 ? turn : worst(1 - turn) > 0.28 ? 1 - turn : -1;
       if (pair >= 0) {
-        limbs.filter(l => l.pair === pair).forEach(l => startStep(l));
+        limbs.filter(l => l.pair === pair).forEach(l => startStep(l, 0, 0, rush));
         turn = 1 - pair;
       } else if (here > 1 && (fidget -= dt) < 0) {
         // parado, ele tateia o chão

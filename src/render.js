@@ -78,6 +78,8 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
       camera.position.y += rnd(-1, 1) * state.shake * 0.07;
     }
 
+    // o bicho disparando: a chama falha, é o aviso para apagar
+    const panic = state.enemy?.rush && Math.sin(time * 37) * Math.sin(time * 23) > 0 ? 1 - 0.65 * state.enemy.rush : 1;
     const flicker =
       1 + Math.sin(time * 13) * 0.06 + Math.sin(time * 29) * 0.05 - Math.max(0, Math.sin(time * 0.9) * Math.sin(time * 2.7) - 0.7) * 1.1; // chama nervosa
     const quality = Math.min(1, state.mineAir / BAD_AIR); // 1 = ar bom, 0 = nada
@@ -87,7 +89,7 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
       lit,
       lighting: state.lighting,
       quality,
-      flicker: gutter * flicker,
+      flicker: gutter * flicker * panic,
       time,
       rusty: state.gear.rustyPick,
     });
@@ -104,7 +106,7 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     } else gold.emissive.copy(goldShine).multiplyScalar(1 + Math.pow(Math.max(0, Math.sin(time * 2.6)), 12) * 1.3); // o brilho pisca: chama o olho
 
     const glass = state.gear.weakLamp ? 0.65 : 1; // sem o vidro, a luz alcança menos
-    lantern.intensity = 2.1 * flicker * gutter * (0.4 + 0.6 * quality) * power * (0.4 + 0.6 * glass);
+    lantern.intensity = 2.1 * flicker * panic * gutter * (0.4 + 0.6 * quality) * power * (0.4 + 0.6 * glass);
     lantern.distance = 8 * (0.55 + 0.45 * quality) * glass;
     lantern.color.copy(badLight).lerp(goodLight, quality);
     lantern.position.set(state.face ? 0.35 : -0.35, 1.3, camera.position.z + (state.face ? 0.6 : -0.6));

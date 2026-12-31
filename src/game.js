@@ -10,6 +10,8 @@ import {
   segmentZ,
   LIGHT_SECONDS,
   SEGMENT_LENGTH,
+  RUSH_GRACE,
+  RUSH_BOOST,
   FIRST_VISIT,
   CALM_AFTER_VISIT,
   NOISE_LIMIT,
@@ -135,7 +137,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
   function spawnEnemy() {
     state.visits++;
     state.focus = 0;
-    state.enemy = { z: state.z + 8, mode: 'come', time: 0, nextSound: 0, side: Math.random() < 0.5 ? -1 : 1 };
+    state.enemy = { z: state.z + 8, mode: 'come', time: 0, seen: 0, rush: 0, nextSound: 0, side: Math.random() < 0.5 ? -1 : 1 };
     // posiciona antes de mostrar, para ele não piscar onde estava da última vez
     creature.root.position.set(state.enemy.side * 0.55, 0, state.enemy.z);
     creature.root.rotation.y = Math.PI;
@@ -144,7 +146,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
     const lines = NEAR.corpoSeco;
     say(state.face ? SAY.watched : lines[Math.floor(Math.random() * lines.length)]);
     halt(); // ouviu alguma coisa: o garimpeiro trava. Seguir é decisão de quem joga
-    state.teachIn = state.visits === 1 ? 2.2 : 0;
+    state.teachIn = state.visits === 1 ? 0.6 : 0;
   }
 
   function die(cause) {
@@ -406,8 +408,8 @@ export function createGame({ veins, creature, dirt, onHit }) {
     const distance = Math.abs(enemy.z - state.z);
     const pan = (state.face ? -1 : 1) * enemy.side * 0.6;
     if (enemy.nextSound <= 0) {
-      enemy.nextSound = Math.max(1.15, distance * 0.16);
-      sfx.creatureSteps(Math.max(0.04, 0.34 - distance * 0.028), pan);
+      enemy.nextSound = enemy.rush ? 0.42 : Math.max(1.15, distance * 0.16);
+      sfx.creatureSteps(Math.max(0.04, 0.34 - distance * 0.028) * (1 + enemy.rush * 0.6), pan);
     }
     // o coração do garimpeiro cresce e acelera com o bicho por perto
     state.heart = state.heart || sfx.heartbeat();
@@ -423,7 +425,12 @@ export function createGame({ veins, creature, dirt, onHit }) {
     // anda aos trancos, como quem arrasta o próprio peso
     const lurch = 0.45 + 1.2 * Math.max(0, Math.sin(enemy.time * 3));
     if (enemy.mode === 'come') {
-      enemy.z -= dt * (state.walk ? 0.35 : 0.7) * lurch;
+      // a luz chama: acesa, depois de um respiro, ele dispara; apagada, volta a se arrastar
+      enemy.seen = state.lamp ? enemy.seen + dt : 0;
+      const charging = enemy.seen > RUSH_GRACE;
+      if (charging && !enemy.rush) say(SAY.rush);
+      enemy.rush = charging ? Math.min(1, enemy.rush + dt / 0.4) : 0;
+      enemy.z -= dt * (state.walk && !charging ? 0.35 : 0.7) * (lurch + (1 - lurch) * enemy.rush) * (1 + RUSH_BOOST * enemy.rush);
       if (enemy.z - state.z < 1.4) {
         Object.assign(enemy, { mode: 'here', time: 0 });
         state.exposed = 0;
@@ -493,7 +500,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
     const toward = Math.atan2(-creature.root.position.x, state.z - enemy.z) - creature.root.rotation.y;
     const angle = Math.atan2(Math.sin(toward), Math.cos(toward));
     const watch = state.lamp && Math.abs(angle) < 0.8;
-    creature.animate(dt, { mode: enemy.mode, watch, look: angle });
+    creature.animate(dt, { mode: enemy.mode, rush: enemy.mode === 'come' ? enemy.rush : 0, watch, look: angle });
   }
 
   function leave() {

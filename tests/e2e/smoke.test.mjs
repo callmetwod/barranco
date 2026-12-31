@@ -79,6 +79,17 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     const stopped = (await state()).z;
     await page.waitForTimeout(500);
     assert.deepEqual([(await state()).walk, (await state()).z], [null, stopped]);
+    // o bicho trava quem está andando; com a luz acesa ele dispara, apagada volta a se arrastar
+    await page.mouse.click(195, 370);
+    await page.evaluate(() => window.__game.spawnEnemy());
+    assert.deepEqual([(await state()).heading, (await state()).walk], [0, null]);
+    await page.getByText('Ele viu a luz! Apague!').waitFor();
+    await page.keyboard.press('l');
+    await page.waitForFunction(() => window.__game.state.enemy.rush === 0);
+    assert.equal((await state()).on, true);
+    await page.evaluate(() => {
+      window.__game.state.enemy = null;
+    });
     // no fundo, ele entra na terra
     await page.evaluate(() => {
       const game = window.__game;
