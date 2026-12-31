@@ -5,6 +5,7 @@
 | `src/main.js` | Liga as partes e roda o laço do jogo |
 | `src/game.js` | Regras e estado da partida |
 | `src/debt.js` | O caderno do atravessador: juros, parcela e o que ele toma (guardado no aparelho) |
+| `src/save.js` | O que fica guardado no aparelho, com versão |
 | `src/render.js` | Leva o estado para câmera, luz e mãos |
 | `src/input.js` | Toque, arrasto, segurar e teclado |
 | `src/ui.js` | Textos, barras e telas |
@@ -21,5 +22,6 @@
 ## Cuidados
 
 - As regras ficam em `game.js`; o desenho fica em `render.js`.
-- Antes de subir, rode `npm test`.
+- Antes de subir, rode `npm run check`.
+- Testes: `tests/unit/` (regras, sem navegador) e `tests/e2e/` (jogo no navegador). `scripts/` tem o servidor local e o build.
 - Cuide do peso: blocos repetidos usam `InstancedMesh`.

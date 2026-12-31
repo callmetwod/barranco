@@ -44,7 +44,7 @@ Precisa de [Node.js](https://nodejs.org) 20 ou mais novo.
 npm install
 npm start      # abre em http://localhost:8080
 npx playwright install chromium   # só na primeira vez
-npm test
+npm run check  # formatação, lint, testes e build
 ```
 
 ## Tecnologia

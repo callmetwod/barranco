@@ -1,7 +1,7 @@
 // O registro guardado no aparelho: versão, formato antigo e entrada estragada.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, store, VERSION } from '../src/save.js';
+import { load, store, VERSION } from '../../src/save.js';
 
 const items = new Map();
 globalThis.localStorage = { getItem: k => items.get(k) ?? null, setItem: (k, v) => items.set(k, String(v)) };

@@ -1,8 +1,8 @@
 // O caderno do atravessador: juros, parcela, o que ele toma e o recomeço.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { account, gear, startDescent, endDescent } from '../src/debt.js';
-import { DEBT_TOTAL, DEBT_GROWTH, PARCEL_FIRST, PARCEL_STEP, PARCEL_RUNS } from '../src/config.js';
+import { account, gear, startDescent, endDescent } from '../../src/debt.js';
+import { DEBT_TOTAL, DEBT_GROWTH, PARCEL_FIRST, PARCEL_STEP, PARCEL_RUNS } from '../../src/config.js';
 
 const store = new Map();
 globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) };

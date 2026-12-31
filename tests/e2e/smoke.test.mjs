@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readdirSync } from 'node:fs';
-import { serve } from './server.mjs';
+import { serve } from '../../scripts/server.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -80,7 +80,7 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
     await page.evaluate(() => { window.__game.state.mineAir = .001; });
     await page.getByText('VOCÊ APAGOU').waitFor();
-    const files = readdirSync(new URL('../assets/sons', import.meta.url)).filter(f => f.endsWith('.mp3'));
+    const files = readdirSync(new URL('../../assets/sons', import.meta.url)).filter(f => f.endsWith('.mp3'));
     assert.equal(sounds.size, files.length, 'todos os sons gravados devem ser pedidos');
     assert.ok([...sounds.values()].every(status => status === 200), 'algum som não foi encontrado');
     assert.deepEqual(errors, []);
@@ -88,5 +88,24 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     await browser?.close();
     server.closeAllConnections();
     server.close();
+  }
+});
+
+// o arquivo único (link de teste) tem de abrir com o visual e sem erro
+test('o build abre com estilo, fonte e sons', { timeout: 60_000 }, async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route('**/three.min.js', r => r.fulfill({ path: require.resolve('three/build/three.min.js'), contentType: 'text/javascript' }));
+    await page.goto(new URL('../../dist/index.html', import.meta.url).href);
+    await page.getByText('Entrar na mina').waitFor();
+    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('panel')).position), 'fixed');
+    assert.ok(await page.evaluate(async () => (await document.fonts.load('700 20px Caveat')).length > 0), 'fonte da caderneta');
+    assert.ok(await page.evaluate(() => Object.keys(window.SOUND_DATA).length > 0));
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
   }
 });
