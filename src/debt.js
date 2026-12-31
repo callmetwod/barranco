@@ -1,23 +1,19 @@
 // O caderno do atravessador: a dívida do pai, a parcela com prazo e o que ele toma. Só regra, sem tela.
 import { DEBT_TOTAL, DEBT_GROWTH, PARCEL_FIRST, PARCEL_STEP, PARCEL_RUNS, STRIKES_LIMIT, LOG_LINES } from './config.js';
-
-const KEY = 'barranco.caderno';
-let memory = null;   // quando o navegador não deixa guardar, vale até fechar a página
+import { load, store } from './save.js';
 
 const parcel = cycle => PARCEL_FIRST + cycle * PARCEL_STEP;
 const fresh = () => ({ total: DEBT_TOTAL, cycle: 0, left: PARCEL_RUNS, due: parcel(0), strikes: 0, log: [] });
 const valid = d => d && [d.total, d.cycle, d.left, d.due, d.strikes].every(Number.isInteger)
   && d.total > 0 && d.due > 0 && d.left >= 0 && Array.isArray(d.log);
 
-function save(d) {
-  memory = d;
-  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* sem armazenamento */ }
-  return d;
+function save(ledger) {
+  store({ ledger });
+  return ledger;
 }
 
 function stored() {
-  let d = memory;
-  try { d = JSON.parse(localStorage.getItem(KEY)) || d; } catch (e) { /* ilegível: fica o da memória */ }
+  const d = load().ledger;
   return valid(d) ? d : fresh();
 }
 

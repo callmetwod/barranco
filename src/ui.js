@@ -1,5 +1,6 @@
 import { $ } from './util.js';
 import { account, gear } from './debt.js';
+import { load, store } from './save.js';
 import { LEDGER, WARNING, ENTER, AGAIN, HOWTO, HOWTO_TITLE, BEST, grams } from './content/textos.js';
 
 let messageTime = 0;
@@ -50,14 +51,12 @@ export function flashScare() {
   flash.classList.add('on');
 }
 
-// o melhor garimpo fica guardado no aparelho (quando o navegador deixa)
+// o melhor garimpo fica guardado no aparelho
 export function bestGold(value = 0) {
-  let best = 0;
-  try {
-    best = +localStorage.getItem('barranco.best') || 0;
-    if (value > best) localStorage.setItem('barranco.best', best = value);
-  } catch (e) { best = value; }
-  return best;
+  const best = load().best || 0;
+  if (value <= best) return best;
+  store({ best: value });
+  return value;
 }
 
 // uma folha do caderno: o que se deve, o que entrou e o que foi tomado
