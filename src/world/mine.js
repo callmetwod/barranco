@@ -1,69 +1,64 @@
-// O túnel: paredes em blocos (um único desenho), escoras, saída e veios de ouro.
-import { hash } from '../voxel.js';
+// O túnel: paredes em relevo de voxel, escoras, saída e veios de ouro.
+import { CELL, relief, rockHeight, rockNoise, beamGeometry } from './rock.js';
 import { rnd } from '../util.js';
-import { pixelTexture } from './blocks.js';
 import { SEGMENT_LENGTH, SEGMENTS, END_WALL_Z, segmentZ } from '../config.js';
 
-const BLOCK = .25;
+const HALF = 1.46, ROOF = 2.66;
 
 function buildWalls(scene) {
-  const blocks = [];
-  const zEnd = END_WALL_Z - BLOCK;
-  for (let z = 2; z > zEnd; z -= BLOCK) {
-    for (let y = 0; y < 2.75; y += BLOCK) {
-      for (const side of [-1, 1]) {
-        const j = hash(Math.round(z / BLOCK), Math.round(y / BLOCK), side + 3);
-        blocks.push([side * (1.5 + (j > .7 ? -.13 : j > .35 ? 0 : .1)), y, z, j, y > .4 ? 0x4e2e1a : 0x3a2415]);
-      }
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const add = options => scene.add(new THREE.Mesh(relief(options), material));
+  const cells = length => Math.round(length / CELL);
+  const first = cells(END_WALL_Z - .2), last = cells(2);
+  const chunk = cells(SEGMENT_LENGTH);   // em pedaços, para o aparelho só desenhar o que está perto
+
+  for (let u0 = first; u0 < last; u0 += chunk) {
+    const u1 = Math.min(last, u0 + chunk);
+    for (const side of [-1, 1]) {
+      add({
+        u0, u1, v0: -2, v1: cells(ROOF) + 2,
+        at: (u, v, d) => [side * (HALF - d * CELL), v * CELL, u * CELL],
+        relief: rockHeight(side + 4, 2.6),
+        paint: (u, v) => rockNoise(u / 11, v / 3, 6) > .58 ? 0x66361f : v < 6 ? 0x3a2415 : 0x4e2e1a,
+      });
     }
-    for (let x = -1.375; x < 1.4; x += BLOCK) {
-      const a = hash(Math.round(x / BLOCK), Math.round(z / BLOCK), 1);
-      const b = hash(Math.round(x / BLOCK), Math.round(z / BLOCK), 2);
-      blocks.push([x, -.14 + (a > .85 ? .07 : 0), z, a, 0x39261a]);
-      blocks.push([x, 2.7 + (b > .7 ? -.14 : 0), z, b, 0x332014]);
-    }
+    add({   // chão batido, quase liso
+      u0, u1, v0: -18, v1: 18, step: CELL / 4,
+      at: (u, v, d) => [v * CELL, -.03 + d * CELL, u * CELL],
+      relief: rockHeight(11, 1.7),
+      paint: (u, v) => rockNoise(u / 5, v / 5, 8) > .6 ? 0x46301f : 0x35241a,
+    });
+    add({
+      u0, u1, v0: -18, v1: 18,
+      at: (u, v, d) => [v * CELL, ROOF - d * CELL, u * CELL],
+      relief: rockHeight(21, 2.4),
+      paint: () => 0x332014,
+    });
   }
   // o fundo: barranco cru, com terra desmoronada no pé
-  for (let x = -1.625; x < 1.7; x += BLOCK) {
-    for (let y = 0; y < 2.9; y += BLOCK) {
-      const a = hash(Math.round(x / BLOCK), Math.round(y / BLOCK), 7);
-      // manchas grandes de pedra saltada, para não parecer parede de tijolo
-      const lump = hash(Math.floor((x + y * .6) / .75), Math.floor((y - x * .3) / .6), 9);
-      const bulge = lump * .45 + a * .12;
-      blocks.push([x, y, END_WALL_Z + bulge, a * .5 + lump * .5, lump > .6 ? 0x6a3520 : 0x3f2416]);
-      if (y < .8 && a + (.8 - y) > .95) blocks.push([x, y, END_WALL_Z + BLOCK + bulge, a, 0x5a2c18]);
-    }
-  }
-  const walls = new THREE.InstancedMesh(new THREE.BoxGeometry(BLOCK, BLOCK, BLOCK), new THREE.MeshLambertMaterial({ map: pixelTexture() }), blocks.length);
-  const dummy = new THREE.Object3D(), color = new THREE.Color();
-  blocks.forEach(([x, y, z, shade, base], i) => {
-    dummy.position.set(x, y, z);
-    dummy.updateMatrix();
-    walls.setMatrixAt(i, dummy.matrix);
-    walls.setColorAt(i, color.setHex(base).multiplyScalar(.75 + shade * .55));
+  const lumps = rockHeight(31, 4);
+  add({
+    u0: -18, u1: 18, v0: -1, v1: cells(ROOF) + 2,
+    at: (u, v, d) => [u * CELL, v * CELL, END_WALL_Z + d * CELL],
+    relief: (u, v) => lumps(u, v) + Math.max(0, Math.floor((10 - v) * .45 + rockNoise(u / 3, v / 3, 41) * 2 - 1)),
+    paint: (u, v) => v < 8 ? 0x5a2c18 : rockNoise(u / 6, v / 5, 33) > .52 ? 0x6a3520 : 0x452718,
   });
-  walls.frustumCulled = false;
-  scene.add(walls);
+}
+
+function beam(scene, shape, x, y, z, tilt = 0) {
+  const mesh = new THREE.Mesh(shape.geometry, shape.material);
+  mesh.position.set(x, y, z);
+  mesh.rotation.z = tilt;
+  scene.add(mesh);
 }
 
 function buildSupports(scene) {
-  const wood = new THREE.MeshLambertMaterial({ color: 0x6a4522, map: pixelTexture() });
-  const beam = (w, h, d, x, y, z) => {
-    const geometry = new THREE.BoxGeometry(w, h, d);
-    const uv = geometry.attributes.uv;   // repete a textura no comprimento, sem esticar os pixels
-    const long = Math.max(w, h) / BLOCK;
-    for (let i = 0; i < uv.count; i++) {
-      if (w > h) uv.setX(i, uv.getX(i) * long); else uv.setY(i, uv.getY(i) * long);
-    }
-    const mesh = new THREE.Mesh(geometry, wood);
-    mesh.position.set(x, y, z);
-    scene.add(mesh);
-  };
+  const post = beamGeometry(.22, 2.6, .22), top = beamGeometry(2.8, .22, .22);
   for (let i = 0; i <= SEGMENTS + 1; i++) {
     const z = segmentZ(i) - .4 + (i === 0 ? 0 : 2) - 2;
-    beam(.22, 2.6, .22, -1.28, 1.2, z);
-    beam(.22, 2.6, .22, 1.28, 1.2, z);
-    beam(2.8, .22, .22, 0, 2.45, z);
+    beam(scene, post, -1.28, 1.2, z);
+    beam(scene, post, 1.28, 1.2, z);
+    beam(scene, top, 0, 2.45, z);
   }
 }
 
@@ -95,13 +90,8 @@ function buildVeins(scene) {
 
 // escora caída no fundo: ninguém passou daqui
 function buildCaveIn(scene) {
-  const wood = new THREE.MeshLambertMaterial({ color: 0x55361b });
-  for (const [length, x, y, tilt] of [[2.6, -.15, .95, .62], [1.7, .7, .5, -.95]]) {
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(length, .18, .18), wood);
-    beam.position.set(x, y, END_WALL_Z + .7);
-    beam.rotation.z = tilt;
-    scene.add(beam);
-  }
+  beam(scene, beamGeometry(2.6, .18, .18), -.15, .95, END_WALL_Z + .75, .62);
+  beam(scene, beamGeometry(1.7, .18, .18), .7, .5, END_WALL_Z + .8, -.95);
 }
 
 export function buildMine(scene) {

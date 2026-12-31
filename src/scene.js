@@ -8,7 +8,7 @@ export function createScene(container) {
   scene.background = new THREE.Color(0);
   scene.fog = new THREE.Fog(0x050201, 1.6, 10);
 
-  const camera = new THREE.PerspectiveCamera(72, 1, .05, 40);
+  const camera = new THREE.PerspectiveCamera(72, 1, .05, 22);   // a névoa fecha em 10: o resto nem é desenhado
   camera.rotation.order = 'YXZ';
   scene.add(camera);
 
