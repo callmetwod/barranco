@@ -4,7 +4,7 @@
 |---|---|
 | `src/main.js` | Liga as partes e roda o laço do jogo |
 | `src/game.js` | Regras e estado da partida |
-| `src/debt.js` | A dívida com o atravessador (guardada no aparelho) |
+| `src/debt.js` | O caderno do atravessador: juros, parcela e o que ele toma (guardado no aparelho) |
 | `src/render.js` | Leva o estado para câmera, luz e mãos |
 | `src/input.js` | Toque, arrasto, segurar e teclado |
 | `src/ui.js` | Textos, barras e telas |

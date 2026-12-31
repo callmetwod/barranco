@@ -4,10 +4,10 @@ import {
   SEGMENTS, END_WALL_Z, BREATH_SECONDS, MINE_AIR_SECONDS, MINE_AIR_RECOVERY, BAD_AIR, segmentZ,
   LIGHT_SECONDS, FIRST_VISIT, CALM_AFTER_VISIT, NOISE_LIMIT, VEINS_PER_RUN, VEIN_HITS, GOLD_PER_HIT, DEPTH_VALUE, GLINT_RANGE,
 } from './config.js';
-import { debt, startDescent, endDescent } from './debt.js';
+import { startDescent, endDescent, gear } from './debt.js';
 import { initAudio, loadSounds } from './audio.js';
 import { sfx, FILES } from './content/sons.js';
-import { SAY, NEAR, DEATH, ENDING, DEBT } from './content/textos.js';
+import { SAY, NEAR, DEATH, ENDING, LEDGER } from './content/textos.js';
 import { say, updateHud, hideMenu, showMenu, clearHud, bestGold, flashScare } from './ui.js';
 
 const smooth = k => k * k * (3 - 2 * k);
@@ -22,10 +22,9 @@ export function createGame({ veins, creature, dirt, onHit }) {
   function start() {
     initAudio();
     loadSounds(FILES);
-    const owe = debt();
-    startDescent();
+    const owe = startDescent();
     state = {
-      owe: { debt: owe.debt, left: owe.left - 1 },
+      owe: { due: owe.due, left: owe.left }, gear: gear(owe), slipped: false,
       on: true, segment: 0, z: 0, face: 0, lamp: true, lighting: 0, gold: 0, noise: 0, walk: null, swing: 0,
       enemy: null, calm: FIRST_VISIT, visits: 0, air: 1, holding: false, gasped: false, exposed: 0, time: 0,
       dying: 0, held: 0, seenBack: false, cause: '',
@@ -65,15 +64,15 @@ export function createGame({ veins, creature, dirt, onHit }) {
     }
   }
 
-  // fecha a conta da descida e devolve a frase para a tela final
+  // fecha a conta da descida e devolve o recado anotado no caderno
   function settle(gold) {
     const account = endDescent(gold);
-    return DEBT[account.result](account);
+    return LEDGER[account.result](account);
   }
 
-  function end(title, lines) {
+  function end(title, lines, note) {
     hush();
-    showMenu(title, lines, start, true);
+    showMenu(title, lines, start, true, note);
   }
 
   function spawnEnemy() {
@@ -102,8 +101,8 @@ export function createGame({ veins, creature, dirt, onHit }) {
     if (navigator.vibrate) try { navigator.vibrate([80, 40, 200]); } catch (e) { /* sem vibração */ }
     const gold = state.gold;
     const { title, line } = ENDING.caught(gold);
-    const account = settle(0);   // a conta fecha já: fechar a página no susto não escapa
-    setTimeout(() => end(title, [cause, line, account]), 1400);
+    const note = settle(0);   // a conta fecha já: fechar a página no susto não escapa
+    setTimeout(() => end(title, [cause, line], note), 1400);
   }
 
   // Quanto mais fundo e mais tempo, pior o ar. Não há barra: a chama e a tosse avisam.
@@ -129,7 +128,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
   function faint() {
     state.on = false;
     const { title, lines } = ENDING.fainted(state.gold);
-    end(title, [...lines, settle(0)]);
+    end(title, lines, settle(0));
   }
 
   function step(direction) {
@@ -139,7 +138,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
       state.on = false;
       bestGold(state.gold);   // só conta o ouro que saiu da mina
       const { title, lines } = ENDING.escaped(state.gold);
-      end(title, [...lines, settle(state.gold)]);
+      end(title, lines, settle(state.gold));
       return;
     }
     if (next > SEGMENTS) { say(SAY.collapsed); return; }
@@ -161,9 +160,14 @@ export function createGame({ veins, creature, dirt, onHit }) {
     setTimeout(() => {
       if (current !== state || !state.on) return;
       sfx.pick();
+      // sem a picareta boa, um golpe resvala antes de cada um que pega: o dobro de barulho
+      if (state.gear.rustyPick) {
+        state.slipped = !state.slipped;
+        if (state.slipped) { state.noise += 26; state.shake = .1; say(SAY.rusty); return; }
+      }
       vein.hits--;
       const grams = vein.grams();
-      if (state.gold < state.owe.debt && state.gold + grams >= state.owe.debt) state.enough = true;
+      if (state.gold < state.owe.due && state.gold + grams >= state.owe.due) state.enough = true;
       state.gold += grams;
       state.shake = .18;
       say('');

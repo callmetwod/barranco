@@ -8,8 +8,10 @@ subprocess.run(['npx', 'esbuild', 'src/main.js', '--bundle', '--format=iife', '-
                 '--log-level=warning'], cwd=root, check=True)
 sounds = {f.stem: base64.b64encode(f.read_bytes()).decode() for f in sorted((root / 'assets/sons').glob('*.mp3'))}
 html = (root / 'index.html').read_text(encoding='utf-8')
-html = html.replace('<link rel="stylesheet" href="css/style.css">',
-                    '<style>\n' + (root / 'css/style.css').read_text(encoding='utf-8') + '</style>')
+css = (root / 'css/style.css').read_text(encoding='utf-8')
+for font in (root / 'assets/fontes').glob('*.woff2'):
+    css = css.replace('url(../assets/fontes/' + font.name + ')', 'url(data:font/woff2;base64,' + base64.b64encode(font.read_bytes()).decode() + ')')
+html = html.replace('<link rel="stylesheet" href="css/style.css">', '<style>\n' + css + '</style>')
 html = html.replace('<script type="module" src="src/main.js"></script>',
                     '<script>window.SOUND_DATA=' + json.dumps(sounds) + ';</script>\n<script>\n'
                     + (out / 'game.js').read_text(encoding='utf-8') + '</script>')

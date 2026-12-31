@@ -3,8 +3,10 @@ html,body{height:100%;background:#000;color:#cfc4b4;font-family:system-ui,sans-s
 #view{position:fixed;inset:0;touch-action:none}
 canvas{display:block}
 #view::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 70% at 50% 48%,transparent 35%,#000b 78%,#000 100%)}
+@font-face{font-family:Caveat;font-weight:500;font-display:swap;src:url(../assets/fontes/caveat-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Caveat;font-weight:700;font-display:swap;src:url(../assets/fontes/caveat-latin-700-normal.woff2) format('woff2')}
 #gold{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top));font-weight:600;color:#f0c96a;pointer-events:none}
-#debt{position:fixed;right:14px;top:calc(34px + env(safe-area-inset-top));font-size:13px;color:#c9b08a;pointer-events:none;text-shadow:0 1px 4px #000}
+#debt{position:fixed;right:14px;top:calc(34px + env(safe-area-inset-top));font:500 18px Caveat,cursive;color:#e3caa0;pointer-events:none;text-shadow:0 1px 4px #000}
 #msg{position:fixed;left:18px;right:18px;top:calc(58px + env(safe-area-inset-top));text-align:center;font-size:15px;line-height:21px;pointer-events:none;text-shadow:0 1px 4px #000}
 #air{position:fixed;left:25%;width:50%;bottom:calc(112px + env(safe-area-inset-bottom));height:6px;border:1px solid #777;border-radius:3px;opacity:0;pointer-events:none}
 #air i{display:block;height:100%;background:#9fc4d8}
@@ -14,13 +16,33 @@ canvas{display:block}
 @keyframes flash{0%{opacity:.7}100%{opacity:0}}
 .pop{position:fixed;transform:translate(-50%,0);pointer-events:none;color:#ffd35a;font:800 22px system-ui;text-shadow:0 2px 6px #000;animation:pop .9s ease-out forwards}
 @keyframes pop{0%{opacity:0;margin-top:10px}15%{opacity:1}100%{opacity:0;margin-top:-46px}}
-#panel{position:fixed;inset:0;background:linear-gradient(#000a,#000d 40%,#000e);padding:calc(30px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:auto;text-align:center}
+#panel{position:fixed;inset:0;background:linear-gradient(#000a,#000d 40%,#000e);padding:calc(30px + env(safe-area-inset-top)) 24px calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;overflow:auto;text-align:center}
 #panel.ended{background:#000e}
 #panel>*{width:100%;max-width:360px}
 #panel h1{font:800 40px Georgia,serif;letter-spacing:.12em;color:#f0c96a;text-shadow:0 3px 0 #3a2208}
 #panel p,#panel li{font-size:15px;line-height:22px}
 #panel .best{color:#f0c96a}
-#panel .debt{color:#e8d3a8}
+#panel>.ledger{flex:none;position:relative;text-align:left;color:#2c2a3a;font:500 20px/28px Caveat,cursive;padding:10px 14px 12px 40px;border-radius:3px 8px 8px 3px;transform:rotate(-.6deg);
+  background:linear-gradient(90deg,transparent 29px,#b4463c99 29px 30px,transparent 30px),repeating-linear-gradient(transparent 0 27px,#5a7fa04d 27px 28px) 0 10px,radial-gradient(ellipse at 80% 15%,#f2e6c6,#e2d0a6 75%,#c9b283);
+  box-shadow:0 0 0 1px #6b4a25,0 8px 22px #000a,inset 0 0 26px #7a562833}
+.ledger h2{font:700 25px/28px Caveat,cursive;text-align:center}
+.ledger p{font:inherit!important;line-height:28px!important}
+.ledger .row{display:flex;align-items:baseline;gap:6px}
+.ledger .row i{flex:1;border-bottom:2px dotted #2c2a3a40}
+.ledger .row b{font-weight:700;white-space:nowrap}
+.ledger .old{color:#6f6757}
+.ledger .paid{color:#2f5a33}
+.ledger .total{font-size:24px;font-weight:700}
+.ledger .deadline{text-align:right}
+.ledger .red{color:#9c2b1f}
+.ledger .note{font-weight:700!important;transform:rotate(-1deg)}
+/* telas baixas: a folha e o botão têm de caber sem rolar */
+@media (max-height:720px){
+  #panel{gap:6px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:14px}
+  #panel h1{font-size:30px}
+  #panel.ended .warning,#panel.ended details,#panel.ended .best{display:none}
+  #panel button{min-height:50px;margin-top:4px}
+}
 #panel .warning{color:#8d8172;font-size:13px}
 #panel button{min-height:54px;margin-top:10px;border-radius:6px;border:2px solid #8a5a2b;background:#ead9b0;color:#2a1808;font:700 17px system-ui}
 #panel button{transition:opacity .3s}

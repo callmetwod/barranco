@@ -72,7 +72,7 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     const quality = Math.min(1, state.mineAir / BAD_AIR);   // 1 = ar bom, 0 = nada
     const gutter = 1 - (1 - quality) * Math.max(0, Math.sin(time * 7) * Math.sin(time * 2.3)) * .5;
     const lit = state.lamp || state.dying > 0;
-    const { power, dark } = hands.update(dt, { lit, lighting: state.lighting, quality, flicker: gutter * flicker, time });
+    const { power, dark } = hands.update(dt, { lit, lighting: state.lighting, quality, flicker: gutter * flicker, time, rusty: state.gear.rustyPick });
 
     // lampião apagado = breu total: só sobram os olhos
     ambient.intensity = dark ? 0 : .05 * Math.min(1, power + .2);
@@ -82,8 +82,9 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     glints(camera.position.z, !dark && state.lamp);
     if (dark) { exit.visible = false; gold.emissive.setHex(0); } else gold.emissive.copy(goldShine).multiplyScalar(1 + Math.pow(Math.max(0, Math.sin(time * 2.6)), 12) * 1.3);   // o brilho pisca: chama o olho
 
-    lantern.intensity = 2.1 * flicker * gutter * (.4 + .6 * quality) * power;
-    lantern.distance = 8 * (.55 + .45 * quality);
+    const glass = state.gear.weakLamp ? .65 : 1;   // sem o vidro, a luz alcança menos
+    lantern.intensity = 2.1 * flicker * gutter * (.4 + .6 * quality) * power * (.4 + .6 * glass);
+    lantern.distance = 8 * (.55 + .45 * quality) * glass;
     lantern.color.copy(badLight).lerp(goodLight, quality);
     lantern.position.set(state.face ? .35 : -.35, 1.3, camera.position.z + (state.face ? .6 : -.6));
 

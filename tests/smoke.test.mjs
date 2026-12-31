@@ -59,7 +59,7 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 0);
     await page.keyboard.press('w');
     await page.getByText('VOCÊ SAIU').waitFor();
-    await page.getByText('Falta pagar 14,3 g. Restam 4 descidas.').waitFor();   // os 0,7 g abatem a dívida
+    await page.getByText('Faltam 14,3 g da parcela, restam 4 descidas.').waitFor();   // os 0,7 g abatem a parcela
     assert.ok(await page.getByRole('button').isDisabled(), 'o toque de sair não pode começar outra partida');
 
     await page.getByText('Descer de novo').click();         // nova partida: no fundo, ele entra na terra

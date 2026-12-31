@@ -12,7 +12,7 @@ export const HOWTO = [
   '<b>Arraste para o lado</b> para olhar para trás',
   '<b>Toque no lampião</b> para apagar e acender',
   '<b>Segure o dedo</b> para prender a respiração',
-  '<b>Pague a dívida:</b> só vale o ouro que sai da mina',
+  '<b>Pague a parcela no prazo:</b> só vale o ouro que sai da mina',
 ];
 
 export const SAY = {
@@ -28,6 +28,7 @@ export const SAY = {
   collapsed: 'Fim da mina. Daqui, só voltando.',
   glint: 'Alguma coisa brilha lá na frente…',
   enough: 'Já dá para pagar. Agora é sair vivo.',
+  rusty: 'A picareta enferrujada resvalou.',
   veinEmpty: 'Esse veio acabou.',
   wayOut: 'Para sair, é por aqui.',
   holdStill: 'Segure o dedo na tela e não respire.',
@@ -49,14 +50,25 @@ export const DEATH = {
 // o ouro é contado em décimos de grama
 export const grams = value => `${(value / 10).toFixed(1).replace('.', ',')} g`;
 
-// O atravessador comprou o seu equipamento fiado e quer o ouro dele.
+// O caderno do atravessador: a dívida que o pai deixou.
 const descents = n => n === 1 ? '1 descida' : `${n} descidas`;
-export const DEBT = {
-  menu: ({ debt, left }) => `Você deve <b>${grams(debt)}</b> ao atravessador. ${left === 1 ? 'É a última descida.' : `Você tem ${descents(left)}.`}`,
-  hud: ({ debt, left }) => `Deve ${grams(debt)} · ${left ? `faltam ${descents(left)}` : 'última descida'}`,
-  paid: ({ debt, left }) => `<b>Dívida paga.</b> Ele já quer mais: ${grams(debt)} em ${descents(left)}.`,
-  owing: ({ debt, left }) => `Falta pagar ${grams(debt)}. ${left === 1 ? 'Resta 1 descida.' : `Restam ${descents(left)}.`}`,
-  collected: ({ debt }) => `<b>O atravessador veio cobrar.</b> Faltaram ${grams(debt)}. A conta recomeça do zero.`,
+const remaining = n => n === 0 ? 'vence nesta descida' : n === 1 ? 'resta 1 descida' : `restam ${descents(n)}`;
+export const LEDGER = {
+  title: 'Conta do seu pai',
+  total: 'Deve ao todo',
+  parcel: 'Parcela',
+  deadline: left => left === 1 ? 'é a última descida do prazo' : `prazo: ${descents(left)}`,
+  interest: days => days > 1 ? `juros de ${days} dias` : 'juros do dia',
+  payment: 'ouro entregue',
+  taken: ['levou a picareta boa', 'levou o vidro do lampião'],
+  hud: ({ due, left }) => `Parcela ${grams(due)} · ${remaining(left)}`,
+  paid: ({ due, returned }) => `Parcela paga.${returned ? (returned === 1 ? ' Ele devolveu a picareta boa.' : ' Ele devolveu o vidro do lampião.') : ''} A próxima é de ${grams(due)}.`,
+  owing: ({ due, left }) => `Faltam ${grams(due)} da parcela, ${remaining(left)}.`,
+  seized: ({ strikes }) => strikes === 1
+    ? 'Não pagou. Levaram a sua picareta e deixaram uma enferrujada.'
+    : 'Não pagou de novo. Levaram o vidro do lampião. Na próxima, tomam tudo.',
+  collected: () => 'Terceira falta. Tomaram tudo, e a conta recomeça.',
+  free: () => 'Conta quitada. Você não deve mais nada a ninguém.',
 };
 
 export const ENDING = {

@@ -83,7 +83,7 @@ function createPickaxe() {
     arm.position.copy(from);
     arm.quaternion.setFromUnitVectors(rest, to);
   }
-  return { pickaxe, arm, settle };
+  return { pickaxe, head, arm, settle };
 }
 
 // halo suave em volta da chama
@@ -179,7 +179,8 @@ function createSmoke() {
 }
 
 export function createHands(camera) {
-  const { pickaxe, arm, settle } = createPickaxe();
+  const { pickaxe, head, arm, settle } = createPickaxe();
+  const rusted = paintMaterial.clone(), rust = new THREE.Color(1.25, .62, .34);   // a picareta que ele deixou
   const { lamp, flame, outer, core, glow } = createLamp();
   const lighter = createLighter();
   const smoke = createSmoke();
@@ -195,7 +196,7 @@ export function createHands(camera) {
 
   // quality: 1 = ar bom, 0 = sem ar. lighting: segundos que faltam para reacender (0 = parado).
   // Devolve quanto de luz o lampião dá (0 a 1), o clarão das faíscas e se é breu.
-  function update(dt, { lit, lighting, quality, flicker, time }) {
+  function update(dt, { lit, lighting, quality, flicker, time, rusty }) {
     if (lit) off = wasLit ? off : 0;
     else off = wasLit ? 0 : off + dt;
     wasLit = lit;
@@ -251,6 +252,8 @@ export function createHands(camera) {
     // cor da luz sobre as mãos e a picareta
     paintMaterial.color.copy(outer.color).lerp(white, .6).multiplyScalar(.95 * Math.min(1, power) * (.55 + .45 * quality) * flicker);
     lightHands(paintMaterial.color);
+    head.material = rusty ? rusted : paintMaterial;
+    rusted.color.copy(paintMaterial.color).multiply(rust);
     return { power, dark: !lit && !lighting && !snuffing };
   }
 

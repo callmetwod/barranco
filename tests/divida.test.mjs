@@ -1,32 +1,41 @@
-// A conta do atravessador: pagar, abater, ser cobrado.
+// O caderno do atravessador: juros, parcela, o que ele toma e o recomeço.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { debt, startDescent, endDescent } from '../src/debt.js';
-import { DEBT_FIRST, DEBT_STEP, DEBT_RUNS } from '../src/config.js';
+import { account, gear, startDescent, endDescent } from '../src/debt.js';
+import { DEBT_TOTAL, DEBT_GROWTH, PARCEL_FIRST, PARCEL_STEP, PARCEL_RUNS } from '../src/config.js';
 
 const store = new Map();
 globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)) };
 const descend = gold => { startDescent(); return endDescent(gold); };
-// zera a conta: gasta todas as descidas sem trazer nada
-beforeEach(() => { while (descend(0).result !== 'collected'); });
+const miss = () => { let result; for (let i = 0; i < PARCEL_RUNS; i++) result = descend(0); return result; };
+beforeEach(() => store.set('barranco.caderno', '{}'));   // ilegível como conta: começa do zero
 
-test('o ouro que sai abate a dívida', () => {
-  const account = descend(40);
-  assert.deepEqual([account.result, account.debt, account.left], ['owing', DEBT_FIRST - 40, DEBT_RUNS - 1]);
+test('cada descida soma juros, e o ouro que sai abate', () => {
+  const d = descend(40);
+  assert.deepEqual([d.result, d.total, d.due], ['owing', DEBT_TOTAL + DEBT_GROWTH - 40, PARCEL_FIRST - 40]);
 });
 
-test('pagar aumenta a próxima, e o que sobra já abate', () => {
-  const account = descend(DEBT_FIRST + 20);
-  assert.deepEqual([account.result, account.debt, account.left], ['paid', DEBT_FIRST + DEBT_STEP - 20, DEBT_RUNS]);
+test('parcela em dia abre a próxima, maior, e o que sobra já abate', () => {
+  const d = descend(PARCEL_FIRST + 20);
+  assert.deepEqual([d.result, d.due, d.left], ['paid', PARCEL_FIRST + PARCEL_STEP - 20, PARCEL_RUNS]);
 });
 
-test('sem descidas, ele cobra e a conta recomeça', () => {
-  for (let i = 1; i < DEBT_RUNS; i++) assert.equal(descend(1).result, 'owing');
-  assert.equal(descend(1).result, 'collected');
-  assert.equal(debt().debt, DEBT_FIRST);
+test('primeira falta leva a picareta, a segunda o lampião, a terceira recomeça', () => {
+  assert.equal(miss().result, 'seized');
+  assert.deepEqual(gear(), { rustyPick: true, weakLamp: false });
+  assert.equal(miss().result, 'seized');
+  assert.deepEqual(gear(), { rustyPick: true, weakLamp: true });
+  assert.equal(miss().result, 'collected');
+  assert.equal(account().total, DEBT_TOTAL);
+});
+
+test('pagar em dia devolve o que foi tomado', () => {
+  miss();
+  assert.equal(descend(PARCEL_FIRST).result, 'paid');
+  assert.equal(gear().rustyPick, false);
 });
 
 test('recarregar a página não devolve a descida', () => {
   startDescent();
-  assert.equal(debt().left, DEBT_RUNS - 1);
+  assert.equal(account().left, PARCEL_RUNS - 1);
 });

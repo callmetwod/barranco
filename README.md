@@ -13,7 +13,7 @@ Roda no navegador do celular, sem instalar nada, e se joga com um dedo.
 
 Entre, pegue o ouro e saia vivo. Ouro é raro. O do fundo vale muito mais e pisca no escuro, mas pesa e fica longe da luz do dia.
 
-Você deve ouro a um atravessador e tem poucas descidas para pagar. Só conta o que sai da mina.
+O atravessador cobra a dívida que o seu pai deixou. Cada descida soma juros, e a parcela tem prazo: se atrasar, ele toma o seu equipamento. Só conta o que sai da mina.
 
 | Gesto | Ação |
 |---|---|
