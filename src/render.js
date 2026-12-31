@@ -13,6 +13,7 @@ function swingPose(left) {
 }
 
 export function createView({ camera, ambient, lantern }, hands, creature, exit, gold, candle) {
+  const home = new THREE.Vector3();   // onde a mão da picareta descansa
   let yaw = 0, time = 0, lowered = 0, stride = 0, focus = 0;
   const daylight = exit.material.color.clone();
   const goldShine = gold.emissive.clone();
@@ -84,14 +85,16 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     const { raise, strike } = swingPose(state.swing);
     // com ele do lado, o garimpeiro abaixa a picareta (e dá para ver o bicho)
     lowered += ((state.enemy && state.enemy.mode === 'here' ? 1 : 0) - lowered) * Math.min(1, dt * 4);
+    home.set(Math.min(.4, .284 * camera.aspect) - .014, -.279, -.62);
     hands.pickaxe.position.set(
-      Math.min(.4, .284 * camera.aspect) - strike * (.06 - focus * .02) + side * .022 + drag,
-      -.277 + raise * .05 + strike * (.04 + focus * .11) - step * .03 + breath * .004 - lowered * .2,
-      -.62 - strike * .07);
+      home.x - strike * (.06 - focus * .02) + side * .022 + drag,
+      home.y + raise * .05 + strike * (.04 + focus * .11) - step * .03 + breath * .004 - lowered * .2,
+      home.z - strike * .07);
     hands.pickaxe.rotation.set(
-      raise * .4 - strike * 1.05,
+      raise * .4 - strike * .85,
       strike * .25,
       strike * .3 - raise * .15 + side * .07 + breath * .008);
+    hands.settle(home);
 
     // o lampião pende da mão: balança junto, um pouco atrasado
     hands.lamp.position.x += Math.sin(time * 4.5 - .6) * stride * .014 + drag;
