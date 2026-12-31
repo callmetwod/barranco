@@ -2,7 +2,8 @@
 import { HOLD_DELAY_MS, SWIPE_PX } from './config.js';
 
 export function createInput(element, { onTap, onSwipe, onToggleLamp, onStep }) {
-  let pointer = null, spaceHeld = false;
+  let pointer = null,
+    spaceHeld = false;
 
   element.addEventListener('contextmenu', e => e.preventDefault());
   element.addEventListener('pointerdown', e => {
@@ -12,7 +13,10 @@ export function createInput(element, { onTap, onSwipe, onToggleLamp, onStep }) {
   });
   element.addEventListener('pointermove', e => {
     if (!pointer || e.pointerId !== pointer.id || pointer.used || pointer.held) return;
-    if (Math.abs(e.clientX - pointer.x) > SWIPE_PX) { pointer.used = true; onSwipe(); }
+    if (Math.abs(e.clientX - pointer.x) > SWIPE_PX) {
+      pointer.used = true;
+      onSwipe();
+    }
   });
   const release = e => {
     if (!pointer || e.pointerId !== pointer.id) return;
@@ -30,7 +34,9 @@ export function createInput(element, { onTap, onSwipe, onToggleLamp, onStep }) {
     if (e.key === 'w') onStep();
     if (e.key === ' ') spaceHeld = true;
   });
-  addEventListener('keyup', e => { if (e.key === ' ') spaceHeld = false; });
+  addEventListener('keyup', e => {
+    if (e.key === ' ') spaceHeld = false;
+  });
 
   return {
     holding() {

@@ -16,14 +16,18 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     const page = await browser.newPage({ viewport: { width: 390, height: 780 } });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.route('**/three.min.js', r => r.fulfill({ path: require.resolve('three/build/three.min.js'), contentType: 'text/javascript' }));
+    await page.route('**/three.min.js', r =>
+      r.fulfill({ path: require.resolve('three/build/three.min.js'), contentType: 'text/javascript' }),
+    );
     await page.goto(`http://127.0.0.1:${server.address().port}/?test`);
     const sounds = new Map();
-    page.on('response', r => { if (r.url().endsWith('.mp3')) sounds.set(r.url(), r.status()); });
+    page.on('response', r => {
+      if (r.url().endsWith('.mp3')) sounds.set(r.url(), r.status());
+    });
     await page.getByText('Entrar na mina').click();
     const state = () => page.evaluate(() => window.__game.state);
 
-    await page.mouse.click(195, 370);                       // avança
+    await page.mouse.click(195, 370); // avança
     await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
     // o ouro é sorteado: para o teste, põe um veio no primeiro trecho
     await page.evaluate(() => {
@@ -31,38 +35,43 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
       Object.assign(vein, { hits: 2, grams: () => 7 });
       vein.group.visible = true;
     });
-    await page.mouse.click(345, 420);                       // cava
+    await page.mouse.click(345, 420); // cava
     await page.waitForFunction(() => window.__game.state.gold === 7 && window.__game.state.swing === 0);
 
-    await page.evaluate(() => { window.__game.spawnEnemy(); window.__game.state.enemy.z = window.__game.state.z + 2; });
-    await page.mouse.click(83, 660);                        // toca no lampião: apaga
+    await page.evaluate(() => {
+      window.__game.spawnEnemy();
+      window.__game.state.enemy.z = window.__game.state.z + 2;
+    });
+    await page.mouse.click(83, 660); // toca no lampião: apaga
     assert.equal((await state()).lamp, false);
-    await page.mouse.click(345, 420);                       // no escuro não dá para cavar
+    await page.mouse.click(345, 420); // no escuro não dá para cavar
     await page.getByText('Não dá pra cavar no escuro.').waitFor();
     assert.equal((await state()).gold, 7);
     await page.mouse.move(195, 300);
-    await page.mouse.down();                                // prende o ar
+    await page.mouse.down(); // prende o ar
     await page.waitForFunction(() => window.__game.state.enemy?.mode === 'go', null, { timeout: 30_000 });
     await page.mouse.up();
     assert.equal((await state()).on, true, 'deveria ter sobrevivido escondido');
     assert.equal((await state()).segment, 1, 'segurar o dedo não pode contar como toque');
 
     await page.getByText('Ouro 0,7 g').waitFor();
-    await page.keyboard.press('l');                         // reacende com o isqueiro: demora um pouco
+    await page.keyboard.press('l'); // reacende com o isqueiro: demora um pouco
     assert.equal((await state()).lamp, false);
     await page.waitForFunction(() => window.__game.state.lamp);
-    await page.evaluate(() => { window.__game.state.mineAir = .2; });
-    await page.waitForFunction(() => window.__game.state.cough > 0);   // ar ruim faz tossir
+    await page.evaluate(() => {
+      window.__game.state.mineAir = 0.2;
+    });
+    await page.waitForFunction(() => window.__game.state.cough > 0); // ar ruim faz tossir
 
-    await page.keyboard.press('s');                         // vira para a saída
+    await page.keyboard.press('s'); // vira para a saída
     await page.keyboard.press('w');
     await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 0);
     await page.keyboard.press('w');
     await page.getByText('VOCÊ SAIU').waitFor();
-    await page.getByText('Faltam 14,3 g da parcela, restam 4 descidas.').waitFor();   // os 0,7 g abatem a parcela
+    await page.getByText('Faltam 14,3 g da parcela, restam 4 descidas.').waitFor(); // os 0,7 g abatem a parcela
     assert.ok(await page.getByRole('button').isDisabled(), 'o toque de sair não pode começar outra partida');
 
-    await page.getByText('Descer de novo').click();         // nova partida: no fundo, ele entra na terra
+    await page.getByText('Descer de novo').click(); // nova partida: no fundo, ele entra na terra
     await page.evaluate(() => {
       const game = window.__game;
       Object.assign(game.state, { segment: 6, z: -24, lamp: false });
@@ -75,14 +84,19 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     await page.getByText('Fim da mina. Daqui, só voltando.').waitFor();
     await page.reload();
 
-    await page.getByText('Entrar na mina').click();         // nova partida: fica sem ar
+    await page.getByText('Entrar na mina').click(); // nova partida: fica sem ar
     await page.keyboard.press('w');
     await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
-    await page.evaluate(() => { window.__game.state.mineAir = .001; });
+    await page.evaluate(() => {
+      window.__game.state.mineAir = 0.001;
+    });
     await page.getByText('VOCÊ APAGOU').waitFor();
     const files = readdirSync(new URL('../../assets/sons', import.meta.url)).filter(f => f.endsWith('.mp3'));
     assert.equal(sounds.size, files.length, 'todos os sons gravados devem ser pedidos');
-    assert.ok([...sounds.values()].every(status => status === 200), 'algum som não foi encontrado');
+    assert.ok(
+      [...sounds.values()].every(status => status === 200),
+      'algum som não foi encontrado',
+    );
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
@@ -98,7 +112,9 @@ test('o build abre com estilo, fonte e sons', { timeout: 60_000 }, async () => {
     const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    await page.route('**/three.min.js', r => r.fulfill({ path: require.resolve('three/build/three.min.js'), contentType: 'text/javascript' }));
+    await page.route('**/three.min.js', r =>
+      r.fulfill({ path: require.resolve('three/build/three.min.js'), contentType: 'text/javascript' }),
+    );
     await page.goto(new URL('../../dist/index.html', import.meta.url).href);
     await page.getByText('Entrar na mina').waitFor();
     assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('panel')).position), 'fixed');

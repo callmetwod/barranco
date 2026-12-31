@@ -4,8 +4,13 @@ import { load, store } from './save.js';
 
 const parcel = cycle => PARCEL_FIRST + cycle * PARCEL_STEP;
 const fresh = () => ({ total: DEBT_TOTAL, cycle: 0, left: PARCEL_RUNS, due: parcel(0), strikes: 0, log: [] });
-const valid = d => d && [d.total, d.cycle, d.left, d.due, d.strikes].every(Number.isInteger)
-  && d.total > 0 && d.due > 0 && d.left >= 0 && Array.isArray(d.log);
+const valid = d =>
+  d &&
+  [d.total, d.cycle, d.left, d.due, d.strikes].every(Number.isInteger) &&
+  d.total > 0 &&
+  d.due > 0 &&
+  d.left >= 0 &&
+  Array.isArray(d.log);
 
 function save(ledger) {
   store({ ledger });
@@ -19,7 +24,8 @@ function stored() {
 
 // juros seguidos viram uma linha só, para a página contar a história sem repetir
 function write(d, entry) {
-  const log = [...d.log], last = log[log.length - 1];
+  const log = [...d.log],
+    last = log[log.length - 1];
   if (entry.juros && last && last.juros) log[log.length - 1] = { juros: last.juros + entry.juros, dias: last.dias + 1 };
   else log.push(entry);
   return log.slice(-LOG_LINES);
@@ -28,7 +34,10 @@ function write(d, entry) {
 export function account() {
   const d = stored();
   // fechou a página na última descida do prazo: ele cobra do mesmo jeito
-  if (d.left === 0) { endDescent(0); return stored(); }
+  if (d.left === 0) {
+    endDescent(0);
+    return stored();
+  }
   return d;
 }
 
@@ -44,16 +53,24 @@ export function startDescent() {
 // `gold` é o que saiu da mina (0 se morreu lá dentro)
 export function endDescent(gold) {
   const d = stored();
-  const total = d.total - gold, due = d.due - gold;
+  const total = d.total - gold,
+    due = d.due - gold;
   const log = gold > 0 ? write(d, { pago: gold }) : d.log;
-  if (total <= 0) { save(fresh()); return { result: 'free', gold }; }
-  if (due <= 0) {   // parcela em dia: devolve uma coisa e abre a próxima
+  if (total <= 0) {
+    save(fresh());
+    return { result: 'free', gold };
+  }
+  if (due <= 0) {
+    // parcela em dia: devolve uma coisa e abre a próxima
     const cycle = d.cycle + 1;
     const next = save({ total, cycle, left: PARCEL_RUNS, due: Math.max(1, parcel(cycle) + due), strikes: Math.max(0, d.strikes - 1), log });
     return { result: 'paid', returned: d.strikes, ...next };
   }
   if (d.left > 0) return { result: 'owing', ...save({ ...d, total, due, log }) };
   const strikes = d.strikes + 1;
-  if (strikes >= STRIKES_LIMIT) { save(fresh()); return { result: 'collected', due }; }
+  if (strikes >= STRIKES_LIMIT) {
+    save(fresh());
+    return { result: 'collected', due };
+  }
   return { result: 'seized', ...save({ ...d, total, left: PARCEL_RUNS, due: parcel(d.cycle), strikes, log }) };
 }

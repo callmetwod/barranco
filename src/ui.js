@@ -19,7 +19,7 @@ export function updateHud(dt, state) {
   $('air').style.opacity = state.holding || state.air < 1 ? 1 : 0;
   $('air').firstElementChild.style.width = state.air * 100 + '%';
   // prendendo o ar, a vista vai fechando
-  $('hold').style.opacity = state.holding ? Math.min(1, .35 + (1 - state.air) * .65) : 0;
+  $('hold').style.opacity = state.holding ? Math.min(1, 0.35 + (1 - state.air) * 0.65) : 0;
 }
 
 export function clearHud() {
@@ -61,15 +61,16 @@ export function bestGold(value = 0) {
 
 // uma folha do caderno: o que se deve, o que entrou e o que foi tomado
 function ledger(note, ended) {
-  const d = account(), { rustyPick, weakLamp } = gear(d);
+  const d = account(),
+    { rustyPick, weakLamp } = gear(d);
   const row = (label, value, kind = '') => `<div class="row ${kind}"><span>${label}</span><i></i><b>${value}</b></div>`;
   return `<section class="ledger">
     <h2>${LEDGER.title}</h2>
-    ${d.log.map(e => e.pago ? row(LEDGER.payment, '− ' + grams(e.pago), 'paid') : row(LEDGER.interest(e.dias), '+ ' + grams(e.juros), 'old')).join('')}
+    ${d.log.map(e => (e.pago ? row(LEDGER.payment, '− ' + grams(e.pago), 'paid') : row(LEDGER.interest(e.dias), '+ ' + grams(e.juros), 'old'))).join('')}
     ${row(LEDGER.total, grams(d.total), 'total')}
     ${row(LEDGER.parcel, grams(d.due))}
     <p class="deadline">${LEDGER.deadline(d.left)}</p>
-    ${[rustyPick, weakLamp].map((taken, i) => taken && !ended ? `<p class="red">${LEDGER.taken[i]}</p>` : '').join('')}
+    ${[rustyPick, weakLamp].map((taken, i) => (taken && !ended ? `<p class="red">${LEDGER.taken[i]}</p>` : '')).join('')}
     ${note ? `<p class="red note">${note}</p>` : ''}
   </section>`;
 }
@@ -93,6 +94,8 @@ export function showMenu(title, lines, onStart, ended = false, note = '') {
   // no fim da partida o botão nasce embaixo do dedo: só vale depois de um respiro
   if (ended) {
     button.disabled = true;
-    setTimeout(() => { button.disabled = false; }, REARM_MS);
+    setTimeout(() => {
+      button.disabled = false;
+    }, REARM_MS);
   }
 }

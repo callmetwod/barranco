@@ -1,8 +1,22 @@
 // Regras da partida: andar, cavar, barulho, respiração e o Corpo-seco.
 import { rnd } from './util.js';
 import {
-  SEGMENTS, END_WALL_Z, BREATH_SECONDS, MINE_AIR_SECONDS, MINE_AIR_RECOVERY, BAD_AIR, segmentZ,
-  LIGHT_SECONDS, FIRST_VISIT, CALM_AFTER_VISIT, NOISE_LIMIT, VEINS_PER_RUN, VEIN_HITS, GOLD_PER_HIT, DEPTH_VALUE, GLINT_RANGE,
+  SEGMENTS,
+  END_WALL_Z,
+  BREATH_SECONDS,
+  MINE_AIR_SECONDS,
+  MINE_AIR_RECOVERY,
+  BAD_AIR,
+  segmentZ,
+  LIGHT_SECONDS,
+  FIRST_VISIT,
+  CALM_AFTER_VISIT,
+  NOISE_LIMIT,
+  VEINS_PER_RUN,
+  VEIN_HITS,
+  GOLD_PER_HIT,
+  DEPTH_VALUE,
+  GLINT_RANGE,
 } from './config.js';
 import { startDescent, endDescent, gear } from './debt.js';
 import { initAudio, loadSounds } from './audio.js';
@@ -11,12 +25,18 @@ import { SAY, NEAR, DEATH, ENDING, LEDGER } from './content/textos.js';
 import { say, updateHud, hideMenu, showMenu, clearHud, bestGold, flashScare } from './ui.js';
 
 const smooth = k => k * k * (3 - 2 * k);
-const SINK_SECONDS = 2.4;   // quanto ele leva para sumir na parede
+const SINK_SECONDS = 2.4; // quanto ele leva para sumir na parede
 
 export function createGame({ veins, creature, dirt, onHit }) {
-  let state = null, ambience = null;
-  const taught = new Set();   // cada dica aparece uma vez por visita ao jogo
-  const teach = key => { if (!taught.has(key)) { taught.add(key); say(SAY[key], 5); } };
+  let state = null,
+    ambience = null;
+  const taught = new Set(); // cada dica aparece uma vez por visita ao jogo
+  const teach = key => {
+    if (!taught.has(key)) {
+      taught.add(key);
+      say(SAY[key], 5);
+    }
+  };
   const projected = new THREE.Vector3();
 
   function start() {
@@ -24,11 +44,39 @@ export function createGame({ veins, creature, dirt, onHit }) {
     loadSounds(FILES);
     const owe = startDescent();
     state = {
-      owe: { due: owe.due, left: owe.left }, gear: gear(owe), slipped: false,
-      on: true, segment: 0, z: 0, face: 0, lamp: true, lighting: 0, gold: 0, noise: 0, walk: null, swing: 0,
-      enemy: null, calm: FIRST_VISIT, visits: 0, air: 1, holding: false, gasped: false, exposed: 0, time: 0,
-      dying: 0, held: 0, seenBack: false, cause: '',
-      mineAir: 1, cough: 0, coughing: 0, warned: false, felt: false, focus: 0, vein: null, shake: 0,
+      owe: { due: owe.due, left: owe.left },
+      gear: gear(owe),
+      slipped: false,
+      on: true,
+      segment: 0,
+      z: 0,
+      face: 0,
+      lamp: true,
+      lighting: 0,
+      gold: 0,
+      noise: 0,
+      walk: null,
+      swing: 0,
+      enemy: null,
+      calm: FIRST_VISIT,
+      visits: 0,
+      air: 1,
+      holding: false,
+      gasped: false,
+      exposed: 0,
+      time: 0,
+      dying: 0,
+      held: 0,
+      seenBack: false,
+      cause: '',
+      mineAir: 1,
+      cough: 0,
+      coughing: 0,
+      warned: false,
+      felt: false,
+      focus: 0,
+      vein: null,
+      shake: 0,
     };
     hideGold();
     creature.root.visible = false;
@@ -37,30 +85,36 @@ export function createGame({ veins, creature, dirt, onHit }) {
     say(SAY.start, 5);
   }
 
-  const swell = vein => vein.group.scale.setScalar((.7 + vein.hits * .12) * (vein.size || 1));
+  const swell = vein => vein.group.scale.setScalar((0.7 + vein.hits * 0.12) * (vein.size || 1));
 
   // cada descida sorteia onde há ouro, e quanto
   function hideGold() {
     const whole = ([min, max]) => min + Math.floor(Math.random() * (max - min + 1));
     // veio fundo sai mais no sorteio
-    const weight = veins.map((v, i) => Math.random() + i * .1);
+    const weight = veins.map((v, i) => Math.random() + i * 0.1);
     const order = veins.map((v, i) => i).sort((a, b) => weight[b] - weight[a]);
     const chosen = order.slice(0, whole(VEINS_PER_RUN));
     veins.forEach((vein, i) => {
       vein.hits = chosen.includes(i) ? whole(VEIN_HITS) : 0;
       vein.grams = () => Math.round(whole(GOLD_PER_HIT) * DEPTH_VALUE[i]);
-      vein.size = 1 + i * .09;   // e o veio do fundo é visivelmente maior
+      vein.size = 1 + i * 0.09; // e o veio do fundo é visivelmente maior
       vein.group.visible = vein.hits > 0;
       swell(vein);
     });
   }
 
-  const glintsFrom = (vein, z) => { const ahead = z - vein.group.position.z; return ahead > GLINT_RANGE[0] && ahead < GLINT_RANGE[1]; };
+  const glintsFrom = (vein, z) => {
+    const ahead = z - vein.group.position.z;
+    return ahead > GLINT_RANGE[0] && ahead < GLINT_RANGE[1];
+  };
 
   function hush() {
     if (!state) return;
     for (const name of ['breath', 'heart']) {
-      if (state[name]) { state[name].stop(); state[name] = null; }
+      if (state[name]) {
+        state[name].stop();
+        state[name] = null;
+      }
     }
   }
 
@@ -78,9 +132,9 @@ export function createGame({ veins, creature, dirt, onHit }) {
   function spawnEnemy() {
     state.visits++;
     state.focus = 0;
-    state.enemy = { z: state.z + 8, mode: 'come', time: 0, nextSound: 0, side: Math.random() < .5 ? -1 : 1 };
+    state.enemy = { z: state.z + 8, mode: 'come', time: 0, nextSound: 0, side: Math.random() < 0.5 ? -1 : 1 };
     // posiciona antes de mostrar, para ele não piscar onde estava da última vez
-    creature.root.position.set(state.enemy.side * .55, 0, state.enemy.z);
+    creature.root.position.set(state.enemy.side * 0.55, 0, state.enemy.z);
     creature.root.rotation.y = Math.PI;
     creature.root.visible = true;
     creature.animate.reset();
@@ -98,10 +152,15 @@ export function createGame({ veins, creature, dirt, onHit }) {
     clearHud();
     sfx.scream();
     flashScare();
-    if (navigator.vibrate) try { navigator.vibrate([80, 40, 200]); } catch (e) { /* sem vibração */ }
+    if (navigator.vibrate)
+      try {
+        navigator.vibrate([80, 40, 200]);
+      } catch (e) {
+        /* sem vibração */
+      }
     const gold = state.gold;
     const { title, line } = ENDING.caught(gold);
-    const note = settle(0);   // a conta fecha já: fechar a página no susto não escapa
+    const note = settle(0); // a conta fecha já: fechar a página no susto não escapa
     setTimeout(() => end(title, [cause, line], note), 1400);
   }
 
@@ -112,17 +171,25 @@ export function createGame({ veins, creature, dirt, onHit }) {
       state.mineAir = Math.min(1, state.mineAir + dt / MINE_AIR_RECOVERY);
       return;
     }
-    state.mineAir = Math.max(0, state.mineAir - dt * (.4 + .2 * state.segment) / MINE_AIR_SECONDS);
-    if (state.mineAir <= 0) { faint(); return; }
+    state.mineAir = Math.max(0, state.mineAir - (dt * (0.4 + 0.2 * state.segment)) / MINE_AIR_SECONDS);
+    if (state.mineAir <= 0) {
+      faint();
+      return;
+    }
     if (state.mineAir >= BAD_AIR) return;
-    if (state.lamp && !state.warned) { state.warned = true; say(SAY.badAir, 4); }
-    else if (!state.lamp && !state.warned && !state.felt) { state.felt = true; say(SAY.badAirDark, 4); }
+    if (state.lamp && !state.warned) {
+      state.warned = true;
+      say(SAY.badAir, 4);
+    } else if (!state.lamp && !state.warned && !state.felt) {
+      state.felt = true;
+      say(SAY.badAirDark, 4);
+    }
     state.cough -= dt;
-    if (state.cough > 0 || state.holding) return;   // prendendo o ar, ele segura a tosse
+    if (state.cough > 0 || state.holding) return; // prendendo o ar, ele segura a tosse
     state.cough = 2.5 + state.mineAir * 12 + rnd(0, 1.5);
-    state.coughing = .5;
+    state.coughing = 0.5;
     state.noise += 7;
-    sfx.cough(state.mineAir < .25);
+    sfx.cough(state.mineAir < 0.25);
   }
 
   function faint() {
@@ -136,25 +203,31 @@ export function createGame({ veins, creature, dirt, onHit }) {
     const next = state.segment + direction;
     if (next < 0) {
       state.on = false;
-      bestGold(state.gold);   // só conta o ouro que saiu da mina
+      bestGold(state.gold); // só conta o ouro que saiu da mina
       const { title, lines } = ENDING.escaped(state.gold);
       end(title, lines, settle(state.gold));
       return;
     }
-    if (next > SEGMENTS) { say(SAY.collapsed); return; }
-    const duration = 1.3 * (1 + Math.min(1, state.gold / 90));   // ouro pesa
+    if (next > SEGMENTS) {
+      say(SAY.collapsed);
+      return;
+    }
+    const duration = 1.3 * (1 + Math.min(1, state.gold / 90)); // ouro pesa
     state.focus = 0;
     state.walk = { from: state.z, to: segmentZ(next), time: 0, duration };
     state.segment = next;
-    for (let k = 0; k < 4; k++) sfx.step(k * duration / 4);
-    state.noise += 8 + state.gold * .12;
+    for (let k = 0; k < 4; k++) sfx.step((k * duration) / 4);
+    state.noise += 8 + state.gold * 0.12;
   }
 
   function dig(vein) {
     if (state.swing > 0) return;
-    if (!state.lamp) { say(SAY.tooDark); return; }   // sem luz não se minera
-    state.swing = .45;
-    state.focus = 1.5;   // chega perto do veio para cavar
+    if (!state.lamp) {
+      say(SAY.tooDark);
+      return;
+    } // sem luz não se minera
+    state.swing = 0.45;
+    state.focus = 1.5; // chega perto do veio para cavar
     state.vein = vein;
     const current = state;
     setTimeout(() => {
@@ -163,43 +236,65 @@ export function createGame({ veins, creature, dirt, onHit }) {
       // sem a picareta boa, um golpe resvala antes de cada um que pega: o dobro de barulho
       if (state.gear.rustyPick) {
         state.slipped = !state.slipped;
-        if (state.slipped) { state.noise += 26; state.shake = .1; say(SAY.rusty); return; }
+        if (state.slipped) {
+          state.noise += 26;
+          state.shake = 0.1;
+          say(SAY.rusty);
+          return;
+        }
       }
       vein.hits--;
       const grams = vein.grams();
       if (state.gold < state.owe.due && state.gold + grams >= state.owe.due) state.enough = true;
       state.gold += grams;
-      state.shake = .18;
+      state.shake = 0.18;
       say('');
       onHit(vein, grams);
-      if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) { /* sem vibração */ }
+      if (navigator.vibrate)
+        try {
+          navigator.vibrate(25);
+        } catch (e) {
+          /* sem vibração */
+        }
       state.noise += 26;
       swell(vein);
-      if (vein.hits <= 0) { vein.group.visible = false; say(SAY.veinEmpty); }
-      if (state.enough) { state.enough = false; say(SAY.enough, 5); }
+      if (vein.hits <= 0) {
+        vein.group.visible = false;
+        say(SAY.veinEmpty);
+      }
+      if (state.enough) {
+        state.enough = false;
+        say(SAY.enough, 5);
+      }
     }, 150);
   }
 
   // Onde um objeto aparece na tela.
   function onScreen(object, camera) {
     object.getWorldPosition(projected).project(camera);
-    return [(projected.x + 1) / 2 * innerWidth, (1 - projected.y) / 2 * innerHeight];
+    return [((projected.x + 1) / 2) * innerWidth, ((1 - projected.y) / 2) * innerHeight];
   }
 
   function tap(x, y, camera, lamp) {
     if (!state || !state.on) return;
     // o lampião vale mesmo andando, e mesmo apagado (no breu, é o mesmo canto da tela)
     const [lx, ly] = onScreen(lamp, camera);
-    if (Math.abs(x - lx) < innerHeight * .09 && Math.abs(y - ly) < innerHeight * .17) { toggleLamp(); return; }
+    if (Math.abs(x - lx) < innerHeight * 0.09 && Math.abs(y - ly) < innerHeight * 0.17) {
+      toggleLamp();
+      return;
+    }
     if (state.walk) return;
     const vein = veins[state.segment - 1];
     if (vein && vein.hits > 0 && state.face === 0) {
       projected.copy(vein.group.position).project(camera);
-      const sx = Math.max(30, Math.min(innerWidth - 30, (projected.x + 1) / 2 * innerWidth));
-      const sy = (1 - projected.y) / 2 * innerHeight;
-      if (projected.z < 1 && Math.hypot(x - sx, y - sy) < 85) { dig(vein); return; }
+      const sx = Math.max(30, Math.min(innerWidth - 30, ((projected.x + 1) / 2) * innerWidth));
+      const sy = ((1 - projected.y) / 2) * innerHeight;
+      if (projected.z < 1 && Math.hypot(x - sx, y - sy) < 85) {
+        dig(vein);
+        return;
+      }
     }
-    const inTunnel = Math.abs(x - innerWidth / 2) < innerWidth * .32 && y > innerHeight * .25 && y < innerHeight * .72;
+    const inTunnel = Math.abs(x - innerWidth / 2) < innerWidth * 0.32 && y > innerHeight * 0.25 && y < innerHeight * 0.72;
     if (inTunnel) step(state.face ? -1 : 1);
   }
 
@@ -208,7 +303,10 @@ export function createGame({ veins, creature, dirt, onHit }) {
     state.face ^= 1;
     state.focus = 0;
     sfx.turn();
-    if (state.face && state.segment > 0 && !state.seenBack) { state.seenBack = true; say(SAY.wayOut); }
+    if (state.face && state.segment > 0 && !state.seenBack) {
+      state.seenBack = true;
+      say(SAY.wayOut);
+    }
   }
 
   function toggleLamp() {
@@ -220,7 +318,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
       say('');
       if (state.enemy) say(SAY.holdStill);
     } else {
-      state.lighting = LIGHT_SECONDS;   // a luz só volta quando o gesto termina
+      state.lighting = LIGHT_SECONDS; // a luz só volta quando o gesto termina
       sfx.lighter(LIGHT_SECONDS);
     }
   }
@@ -233,11 +331,15 @@ export function createGame({ veins, creature, dirt, onHit }) {
 
   function updateBreath(dt, input) {
     const holding = input.holding();
-    if (!holding && state.holding && state.held > 1.5) sfx.breathe();   // soltou o ar
+    if (!holding && state.holding && state.held > 1.5) sfx.breathe(); // soltou o ar
     state.holding = holding;
-    if (!holding) { state.held = 0; state.air = Math.min(1, state.air + dt / 4); return; }
+    if (!holding) {
+      state.held = 0;
+      state.air = Math.min(1, state.air + dt / 4);
+      return;
+    }
     state.held += dt;
-    state.air -= dt / (BREATH_SECONDS * (.6 + .4 * state.mineAir));
+    state.air -= dt / (BREATH_SECONDS * (0.6 + 0.4 * state.mineAir));
     if (state.air <= 0) {
       state.air = 0;
       state.holding = false;
@@ -254,70 +356,95 @@ export function createGame({ veins, creature, dirt, onHit }) {
     enemy.time += dt;
     enemy.nextSound -= dt;
     const distance = Math.abs(enemy.z - state.z);
-    const pan = (state.face ? -1 : 1) * enemy.side * .6;
+    const pan = (state.face ? -1 : 1) * enemy.side * 0.6;
     if (enemy.nextSound <= 0) {
-      enemy.nextSound = Math.max(1.15, distance * .16);
-      sfx.creatureSteps(Math.max(.04, .34 - distance * .028), pan);
+      enemy.nextSound = Math.max(1.15, distance * 0.16);
+      sfx.creatureSteps(Math.max(0.04, 0.34 - distance * 0.028), pan);
     }
     // o coração do garimpeiro cresce e acelera com o bicho por perto
     state.heart = state.heart || sfx.heartbeat();
     const fear = Math.max(0, Math.min(1, (7 - distance) / 5.5));
-    if (state.heart) state.heart.set(fear * .9, 0, 1 + fear * .5);
+    if (state.heart) state.heart.set(fear * 0.9, 0, 1 + fear * 0.5);
     // a respiração cresce quando ele chega perto e some quando se afasta
     state.breath = state.breath || sfx.undeadBreath();
-    if (state.breath) state.breath.set(Math.max(0, Math.min(1, (3.6 - distance) / 2.4)) * .8, pan);
+    if (state.breath) state.breath.set(Math.max(0, Math.min(1, (3.6 - distance) / 2.4)) * 0.8, pan);
     if (state.teachIn) {
       state.teachIn = Math.max(0, state.teachIn - dt);
       if (!state.teachIn && state.lamp) teach('teachLamp');
     }
     // anda aos trancos, como quem arrasta o próprio peso
-    const lurch = .45 + 1.2 * Math.max(0, Math.sin(enemy.time * 3));
+    const lurch = 0.45 + 1.2 * Math.max(0, Math.sin(enemy.time * 3));
     if (enemy.mode === 'come') {
-      enemy.z -= dt * (state.walk ? .35 : .7) * lurch;
-      if (enemy.z - state.z < 1.4) { Object.assign(enemy, { mode: 'here', time: 0 }); state.exposed = 0; state.gasped = false; }
+      enemy.z -= dt * (state.walk ? 0.35 : 0.7) * lurch;
+      if (enemy.z - state.z < 1.4) {
+        Object.assign(enemy, { mode: 'here', time: 0 });
+        state.exposed = 0;
+        state.gasped = false;
+      }
     } else if (enemy.mode === 'here') {
-      enemy.z = state.z + 1.2 - enemy.time * .5;   // passa por você e para à frente, olhando
+      enemy.z = state.z + 1.2 - enemy.time * 0.5; // passa por você e para à frente, olhando
       let cause = null;
       if (state.lamp) cause = DEATH.lamp;
       else if (!state.holding) cause = DEATH.breath;
       if (state.walk) cause = DEATH.steps;
-      if (state.gasped) { die(DEATH.gasp); return; }
+      if (state.gasped) {
+        die(DEATH.gasp);
+        return;
+      }
       if (cause) {
         state.exposed += dt * (state.lamp ? 1.3 : 1);
-        if (state.exposed > 1.5) { die(cause); return; }
+        if (state.exposed > 1.5) {
+          die(cause);
+          return;
+        }
       }
-      if (enemy.time > 6) { Object.assign(enemy, { mode: 'go', time: 0 }); say(SAY.enemyGone); }
+      if (enemy.time > 6) {
+        Object.assign(enemy, { mode: 'go', time: 0 });
+        say(SAY.enemyGone);
+      }
     } else if (enemy.mode === 'go') {
-      enemy.z -= dt * .9 * lurch;
-      if (enemy.z <= END_WALL_Z + .9) {   // deu na parede: entra na terra
-        Object.assign(enemy, { mode: 'sink', time: 0, z: END_WALL_Z + .9 });
+      enemy.z -= dt * 0.9 * lurch;
+      if (enemy.z <= END_WALL_Z + 0.9) {
+        // deu na parede: entra na terra
+        Object.assign(enemy, { mode: 'sink', time: 0, z: END_WALL_Z + 0.9 });
         sfx.intoEarth();
-      } else if (enemy.time > 3.5 && enemy.z - END_WALL_Z > 2.5 || Math.abs(enemy.z - state.z) < 1.5 && enemy.time > 1.5) {
+      } else if ((enemy.time > 3.5 && enemy.z - END_WALL_Z > 2.5) || (Math.abs(enemy.z - state.z) < 1.5 && enemy.time > 1.5)) {
         Object.assign(enemy, { mode: 'sink', time: 0, wall: true });
         sfx.intoEarth();
       }
-    } else if (enemy.wall) {   // pela parede do lado
+    } else if (enemy.wall) {
+      // pela parede do lado
       dirt.spill(dt, enemy.side * 1.3, enemy.z, enemy.side);
-      if (enemy.time > SINK_SECONDS) { leave(); return; }
+      if (enemy.time > SINK_SECONDS) {
+        leave();
+        return;
+      }
     } else {
-      enemy.z = END_WALL_Z + .9 - enemy.time * .55;
-      dirt.spill(dt, enemy.side * .55, END_WALL_Z + .25);
-      if (enemy.time > SINK_SECONDS) { leave(); return; }
+      enemy.z = END_WALL_Z + 0.9 - enemy.time * 0.55;
+      dirt.spill(dt, enemy.side * 0.55, END_WALL_Z + 0.25);
+      if (enemy.time > SINK_SECONDS) {
+        leave();
+        return;
+      }
     }
     const sunk = enemy.mode === 'sink' ? enemy.time / SINK_SECONDS : 0;
     // só vira para o garimpeiro se a luz estiver acesa; no escuro, segue em frente
     const ahead = enemy.z < state.z;
     let facing = ahead && state.lamp && enemy.mode !== 'sink' && enemy.mode !== 'go' ? 0 : Math.PI;
-    if (enemy.wall) facing = enemy.side > 0 ? Math.PI / 2 : Math.PI * 1.5;   // de cara para a parede
+    if (enemy.wall) facing = enemy.side > 0 ? Math.PI / 2 : Math.PI * 1.5; // de cara para a parede
     const into = enemy.wall ? smooth(sunk) * 1.7 : 0;
     // ao cruzar com o garimpeiro, abre passagem para não atravessar a câmera
     const passing = enemy.mode === 'sink' ? 0 : Math.max(0, 1 - Math.abs(enemy.z - state.z) / 1.8);
-    creature.root.position.set(enemy.side * (.55 + into + .45 * smooth(Math.min(1, passing * 1.6))), -sunk * sunk * (enemy.wall ? .5 : 1.1), enemy.z);
+    creature.root.position.set(
+      enemy.side * (0.55 + into + 0.45 * smooth(Math.min(1, passing * 1.6))),
+      -sunk * sunk * (enemy.wall ? 0.5 : 1.1),
+      enemy.z,
+    );
     creature.root.rotation.y += (facing - creature.root.rotation.y) * Math.min(1, dt * 1.8);
     // quanto a cabeça precisa virar para encarar quem está na frente dele
     const toward = Math.atan2(-creature.root.position.x, state.z - enemy.z) - creature.root.rotation.y;
     const angle = Math.atan2(Math.sin(toward), Math.cos(toward));
-    const watch = state.lamp && Math.abs(angle) < .8;
+    const watch = state.lamp && Math.abs(angle) < 0.8;
     creature.animate(dt, { mode: enemy.mode, watch, look: angle });
   }
 
@@ -354,11 +481,11 @@ export function createGame({ veins, creature, dirt, onHit }) {
       else if (state.segment > 0 && !state.face && veins.some(v => v.hits > 0 && glintsFrom(v, state.z))) teach('glint');
     }
     ambience = ambience || sfx.ambience();
-    if (ambience) ambience.set(.09);
+    if (ambience) ambience.set(0.09);
 
     if (state.enemy) updateEnemy(dt);
     else {
-      state.noise = Math.max(0, state.noise - dt * .8);
+      state.noise = Math.max(0, state.noise - dt * 0.8);
       if (state.segment > 0) {
         state.calm -= dt;
         const limit = NOISE_LIMIT[Math.min(state.visits, NOISE_LIMIT.length - 1)];
@@ -368,5 +495,18 @@ export function createGame({ veins, creature, dirt, onHit }) {
     if (state.on) updateHud(dt, state);
   }
 
-  return { veins, start, update, tap, turn, toggleLamp, step, spawnEnemy, die, get state() { return state; } };
+  return {
+    veins,
+    start,
+    update,
+    tap,
+    turn,
+    toggleLamp,
+    step,
+    spawnEnemy,
+    die,
+    get state() {
+      return state;
+    },
+  };
 }

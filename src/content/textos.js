@@ -51,22 +51,24 @@ export const DEATH = {
 export const grams = value => `${(value / 10).toFixed(1).replace('.', ',')} g`;
 
 // O caderno do atravessador: a dívida que o pai deixou.
-const descents = n => n === 1 ? '1 descida' : `${n} descidas`;
-const remaining = n => n === 0 ? 'vence nesta descida' : n === 1 ? 'resta 1 descida' : `restam ${descents(n)}`;
+const descents = n => (n === 1 ? '1 descida' : `${n} descidas`);
+const remaining = n => (n === 0 ? 'vence nesta descida' : n === 1 ? 'resta 1 descida' : `restam ${descents(n)}`);
 export const LEDGER = {
   title: 'Conta do seu pai',
   total: 'Deve ao todo',
   parcel: 'Parcela',
-  deadline: left => left === 1 ? 'é a última descida do prazo' : `prazo: ${descents(left)}`,
-  interest: days => days > 1 ? `juros de ${days} dias` : 'juros do dia',
+  deadline: left => (left === 1 ? 'é a última descida do prazo' : `prazo: ${descents(left)}`),
+  interest: days => (days > 1 ? `juros de ${days} dias` : 'juros do dia'),
   payment: 'ouro entregue',
   taken: ['levou a picareta boa', 'levou o vidro do lampião'],
   hud: ({ due, left }) => `Parcela ${grams(due)} · ${remaining(left)}`,
-  paid: ({ due, returned }) => `Parcela paga.${returned ? (returned === 1 ? ' Ele devolveu a picareta boa.' : ' Ele devolveu o vidro do lampião.') : ''} A próxima é de ${grams(due)}.`,
+  paid: ({ due, returned }) =>
+    `Parcela paga.${returned ? (returned === 1 ? ' Ele devolveu a picareta boa.' : ' Ele devolveu o vidro do lampião.') : ''} A próxima é de ${grams(due)}.`,
   owing: ({ due, left }) => `Faltam ${grams(due)} da parcela, ${remaining(left)}.`,
-  seized: ({ strikes }) => strikes === 1
-    ? 'Não pagou. Levaram a sua picareta e deixaram uma enferrujada.'
-    : 'Não pagou de novo. Levaram o vidro do lampião. Na próxima, tomam tudo.',
+  seized: ({ strikes }) =>
+    strikes === 1
+      ? 'Não pagou. Levaram a sua picareta e deixaram uma enferrujada.'
+      : 'Não pagou de novo. Levaram o vidro do lampião. Na próxima, tomam tudo.',
   collected: () => 'Terceira falta. Tomaram tudo, e a conta recomeça.',
   free: () => 'Conta quitada. Você não deve mais nada a ninguém.',
 };

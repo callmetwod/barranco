@@ -13,11 +13,11 @@ export function createChips(scene) {
   return {
     burst(at, side) {
       for (const chip of chips) {
-        chip.life = rnd(.35, .7);
+        chip.life = rnd(0.35, 0.7);
         chip.mesh.visible = true;
-        chip.mesh.position.set(at.x - side * .15, at.y + rnd(-.15, .15), at.z + rnd(-.15, .15));
-        chip.mesh.scale.setScalar(rnd(.012, .035));
-        chip.speed.set(-side * rnd(.3, 1.3), rnd(-.3, 1.3), rnd(-.7, .7));
+        chip.mesh.position.set(at.x - side * 0.15, at.y + rnd(-0.15, 0.15), at.z + rnd(-0.15, 0.15));
+        chip.mesh.scale.setScalar(rnd(0.012, 0.035));
+        chip.speed.set(-side * rnd(0.3, 1.3), rnd(-0.3, 1.3), rnd(-0.7, 0.7));
       }
     },
     update(dt) {

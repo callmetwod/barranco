@@ -25,7 +25,7 @@ function boot() {
   const chips = createChips(stage.scene);
   const onHit = (vein, grams) => {
     chips.burst(vein.group.position, vein.side);
-    popGold(grams, innerWidth / 2, innerHeight * .4);
+    popGold(grams, innerWidth / 2, innerHeight * 0.4);
   };
   const game = createGame({ veins, creature, dirt: createDirt(stage.scene), onHit });
   const input = createInput($('view'), {
@@ -42,7 +42,7 @@ function boot() {
   let last = performance.now();
   function loop(now) {
     requestAnimationFrame(loop);
-    const dt = Math.min(.05, (now - last) / 1000);
+    const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     game.update(dt, input);
     draw(dt, game.state);
