@@ -32,7 +32,7 @@ function boot() {
     onTap: (x, y) => game.tap(x, y, stage.camera, hands.lamp),
     onSwipe: game.turn,
     onToggleLamp: game.toggleLamp,
-    onStep: () => game.state && game.step(game.state.face ? -1 : 1),
+    onStep: game.walk,
   });
   const draw = createView(stage, hands, creature, exit, gold, candle, veins);
   const dust = createDust(stage.scene);

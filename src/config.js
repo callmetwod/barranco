@@ -28,7 +28,6 @@ export const PARCEL_FIRST = 150; // 15 g para pagar dentro do prazo
 export const PARCEL_STEP = 50; // cada parcela em dia, a seguinte é 5 g maior
 export const PARCEL_RUNS = 5; // descidas de prazo
 export const STRIKES_LIMIT = 3; // 1ª falta: picareta; 2ª: lampião; 3ª: recomeça
-export const LOG_LINES = 3; // linhas de movimento que cabem na página
 
 export const SNUFF_SECONDS = 0.45; // a chama apagando
 export const LIGHT_SECONDS = 1.2; // tirar o isqueiro e reacender: a luz não volta na hora

@@ -18,7 +18,7 @@ O atravessador cobra a dívida que o seu pai deixou. Cada descida soma juros, e 
 | Gesto | Ação |
 |---|---|
 | Toque no ouro | Cavar |
-| Toque no fundo escuro | Avançar um trecho |
+| Toque na tela | Andar; outro toque para |
 | Arraste para o lado | Olhar para trás |
 | Toque no lampião | Apagar ou acender |
 | Segurar o dedo | Prender a respiração |
@@ -27,7 +27,7 @@ Não há armas. Barulho chama o que mora ali embaixo, e o jeito é apagar a luz 
 O ar lá embaixo acaba. Não há barra: fique de olho na chama.
 Use fone de ouvido.
 
-No computador: `W` anda, `S` vira, `L` é o lampião e `espaço` prende o ar.
+No computador: `W` anda e para, `S` vira, `L` é o lampião e `espaço` prende o ar.
 
 ## Ideias que guiam o projeto
 

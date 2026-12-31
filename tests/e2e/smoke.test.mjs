@@ -27,14 +27,16 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     await page.getByText('Entrar na mina').click();
     const state = () => page.evaluate(() => window.__game.state);
 
-    await page.mouse.click(195, 370); // avança
-    await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
-    // o ouro é sorteado: para o teste, põe um veio no primeiro trecho
+    // o ouro é sorteado: para o teste, deixa um veio só, no primeiro trecho
     await page.evaluate(() => {
+      for (const vein of window.__game.veins) Object.assign(vein, { hits: 0 });
       const vein = window.__game.veins[0];
       Object.assign(vein, { hits: 2, grams: () => 7 });
       vein.group.visible = true;
     });
+    await page.mouse.click(195, 370); // um toque: anda, e para sozinho no ouro
+    await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
+    assert.equal((await state()).heading, 0);
     await page.mouse.click(345, 420); // cava
     await page.waitForFunction(() => window.__game.state.gold === 7 && window.__game.state.swing === 0);
 
@@ -65,13 +67,19 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
 
     await page.keyboard.press('s'); // vira para a saída
     await page.keyboard.press('w');
-    await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 0);
-    await page.keyboard.press('w');
     await page.getByText('VOCÊ SAIU').waitFor();
-    await page.getByText('Faltam 14,3 g da parcela, restam 4 descidas.').waitFor(); // os 0,7 g abatem a parcela
+    await page.locator('.amount').getByText('14,3 g').waitFor(); // os 0,7 g abatem a parcela
     assert.ok(await page.getByRole('button').isDisabled(), 'o toque de sair não pode começar outra partida');
 
-    await page.getByText('Descer de novo').click(); // nova partida: no fundo, ele entra na terra
+    await page.getByText('Descer de novo').click(); // nova partida: tocar de novo para no meio do caminho
+    await page.evaluate(() => window.__game.veins.forEach(vein => (vein.hits = 0)));
+    await page.mouse.click(195, 370);
+    await page.waitForFunction(() => window.__game.state.z < -5);
+    await page.mouse.click(195, 370);
+    const stopped = (await state()).z;
+    await page.waitForTimeout(500);
+    assert.deepEqual([(await state()).walk, (await state()).z], [null, stopped]);
+    // no fundo, ele entra na terra
     await page.evaluate(() => {
       const game = window.__game;
       Object.assign(game.state, { segment: 6, z: -24, lamp: false });
@@ -86,7 +94,7 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
 
     await page.getByText('Entrar na mina').click(); // nova partida: fica sem ar
     await page.keyboard.press('w');
-    await page.waitForFunction(() => !window.__game.state.walk && window.__game.state.segment === 1);
+    await page.waitForFunction(() => window.__game.state.segment >= 1);
     await page.evaluate(() => {
       window.__game.state.mineAir = 0.001;
     });

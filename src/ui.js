@@ -1,5 +1,6 @@
 import { $ } from './util.js';
 import { account, gear } from './debt.js';
+import { PARCEL_RUNS } from './config.js';
 import { load, store } from './save.js';
 import { LEDGER, WARNING, ENTER, AGAIN, HOWTO, HOWTO_TITLE, BEST, grams } from './content/textos.js';
 
@@ -15,7 +16,7 @@ export function updateHud(dt, state) {
   messageTime -= dt;
   if (messageTime <= 0) $('msg').textContent = '';
   $('gold').textContent = 'Ouro ' + grams(state.gold);
-  $('debt').textContent = LEDGER.hud(state.owe);
+  $('debt').textContent = LEDGER.hud(state.owe.due - state.gold, state.owe.left);
   $('air').style.opacity = state.holding || state.air < 1 ? 1 : 0;
   $('air').firstElementChild.style.width = state.air * 100 + '%';
   // prendendo o ar, a vista vai fechando
@@ -63,13 +64,17 @@ export function bestGold(value = 0) {
 function ledger(note, ended) {
   const d = account(),
     { rustyPick, weakLamp } = gear(d);
-  const row = (label, value, kind = '') => `<div class="row ${kind}"><span>${label}</span><i></i><b>${value}</b></div>`;
+  const quota = d.quota || d.due; // conta guardada antes de existir a barra
+  const filled = Math.max(0, Math.min(1, 1 - d.due / quota));
+  const boxes = Array.from({ length: PARCEL_RUNS }, (_, i) => `<i class="${i < PARCEL_RUNS - d.left ? 'used' : ''}"></i>`).join('');
   return `<section class="ledger">
     <h2>${LEDGER.title}</h2>
-    ${d.log.map(e => (e.pago ? row(LEDGER.payment, '− ' + grams(e.pago), 'paid') : row(LEDGER.interest(e.dias), '+ ' + grams(e.juros), 'old'))).join('')}
-    ${row(LEDGER.total, grams(d.total), 'total')}
-    ${row(LEDGER.parcel, grams(d.due))}
-    <p class="deadline">${LEDGER.deadline(d.left)}</p>
+    <p class="label">${LEDGER.parcel}</p>
+    <p class="amount">${grams(d.due)}</p>
+    <div class="bar"><i style="width:${filled * 100}%"></i></div>
+    <div class="days">${boxes}</div>
+    <p class="label">${LEDGER.days(d.left)}</p>
+    <p class="total">${LEDGER.total(d.total)}</p>
     ${[rustyPick, weakLamp].map((taken, i) => (taken && !ended ? `<p class="red">${LEDGER.taken[i]}</p>` : '')).join('')}
     ${note ? `<p class="red note">${note}</p>` : ''}
   </section>`;

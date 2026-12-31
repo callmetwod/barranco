@@ -9,6 +9,7 @@ import {
   BAD_AIR,
   segmentZ,
   LIGHT_SECONDS,
+  SEGMENT_LENGTH,
   FIRST_VISIT,
   CALM_AFTER_VISIT,
   NOISE_LIMIT,
@@ -56,6 +57,8 @@ export function createGame({ veins, creature, dirt, onHit }) {
       gold: 0,
       noise: 0,
       walk: null,
+      heading: 0, // 1 entrando, -1 saindo, 0 parado
+      trod: 0,
       swing: 0,
       enemy: null,
       calm: FIRST_VISIT,
@@ -140,6 +143,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
     creature.animate.reset();
     const lines = NEAR.corpoSeco;
     say(state.face ? SAY.watched : lines[Math.floor(Math.random() * lines.length)]);
+    halt(); // ouviu alguma coisa: o garimpeiro trava. Seguir é decisão de quem joga
     state.teachIn = state.visits === 1 ? 2.2 : 0;
   }
 
@@ -198,9 +202,28 @@ export function createGame({ veins, creature, dirt, onHit }) {
     end(title, lines, settle(0));
   }
 
-  function step(direction) {
-    if (!state || !state.on || state.walk) return;
-    const next = state.segment + direction;
+  // um toque põe o garimpeiro a andar; ele segue trecho a trecho até alguém mandar parar
+  function walk() {
+    if (!state || !state.on) return;
+    if (state.heading) {
+      halt();
+      return;
+    }
+    state.heading = state.face ? -1 : 1;
+    step();
+  }
+
+  // para onde estiver, mesmo no meio do trecho
+  function halt() {
+    state.heading = 0;
+    if (!state.walk) return;
+    state.walk = null;
+    state.segment = Math.round(-state.z / SEGMENT_LENGTH);
+  }
+
+  function step() {
+    const at = -state.z / SEGMENT_LENGTH;
+    const next = state.heading > 0 ? Math.floor(at + 0.01) + 1 : Math.ceil(at - 0.01) - 1;
     if (next < 0) {
       state.on = false;
       bestGold(state.gold); // só conta o ouro que saiu da mina
@@ -209,15 +232,36 @@ export function createGame({ veins, creature, dirt, onHit }) {
       return;
     }
     if (next > SEGMENTS) {
+      state.heading = 0;
       say(SAY.collapsed);
       return;
     }
-    const duration = 1.3 * (1 + Math.min(1, state.gold / 90)); // ouro pesa
+    const full = 1.3 * (1 + Math.min(1, state.gold / 90)); // ouro pesa
     state.focus = 0;
-    state.walk = { from: state.z, to: segmentZ(next), time: 0, duration };
+    state.walk = { from: state.z, to: segmentZ(next), time: 0, duration: full * Math.abs(next - at) };
     state.segment = next;
-    for (let k = 0; k < 4; k++) sfx.step((k * duration) / 4);
-    state.noise += 8 + state.gold * 0.12;
+  }
+
+  function updateWalk(dt) {
+    const walk = state.walk;
+    if (!walk) return;
+    walk.time += dt;
+    const k = Math.min(1, walk.time / walk.duration);
+    const before = state.z;
+    state.z = walk.from + (walk.to - walk.from) * k;
+    // cada passada faz som e barulho
+    state.trod += Math.abs(state.z - before);
+    if (state.trod >= SEGMENT_LENGTH / 4) {
+      state.trod -= SEGMENT_LENGTH / 4;
+      sfx.step(0);
+      state.noise += 2 + state.gold * 0.03;
+    }
+    if (k < 1) return;
+    state.walk = null;
+    // chegando num veio, com luz para ver, ele para sozinho
+    const vein = veins[state.segment - 1];
+    if (state.heading > 0 && state.lamp && vein && vein.hits > 0) state.heading = 0;
+    else if (state.heading) step();
   }
 
   function dig(vein) {
@@ -283,7 +327,10 @@ export function createGame({ veins, creature, dirt, onHit }) {
       toggleLamp();
       return;
     }
-    if (state.walk) return;
+    if (state.heading) {
+      halt();
+      return;
+    }
     const vein = veins[state.segment - 1];
     if (vein && vein.hits > 0 && state.face === 0) {
       projected.copy(vein.group.position).project(camera);
@@ -294,12 +341,12 @@ export function createGame({ veins, creature, dirt, onHit }) {
         return;
       }
     }
-    const inTunnel = Math.abs(x - innerWidth / 2) < innerWidth * 0.32 && y > innerHeight * 0.25 && y < innerHeight * 0.72;
-    if (inTunnel) step(state.face ? -1 : 1);
+    walk();
   }
 
   function turn() {
-    if (!state || !state.on || state.walk) return;
+    if (!state || !state.on) return;
+    halt();
     state.face ^= 1;
     state.focus = 0;
     sfx.turn();
@@ -338,6 +385,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
       state.air = Math.min(1, state.air + dt / 4);
       return;
     }
+    if (state.heading) halt(); // prender o ar é ficar parado
     state.held += dt;
     state.air -= dt / (BREATH_SECONDS * (0.6 + 0.4 * state.mineAir));
     if (state.air <= 0) {
@@ -464,13 +512,8 @@ export function createGame({ veins, creature, dirt, onHit }) {
     updateLighting(dt);
     updateMineAir(dt);
     if (!state.on) return;
-    if (state.walk) {
-      const walk = state.walk;
-      walk.time += dt;
-      const k = Math.min(1, walk.time / walk.duration);
-      state.z = walk.from + (walk.to - walk.from) * k;
-      if (k >= 1) state.walk = null;
-    }
+    updateWalk(dt);
+    if (!state.on) return;
     state.swing = Math.max(0, state.swing - dt);
     state.focus = Math.max(0, state.focus - dt);
     state.shake = Math.max(0, state.shake - dt);
@@ -502,7 +545,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
     tap,
     turn,
     toggleLamp,
-    step,
+    walk,
     spawnEnemy,
     die,
     get state() {
