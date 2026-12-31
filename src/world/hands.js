@@ -17,7 +17,7 @@ const smooth = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 // As formas são medidas em unidades de 5 mm e cada cubinho ocupa duas.
 const UNIT = .005, RESOLUTION = 66;
 // as mãos ficam coladas na câmera, de costas para o lampião: a sombra é pintada e o brilho vem de `update`
-const paintMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+const paintMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide });
 function sculpt(shapes) {
   const part = mesh(voxelize(shapes, RESOLUTION), 48, paintMaterial);   // sem grão: de perto ele suja a forma
   const color = part.geometry.attributes.color, normal = part.geometry.attributes.normal;
@@ -42,84 +42,118 @@ function slab([x, y, z], [w, h, d], col) {
 const SHIRT = 0x8d7d5e;
 const BRASS = 0x8a6a2e, DARK = 0x4a3a28, WOOD = 0x7c4618, IRON = 0x6d7078, EDGE = 0xb9bcc4, RUST = 0x7a3c1c;
 
-// As mãos são blocos soltos, traçados em cima da referência do David. Cada bloco é
-// [x, y, largura, altura, giro, z, fundura], em pontos da imagem; x,y são o centro na tela.
-const SKIN = 0xc4845a, SKIN_TIP = 0xd29468, SKIN_BACK = 0xb0744e;
+// Uma única mão 3D, fechada em volta de um cabo no eixo y. A direita segura a picareta; a esquerda
+// é o espelho dela, deitada em cima da alça do lampião. Medidas em unidades de 5 mm.
+const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x35170a, transparent: true, opacity: .5, fog: false });
+const SKIN = 0xdc9668, SKIN_TIP = 0xeaa676, SKIN_BACK = 0xc8865c, SHADE = 0x6e3e26;
 
-function blocks(list, [ox, oy], px) {
-  const group = new THREE.Group();
-  for (const [x, y, w, h, turn, z, d, col = SKIN, yaw = .3] of list) {
-    const geometry = new THREE.BoxGeometry(w * px, h * px, d * px).toNonIndexed();
-    const normal = geometry.attributes.normal, base = new THREE.Color(col), colors = [];
-    for (let i = 0; i < normal.count; i++) {
-      // sombra pintada por face: topo claro, frente cheia, lados e fundo escuros
-      const k = .86 + normal.getY(i) * .24 - normal.getX(i) * .2 + Math.max(0, normal.getZ(i)) * .1;
-      colors.push(base.r * k, base.g * k, base.b * k);
-    }
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    const block = new THREE.Mesh(geometry, paintMaterial);
-    block.position.set((x - ox) * px, (oy - y) * px, z * px);
-    block.rotation.set(0, yaw, turn);
-    group.add(block);
+// barra reta de um ponto a outro (um osso do dedo, um pedaço da palma ou do braço)
+function bar(a, b, high, thick, col = SKIN) {
+  const from = new THREE.Vector3(...a), dir = new THREE.Vector3(...b).sub(from);
+  const geometry = new THREE.BoxGeometry(dir.length() + thick * .25, high, thick).toNonIndexed();
+  const axis = dir.clone().normalize();
+  // a altura da barra fica na vertical sempre que der
+  const up = Math.abs(axis.y) > .95 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+  const side = new THREE.Vector3().crossVectors(axis, up).normalize();
+  const top = new THREE.Vector3().crossVectors(side, axis);
+  geometry.applyMatrix4(new THREE.Matrix4().makeBasis(axis, top, side).setPosition(from.addScaledVector(dir, .5)));
+  const normal = geometry.attributes.normal, base = new THREE.Color(col), colors = [];
+  for (let i = 0; i < normal.count; i++) {
+    const k = .8 + normal.getY(i) * .34 - normal.getX(i) * .18 + Math.max(0, normal.getZ(i)) * .2;
+    colors.push(base.r * k, base.g * k, base.b * k);
   }
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  const piece = new THREE.Mesh(geometry, paintMaterial);
+  // o contorno escuro é o que separa um dedo do outro na tela pequena
+  piece.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), edgeMaterial));
+  return piece;
+}
+
+// peças ligadas por uma fileira de juntas, afinando na ponta
+function chain(joints, high, thick, colors) {
+  return joints.slice(1).map((end, i) => bar(joints[i], end, high, thick - i * .25, colors[i]));
+}
+
+// mão direita fechada: palma no lado +x, quatro dedos dando a volta pela frente, polegar por cima
+function fist() {
+  const hand = new THREE.Group();
+  // indicador, médio, anelar e mindinho: saem da palma por trás do cabo e voltam pela frente,
+  // então de quem joga se vê as pontas separadas de um lado e a palma do outro
+  for (const [y, reach] of [[4.2, 1], [0, 1.04], [-4.2, .96], [-8.3, .84]]) hand.add(...chain(
+    [[4.5, y, -3.4], [-4 * reach, y, -3.6], [-6 * reach, y, 2.6], [-.4, y, 4.8]], 2.25, 3.3, [SKIN_BACK, SKIN, SKIN_TIP]));
+  hand.add(
+    bar([6, -10, -1.6], [6, 5, -1.6], 8.4, 4.4, SKIN_BACK),          // costas da mão
+    bar([4.6, -9, -3], [4.6, 3, -3], 4, 3, SKIN_BACK),               // almofada da palma
+    ...chain([[6.4, 3, -.5], [4.8, 7.6, 2.4], [.2, 8.4, 4.4], [-3.8, 6.6, 4.2]], 3.2, 3.8, [SKIN_BACK, SKIN, SKIN_TIP]),
+  );
+  return hand;
+}
+
+// antebraço: do punho até fora da tela, engrossando, com a manga arregaçada
+function arm(wrist, elbow, end) {
+  const half = wrist.map((v, i) => v + (elbow[i] - v) * .45);
+  const group = new THREE.Group();
+  group.add(bar(wrist, half, 7.4, 6.4), bar(half, elbow, 9.4, 8.2, SKIN_BACK), bar(elbow, end, 12, 11, SHIRT));
   return group;
 }
 
-// mão direita: quatro dedos separados do lado de cá do cabo, polegar fechando por cima,
-// palma do outro lado e o antebraço saindo para o canto
+// Empunhadura da picareta, peça por peça como na folha de referência do David (vista do jogador):
+// três dedos empilhados de um lado do cabo, o polegar passando por cima do indicador e a base dele,
+// grande, do outro lado. Cada linha: início, fim, altura, fundura, cor.
+const GRIP = [
+  // indicador, por baixo do polegar
+  [[-6.2, 5.1, 2.8], [-1.8, 5.3, 3.4], 4, 3.4, SKIN_BACK],
+  // médio, anelar e mindinho: ponta e meio
+  ...[[1.3, 1], [-2.6, .96], [-6.3, .86]].flatMap(([y, reach]) => [
+    [[-6.2 * reach, y + .25, 3.4], [-3.4 * reach, y, 4.5], 3, 3.3, SKIN_TIP],
+    [[-3.4 * reach, y, 4.5], [-.2, y - .35, 4.3], 2.9, 3.4, SKIN],
+    [[-5.6 * reach, y, 1.6], [3.2, y - .6, -3.6], 2.2, 3, SHADE],            // a volta por trás do cabo
+  ]),
+  // polegar em arco: ponta, meio, base e a junta
+  [[-4.8, 3.9, 5.6], [-1.7, 5.5, 6], 3.1, 3.3, SKIN_TIP],
+  [[-.5, 6, 5.8], [3.2, 5, 5.2], 3.5, 3.7, SKIN],
+  [[3.7, 4, 4], [6.8, -.4, 3.2], 5.2, 4.6, SKIN],
+  [[5.4, -.6, 2.4], [8.4, -2.6, 1.6], 3.4, 4, SKIN_TIP],
+  // palma atrás do cabo e punho
+  [[4.6, -1.6, -.6], [4.8, -8.6, -.8], 4.2, 4.6, SKIN_BACK],
+  [[5.4, -3.2, -.4], [9, -5.6, .8], 7.4, 5.2, SKIN_BACK],
+];
+
 function rightHand() {
-  return blocks([
-    // indicador (ponta e junta subindo por cima do cabo)
-    [505, 1119, 34, 42, -.3, 32, 34, SKIN_TIP], [535, 1102, 36, 28, .25, 32, 34],
-    // médio, anelar e mindinho, cada um com a ponta e o resto, com vão entre eles
-    [508, 1162, 34, 24, .08, 32, 34, SKIN_TIP], [542, 1164, 28, 22, .08, 24, 28],
-    [513, 1197, 33, 24, .08, 32, 34, SKIN_TIP], [546, 1199, 28, 22, .08, 24, 28],
-    [518, 1232, 32, 24, .08, 30, 32, SKIN_TIP], [548, 1233, 26, 22, .08, 22, 26],
-    // polegar: do alto do cabo descendo até a palma
-    [559, 1103, 46, 32, -.4, 34, 36, SKIN_TIP], [584, 1125, 36, 40, -.65, 30, 40],
-    // palma e calcanhar da mão
-    [596, 1154, 48, 82, .6, 6, 52], [618, 1172, 40, 60, .6, 0, 46, SKIN_BACK],
-    [608, 1204, 62, 70, .75, -2, 50],
-    [577, 1166, 44, 86, .3, -20, 36, SKIN_BACK],                // fecha o vão atrás do cabo
-    // antebraço
-    [668, 1250, 150, 84, -.72, -4, 62], [758, 1338, 150, 106, -.77, -8, 74, SKIN_BACK],
-    [830, 1425, 110, 122, -.8, -12, 84, SHIRT],
-  ], [548, 1175], .00067);
+  const group = new THREE.Group();
+  group.add(...GRIP.map(piece => bar(...piece)), arm([7.8, -4.8, .2], [18, -12.5, 3], [50, -40, 16]));
+  // este lado fica de costas para o lampião: sem um reforço a mão some no escuro
+  group.traverse(part => {
+    const color = part.geometry && part.geometry.attributes.color;
+    if (color) for (let i = 0; i < color.array.length; i++) color.array[i] *= 1.12;
+  });
+  group.scale.setScalar(UNIT * 1.18);
+  return group;
 }
 
-// mão esquerda, vista de lado: dorso chato subindo até as juntas, dedos curvados por baixo
-// da alça e o antebraço reto saindo pela borda
+// no lampião: espelhada e deitada, dorso para cima, polegar para o lado de dentro
 function leftHand() {
-  return blocks([
-    // dorso, chato, subindo de leve até as juntas
-    [88, 870, 156, 46, .25, -6, 62, SKIN_TIP, .18], [66, 898, 96, 40, .25, -8, 56, SKIN, .18],
-    [100, 896, 100, 28, .1, 4, 40, SKIN, .18], [52, 916, 66, 46, .3, 6, 46, SKIN_BACK, .18],
-    // juntas na ponta, em degraus
-    [155, 862, 30, 34, .15, -4, 54, SKIN, .18], [172, 884, 26, 34, -.1, -4, 50, SKIN_BACK, .18],
-    [112, 900, 70, 14, .12, 26, 20, SKIN_TIP, .18], [70, 906, 40, 14, .2, 22, 20, SKIN, .18],
-    // os dedos, do indicador ao mindinho: curtos, lado a lado, em escada até a ponta
-    [173, 912, 38, 34, -.08, 24, 36, SKIN_TIP, .25], [138, 923, 31, 34, .06, 30, 36, SKIN, .25],
-    [106, 927, 30, 34, .03, 30, 36, SKIN_TIP, .25], [74, 926, 31, 32, 0, 28, 36, SKIN, .25],
-    // a ponta de cada dedo dobra para dentro
-    [172, 933, 28, 12, -.08, 16, 30, SKIN_BACK, .25], [137, 944, 24, 12, .06, 20, 30, SKIN_BACK, .25],
-    [105, 948, 23, 12, .03, 20, 30, SKIN_BACK, .25], [73, 946, 24, 12, 0, 18, 30, SKIN_BACK, .25],
-    // antebraço
-    [2, 942, 150, 92, .66, -6, 66, SKIN, .22], [-92, 1018, 150, 108, .7, -10, 76, SKIN_BACK, .22],
-    [-170, 1095, 110, 124, .75, -14, 86, SHIRT, .22],
-    [-265, 1180, 170, 136, .75, -18, 94, SHIRT, .22], [-400, 1300, 210, 150, .75, -22, 104, SHIRT, .22],
-  ], [128, 1164], .000648);
+  const group = new THREE.Group(), mirrored = fist(), laid = new THREE.Group();
+  mirrored.scale.x = -1;
+  laid.add(mirrored);
+  laid.rotation.set(.25, .08, -Math.PI / 2 + .3, 'ZYX');
+  laid.position.set(0, 36, 0);                              // em volta do arame
+  group.add(laid, arm([-7, 40, -2], [-27, 26, 2], [-68, -2, 12]),
+    bar([-6.5, 37.6, 2.6], [6, 38.8, 2.6], 4.2, 2.4));               // fecha o vão: o arame some dentro do punho
+  group.scale.setScalar(UNIT);
+  return group;
 }
 
 // o grupo nasce no punho: balanço e golpe giram em volta da mão, não do meio do cabo
 function createPickaxe() {
   const pickaxe = new THREE.Group(), tool = new THREE.Group();
-  tool.add(sculpt([
-    cap([0, -27, 0], [0, 38, 0], 2.8, 2.6, WOOD),
+  const wood = sculpt([
+    cap([0, -27, 0], [0, 39, 0], 2.8, 2.6, WOOD),
     paint(slab([-.8, 6, 2.6], [1.6, 68, 2], 0x5a3010)),         // veio da madeira
-  ]));
+  ]);
   const head = sculpt([
     slab([0, 42.5, 0], [6.4, 8, 6.4], IRON),                    // olho, envolve a ponta do cabo
-    ell([0, 42, 0], [4, 4.5, 3.6], IRON),
+    slab([0, 47.5, 0], [3.6, 2.4, 3.6], IRON),
     // um lado afiado e curvo, o outro curto
     cap([0, 43, 0], [-10, 42, 0], 2.9, 2.3, IRON), cap([-10, 42, 0], [-18, 38, 0], 2.3, 1.7, IRON), cap([-18, 38, 0], [-23, 32, 0], 1.7, 1, EDGE),
     cap([0, 43, 0], [9, 43, 0], 2.9, 2.5, IRON), cap([9, 43, 0], [16, 40, 0], 2.5, 2.3, IRON),
@@ -132,9 +166,10 @@ function createPickaxe() {
   head.position.y = -42 * UNIT;
   pivot.add(head);
   pivot.rotation.z = .13;
-  tool.add(pivot);
-  tool.rotation.set(-.05, -.15, .13);
-  pickaxe.add(tool, rightHand());
+  // picareta e mão no mesmo grupo: viram juntas
+  tool.add(wood, pivot, rightHand());
+  tool.rotation.set(-.05, -.2, .13);
+  pickaxe.add(tool);
   return pickaxe;
 }
 
@@ -266,7 +301,7 @@ export function createHands(camera) {
     glow.scale.setScalar(Math.max(.001, (.06 + .2 * quality) * height));
 
     // o pulso vira ao apagar
-    const x = -Math.min(.3, .235 * camera.aspect);
+    const x = -Math.min(.3, .27 * camera.aspect);
     const twist = snuffing ? Math.sin(off / SNUFF_SECONDS * Math.PI) : 0;
     lamp.position.set(x, -.27 - twist * .025, -.6);
     lamp.rotation.z = twist * .18 + Math.sin(time * 1.4) * .012;
