@@ -24,7 +24,7 @@ nivelados e convertidos para MP3 mono. O crédito não é obrigatório, mas é m
 | `gotas` | [Dripping water loop](https://opengameart.org/content/dripping-water-loop) | qubodup |
 | `fosforo` | [Fantasy Sound Effects (Tinysized SFX)](https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx) | Vehicle |
 
-As falas `seco-*.mp3` são a exceção: voz gerada por IA no [ElevenLabs](https://elevenlabs.io) (plano gratuito, só
+As falas `seco-*.mp3` e `fala-*.mp3` são a exceção: voz gerada por IA no [ElevenLabs](https://elevenlabs.io) (plano gratuito, só
 uso não comercial, com crédito a elevenlabs.io). Provisórias e não são CC0.
 
 ## Fonte

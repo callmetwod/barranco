@@ -342,12 +342,17 @@ function nina() {
   table.add(water, glass, rim);
   const bottle = mesh(voxelize(itens.remedio, 66), 48, mat);
   bottle.scale.setScalar(0.24);
-  bottle.position.set(8, 23, -2);
-  table.add(bottle);
   const fallen = bottle.clone();
-  fallen.position.set(8, 19.5, 6);
   fallen.rotation.set(0, 0.4, Math.PI / 2);
-  table.add(fallen);
+  // cada vidro assentado no tampo, medido pelo próprio modelo
+  for (const [model, x, z] of [
+    [bottle, 8, -2],
+    [fallen, 8, 6],
+  ]) {
+    model.position.set(x, 0, z);
+    model.position.y = 17.5 - new THREE.Box3().setFromObject(model).min.y;
+    table.add(model);
+  }
   put(
     table,
     [
@@ -374,7 +379,6 @@ function nina() {
       for (const at of [2.3, 2.75, 5.4]) if (t > at && t < at + 0.35) c = Math.sin(((t - at) / 0.35) * Math.PI);
       blanket.scale.y = 1 + breath + c * 0.09;
       head.position.y = 30 + c * 2;
-      water.scale.y = 1 + c * 0.04;
     },
   };
 }

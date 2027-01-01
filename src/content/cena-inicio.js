@@ -470,7 +470,8 @@ export function createInicio(root, api) {
     renderer.setSize(W, H, false);
     camera.aspect = aspect;
     camera.position.set(0, 60, 168);
-    camera.lookAt(0, H < 680 ? 27 : 37, -10);
+    // olhando um pouco mais baixo, o equipamento sobe e não encosta na escolha de mina
+    camera.lookAt(0, H < 680 ? 16 : 26, -10);
     camera.fov = (2 * Math.atan(Math.max(0.4, 0.272 / aspect)) * 180) / Math.PI;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
