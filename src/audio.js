@@ -113,6 +113,7 @@ export function speak(file, volume = 1) {
   gain.connect(master);
   source.start();
   return {
+    duration: buffer.duration,
     level() {
       const at = Math.floor((ac.currentTime - start) * buffer.sampleRate);
       if (at >= data.length) return 0;

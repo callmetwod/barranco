@@ -6,6 +6,10 @@ import { rnd } from '../util.js';
 // a cobrança e as telas fora da mina: fundo, balança, ouro e o saquinho
 export const CENA = ['breu', 'saco', 'ranger-0', 'ranger-1', 'arrasto', 'passo-0', 'picareta-2', ...[0, 1, 2, 3].map(i => `pepita-${i}`)];
 
+// a abertura; as falas entram em ABERTURA_VOZES quando forem gravadas
+export const ABERTURA = ['breu', 'ranger-0', 'passo-0', 'tosse-1', 'tosse-2', 'fosforo'];
+export const ABERTURA_VOZES = [];
+
 export const FILES = [
   ...[0, 1, 2, 3, 4].flatMap(i => [`picareta-${i}`, `passo-${i}`]),
   'tosse-1',

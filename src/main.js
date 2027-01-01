@@ -11,6 +11,8 @@ import { popGold, hideMenu } from './ui.js';
 import { createChips } from './world/chips.js';
 import { createInicio } from './content/cena-inicio.js';
 import { createLoja } from './content/cena-loja.js';
+import { createAbertura } from './content/cena-abertura.js';
+import { load, store } from './save.js';
 import { account, pending, charge, collect } from './debt.js';
 import { createCobranca } from './content/cena-cobranca.js';
 import { wallet, levels, bag, owned, buy } from './wallet.js';
@@ -62,6 +64,11 @@ function boot() {
     account,
     levels,
     bag,
+    opening: () =>
+      passar($('inicio'), () => {
+        inicio.hide();
+        abrir();
+      }),
     charge: () =>
       passar($('inicio'), () => {
         inicio.hide();
@@ -95,6 +102,19 @@ function boot() {
         placa,
       ),
   });
+  let abertura = null;
+  function abrir() {
+    abertura ||= createAbertura($('abertura'), {
+      done: () => {
+        store({ opening: true });
+        passar($('abertura'), () => {
+          abertura.hide();
+          inicio.show();
+        });
+      },
+    });
+    abertura.show();
+  }
   let cobranca = null;
   function cobrar() {
     cobranca ||= createCobranca($('cobranca'), {
@@ -146,6 +166,8 @@ function boot() {
   for (const type of ['pointerdown', 'click']) document.addEventListener(type, unlock, true);
   // recarregou a página com a cobrança em aberto: ele continua esperando
   if (pending()) cobrar();
+  // na primeira vez, a história antes da mina
+  else if (!load().opening) abrir();
   else inicio.show();
   requestAnimationFrame(loop);
 

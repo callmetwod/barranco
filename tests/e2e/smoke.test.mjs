@@ -24,6 +24,13 @@ test('uma partida completa sem erros', { timeout: 300_000 }, async () => {
     page.on('response', r => {
       if (r.url().endsWith('.mp3')) sounds.set(r.url(), r.status());
     });
+    // na primeira vez passa a abertura: um toque troca de cena, e no fim vem a tela inicial
+    await page.locator('#abertura .porta .main').click();
+    await page.locator('#abertura .fala', { hasText: 'Mãe' }).waitFor();
+    await page.screenshot({ path: 'dist/abertura.png' });
+    for (let i = 0; i < 5; i++) await page.locator('#abertura canvas').click({ position: { x: 195, y: 300 } });
+    await page.locator('#inicio h1 em').waitFor(); // o selo de demo
+    await page.screenshot({ path: 'dist/inicio.png' });
     await page.getByText('Entrar na mina').click();
     const state = () => page.evaluate(() => window.__game.state);
 
@@ -182,6 +189,7 @@ test('o build abre com estilo, fonte e sons', { timeout: 60_000 }, async () => {
       r.fulfill({ path: require.resolve('three/build/three.min.js'), contentType: 'text/javascript' }),
     );
     await page.goto(new URL('../../dist/index.html', import.meta.url).href);
+    await page.locator('#abertura .pular').click(); // quem não quer ver, pula
     await page.getByText('Entrar na mina').waitFor();
     await page.getByRole('button', { name: 'Ir pra loja' }).click();
     await page.locator('#loja .preco').first().waitFor();

@@ -21,6 +21,8 @@
 #inicio .lugar span{font:400 19px Fell,serif;color:#cdbb99;border-bottom:1px solid #7c1f16;padding:0 6px;text-shadow:0 1px 4px #000,0 0 6px #000}
 #inicio h1{position:absolute;left:0;right:0;top:17.5%;z-index:1;text-align:center;font:400 50px Fell,serif;color:#d9c196;letter-spacing:.14em;text-shadow:0 3px 0 #3a0d08,0 0 24px #000,0 0 8px #000;pointer-events:none}
 #inicio h1 small{display:block;font-size:18px;letter-spacing:.06em;margin-top:-4px;color:#c4aa80}
+#inicio h1 em{display:inline-block;margin-top:6px;padding:1px 10px 2px;font:400 15px Fell,serif;letter-spacing:.2em;text-transform:uppercase;color:#e0705e;border:1px solid #7c1f16;transform:rotate(-3deg);text-shadow:none;background:#0a0503cc}
+#inicio .rever{display:block;width:100%;min-height:48px;margin-top:6px;font-family:Fell,serif;font-size:19px;border-top:1px solid #2c2318}
 #inicio .rodape{position:absolute;inset:auto 0 calc(14px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px}
 #inicio .seletor{display:flex;align-items:center;justify-content:center;gap:4px;width:100%}
 #inicio .ant,#inicio .prox{width:48px;height:56px;font:300 40px Jost;color:#8f7a5c}
@@ -121,3 +123,21 @@
 #cobranca .fala.nova{animation:chega .35s ease-out backwards}
 #cobranca.porta canvas{visibility:hidden}
 #cobranca.porta .fala{bottom:40%;font-size:24px}
+
+/* a abertura */
+#abertura{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:420px;transform:translateX(-50%);z-index:8;overflow:hidden;background:#000;color:#f2e6c8;font-family:Fell,serif;user-select:none;-webkit-tap-highlight-color:transparent}
+#abertura canvas{display:block;width:100%;height:100%;filter:saturate(.85) contrast(1.14)}
+#abertura .sombra{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 60px 60px #000,inset 0 -150px 70px #000d,inset 30px 0 50px #000a,inset -30px 0 50px #000a}
+#abertura .veu{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#abertura .fala{position:absolute;left:20px;right:20px;bottom:calc(74px + env(safe-area-inset-bottom));text-align:center;font-size:23px;line-height:1.25;text-shadow:0 2px 6px #000,0 0 6px #000;pointer-events:none}
+#abertura .fala.seco{color:#e0705e}
+#abertura .fala.nova{animation:fala-entra .7s ease-out backwards}
+@keyframes fala-entra{from{opacity:0;translate:0 10px}}
+#abertura .titulo{position:absolute;inset:34% 0 auto;text-align:center;font-size:42px;letter-spacing:.18em;text-indent:.18em;color:#e8d5a8;text-shadow:0 0 24px #000,0 3px 0 #3a0d08;opacity:0;pointer-events:none;transition:opacity 2s}
+#abertura .titulo.on{opacity:1;pointer-events:auto}
+#abertura button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#abertura .pular{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:2;min-width:72px;min-height:48px;font-size:18px;color:#a8977a}
+#abertura .porta{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:36px;padding:30px;background:#000}
+#abertura .porta h2{font-weight:400;font-size:42px;letter-spacing:.18em;text-indent:.18em;color:#d9c196;text-shadow:0 3px 0 #3a0d08}
+#abertura .porta .main{width:100%;min-height:56px;font-size:22px;letter-spacing:.06em;text-transform:uppercase;border-top:1px solid #4a3c28;border-bottom:3px solid #7c1f16}
+#abertura [hidden]{display:none}

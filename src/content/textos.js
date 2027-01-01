@@ -101,9 +101,28 @@ export const SHOP = {
   },
 };
 
+// A abertura. As falas do garimpeiro e do seco vão ser dubladas.
+export const OPENING = {
+  start: 'Começar',
+  skip: 'Pular',
+  lines: {
+    mae: 'Mãe… faz seis meses que a senhora se foi.',
+    pai: 'O pai desceu no barranco e não voltou.',
+    divida: 'Dívida não morre, moço.',
+    nina: 'A Nina piorou.',
+    remedio: 'E remédio custa ouro.',
+    prometi: 'Eu sei que prometi nunca pisar naquele barranco,',
+    jeito: 'mas não tem outro jeito.',
+    perdoa: 'Me perdoa…',
+    encontrar: 'Vou te encontrar, pai…',
+  },
+};
+
 // A tela inicial.
 export const HOME = {
   subtitle: 'Uma história de garimpo',
+  demo: 'Versão demo',
+  replay: 'Ver a abertura',
   gold: 'Ouro total:',
   parcel: 'Parcela da dívida:',
   deadline: left => `Prazo: ${left === 1 ? '1 descida' : `${left} descidas`}`,
