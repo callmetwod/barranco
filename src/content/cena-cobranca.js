@@ -4,6 +4,8 @@ import { voxelize, mesh } from '../voxel.js';
 import { createVendeiro } from './vendeiro.js';
 import { itens, nivel1, saquinho, maoQueEntrega } from './modelos.js';
 import { CHARGE, grams } from './textos.js';
+import { initAudio, loadSounds, speak } from '../audio.js';
+import { VOICE } from './sons.js';
 
 const V = THREE.Vector3;
 const clamp = k => Math.max(0, Math.min(1, k));
@@ -177,9 +179,17 @@ export function createCobranca(root, api) {
     cam.updateProjectionMatrix();
   }
 
-  function say(text) {
+  let voice = null,
+    next = null; // fala esperando o som ficar pronto
+  function hush() {
+    voice?.stop();
+    voice = next = null;
+  }
+  function say(text, id) {
     const el = $('.fala');
     if (el.textContent === text) return;
+    hush();
+    next = id ? `seco-${id}` : null;
     el.textContent = text;
     el.classList.remove('nova');
     void el.offsetWidth;
@@ -201,7 +211,7 @@ export function createCobranca(root, api) {
     S.done = true;
     const { due, short, held: purse, item, strikes } = S.charge;
     const result = api.collect();
-    say(CHARGE.lines.done);
+    say(CHARGE.lines.done, 'feito');
     button(CHARGE.done, false);
     if (short) {
       const note = item === 'tudo' ? CHARGE.restart : purse ? CHARGE.withGold(purse) : '';
@@ -212,6 +222,7 @@ export function createCobranca(root, api) {
 
   $('.main').onclick = () => {
     if (S.done) return api.leave();
+    initAudio(); // recarregou a página: o toque libera o som
     if (!S.paid) {
       S.paid = performance.now();
       $('.voltar').hidden = true;
@@ -302,12 +313,12 @@ export function createCobranca(root, api) {
       });
       weight = share * span(p, 4.75, 5.95);
 
-      if (p > 1.5 && p < 6.6) say(CHARGE.lines.weigh);
+      if (p > 1.5 && p < 6.6) say(CHARGE.lines.weigh, 'pesar');
       if (p > 6.6 && !S.done) {
         if (!short) finish();
         else if (!S.asked) {
           S.asked = true;
-          say(CHARGE.items[item].line);
+          say(CHARGE.items[item].line, item === 'tudo' ? null : item);
           button(CHARGE.items[item].button, false);
           $('.nota').textContent = CHARGE.missing(due - have);
         }
@@ -341,7 +352,9 @@ export function createCobranca(root, api) {
     beam.rotation.z += (TILT * (1 - weight) - beam.rotation.z) * 0.12;
     pans.forEach(pan => (pan.rotation.z = -beam.rotation.z));
     // primeiro bate no balcão, depois fica te encarando de cabeça erguida
-    pose('cobra', t < 0.5 ? 0 : t < 3 ? t - 0.5 : 2.5 + Math.sin(t * 0.9) * 0.4, extra);
+    if (next && t > 0.9 && (voice = speak(next))) next = null;
+    const talk = voice ? voice.level() * 4 : 0;
+    pose('cobra', t < 0.5 ? 0 : t < 3 ? t - 0.5 : 2.5 + Math.sin(t * 0.9) * 0.4, extra, voice || t > 3 ? talk : undefined);
     renderer.render(scene, cam);
   }
 
@@ -354,13 +367,16 @@ export function createCobranca(root, api) {
       show(early ? CHARGE.early : CHARGE.title, grams(due), CHARGE.purse(purse));
       $('.voltar').hidden = !early;
       $('.fala').textContent = '';
-      say(early ? CHARGE.lines.early : CHARGE.lines.due);
+      say(early ? CHARGE.lines.early : CHARGE.lines.due, early ? 'adiantado' : 'venceu');
       button(CHARGE.pay(due), true);
+      initAudio();
+      loadSounds(VOICE);
       beam.rotation.z = TILT;
       for (const pair of Object.values(things)) for (const thing of pair) thing.visible = false;
       requestAnimationFrame(frame);
     },
     hide() {
+      hush();
       running = false;
       root.hidden = true;
     },

@@ -94,3 +94,32 @@ export function loop(file) {
     },
   };
 }
+
+// Fala gravada: só começa com o som liberado e a gravação pronta. Devolve null enquanto não dá.
+// `level()` é o volume daquele instante (0 a 1), para a boca acompanhar a voz.
+export function speak(file, volume = 1) {
+  const buffer = ac && buffers[file];
+  if (!buffer || ac.state !== 'running') return null;
+  const source = ac.createBufferSource(),
+    gain = ac.createGain(),
+    start = ac.currentTime,
+    data = buffer.getChannelData(0),
+    size = Math.round(buffer.sampleRate * 0.05);
+  source.buffer = buffer;
+  gain.gain.value = volume;
+  source.connect(gain);
+  gain.connect(master);
+  source.start();
+  return {
+    level() {
+      const at = Math.floor((ac.currentTime - start) * buffer.sampleRate);
+      if (at >= data.length) return 0;
+      let sum = 0;
+      for (let i = at; i < Math.min(at + size, data.length); i++) sum += data[i] * data[i];
+      return Math.min(1, Math.sqrt(sum / size) * 5);
+    },
+    stop() {
+      source.stop();
+    },
+  };
+}

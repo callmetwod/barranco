@@ -11,7 +11,7 @@ que é conteúdo do jogo e não pode ser copiado, redistribuído nem vendido sem
 - artes, músicas e modelos que forem adicionados em `src/content/` ou `assets/`;
 - as imagens do jogo em `docs/imagens/`.
 
-Ficam de fora desta reserva, por serem de terceiros: os sons de `assets/sons/` (domínio público, CC0) e a fonte
+Ficam de fora desta reserva, por serem de terceiros: os sons de `assets/sons/` (domínio público, CC0; menos as falas `seco-*.mp3`, geradas no ElevenLabs e reservadas como o resto do conteúdo) e a fonte
 de `assets/fontes/` (SIL Open Font License 1.1). Veja [CREDITS.md](CREDITS.md).
 
 Para fazer o seu jogo com este código, troque esse conteúdo pelo seu. Não precisa pedir permissão,

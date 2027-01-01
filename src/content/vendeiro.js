@@ -126,7 +126,7 @@ export function createVendeiro(scene) {
       }
     return ks[ks.length - 1][1];
   };
-  function pose(mode, t, extra) {
+  function pose(mode, t, extra, talk) {
     t %= DUR[mode];
     const br = Math.sin((t * Math.PI) / 2),
       br2 = Math.sin((t * Math.PI) / 2 - 0.7);
@@ -278,6 +278,7 @@ export function createVendeiro(scene) {
     head.position.copy(head.userData.rest);
     head.position.y += br2 * 0.4;
     head.rotation.set(hx, hy, hz);
+    if (talk !== undefined) jo = talk;
     jaw.position.copy(jawRest);
     jaw.position.y -= jo * 0.7;
     jaw.position.z -= jo * 0.15;

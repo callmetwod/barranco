@@ -18,6 +18,9 @@ export const FILES = [
   'virar',
 ];
 
+// as falas do seco (voz gerada por IA, créditos em assets/sons/CREDITOS.md); "tudo" ainda sem gravação
+export const VOICE = ['venceu', 'adiantado', 'pesar', 'picareta', 'lampiao', 'feito'].map(id => `seco-${id}`);
+
 const pickOne = (name, first, count) => `${name}-${first + Math.floor(Math.random() * count)}`;
 
 // a gravação do fôlego é de voz aguda; um pouco mais lenta, soa mais grave
