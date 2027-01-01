@@ -33,6 +33,7 @@ import { say, updateHud, hideMenu, showEnd, showCaught, showItems, clearHud, bes
 import { bag, levels, useItem, wallet } from './wallet.js';
 
 const smooth = k => k * k * (3 - 2 * k);
+const STRIDE = SEGMENT_LENGTH / 3; // três passos por trecho
 const SINK_SECONDS = 2.4; // quanto ele leva para sumir na parede
 
 export function createGame({ veins, creature, dirt, onHit, onDone }) {
@@ -68,7 +69,7 @@ export function createGame({ veins, creature, dirt, onHit, onDone }) {
       noise: 0,
       walk: null,
       heading: 0, // 1 entrando, -1 saindo, 0 parado
-      trod: 0,
+      pace: 0, // passadas dadas: o som e o balanço saem daqui
       swing: 0,
       enemy: null,
       calm: FIRST_VISIT,
@@ -294,13 +295,13 @@ export function createGame({ veins, creature, dirt, onHit, onDone }) {
     const k = Math.min(1, walk.time / walk.duration);
     const before = state.z;
     state.z = walk.from + (walk.to - walk.from) * k;
-    // cada passada faz som e barulho
-    state.trod += Math.abs(state.z - before);
-    if (state.trod >= SEGMENT_LENGTH / 4) {
-      state.trod -= SEGMENT_LENGTH / 4;
+    // cada passada faz som e barulho, no instante em que o pé bate (ver render.js)
+    const pace = state.pace + Math.abs(state.z - before) / STRIDE;
+    if (Math.floor(pace + 1e-6) > Math.floor(state.pace + 1e-6)) {
       sfx.step(0);
-      state.noise += 2 + state.gold * 0.03;
+      state.noise += 2.7 + state.gold * 0.04;
     }
+    state.pace = pace;
     if (k < 1) return;
     state.walk = null;
     // chegando num veio, com luz para ver, ele para sozinho

@@ -4,7 +4,7 @@ import { voxelize, mesh } from '../voxel.js';
 import { createVendeiro } from './vendeiro.js';
 import { itens, nivel1, saquinho, maoQueEntrega } from './modelos.js';
 import { CHARGE, grams } from './textos.js';
-import { initAudio, loadSounds, speak, audioReady } from '../audio.js';
+import { initAudio, loadSounds, speak, hasSound } from '../audio.js';
 import { VOICE, CENA, cena } from './sons.js';
 
 const V = THREE.Vector3;
@@ -182,6 +182,20 @@ export function createCobranca(root, api) {
   let voice = null,
     next = null, // fala esperando o som ficar pronto
     since = 0;
+  // batem na porta até alguém atender
+  let knocking = 0,
+    knocked = 0;
+  function answer() {
+    clearInterval(knocking);
+    knocking = 0;
+  }
+  function knock() {
+    if (!hasSound('batida') || performance.now() - knocked < 3200) return false;
+    knocked = performance.now();
+    cena.knock();
+    return true;
+  }
+
   function hush() {
     voice?.stop();
     voice = next = null;
@@ -224,7 +238,20 @@ export function createCobranca(root, api) {
   }
 
   $('.main').onclick = () => {
-    if (S.gate) return start();
+    if (S.gate) {
+      // recarregou a página e atendeu de primeira: a batida ainda não tinha tocado
+      const wait = knocked > S.since ? 0 : 1300;
+      answer();
+      button('Atender', true);
+      setTimeout(
+        () => {
+          knock();
+          setTimeout(start, wait);
+        },
+        wait ? 150 : 0,
+      );
+      return;
+    }
     if (S.done) return api.leave();
     initAudio(); // recarregou a página: o toque libera o som
     if (!S.paid) {
@@ -349,7 +376,7 @@ export function createCobranca(root, api) {
         at.y = mix(at.y, rightPan() + 2.5, set);
         thing.visible = true;
         thing.position.copy(at);
-        thing.scale.setScalar(mix(1, lamp ? 0.62 : 0.95, go));
+        thing.scale.setScalar(mix(1, lamp ? 1.3 : 0.95, go));
         // a picareta fica de viés, para a cabeça dela aparecer
         if (!lamp) thing.rotation.set(0, 0.75 * go, 0.16 * go);
         giver.visible = q < 2.1;
@@ -406,20 +433,21 @@ export function createCobranca(root, api) {
   return {
     show() {
       root.hidden = false;
-      // página recarregada: sem um toque o navegador não deixa ele falar, então primeiro se atende a porta
       initAudio();
-      if ((navigator.userActivation && !navigator.userActivation.hasBeenActive) || !audioReady()) {
-        S = { gate: true };
-        root.classList.add('porta');
-        $('.voltar').hidden = true;
-        show('', '', '');
-        say('Bateram na porta.');
-        button('Atender', false);
-        return;
-      }
-      start();
+      loadSounds(CENA);
+      // pagando adiantado, é você quem vai até ele; no fim do prazo, é ele que bate
+      if (api.charge().early) return start();
+      S = { gate: true, since: performance.now() };
+      root.classList.add('porta');
+      $('.voltar').hidden = true;
+      show('', '', '');
+      say('Bateram na porta.');
+      button('Atender', false);
+      answer();
+      knocking = setInterval(knock, 200);
     },
     hide() {
+      answer();
       hush();
       running = false;
       root.hidden = true;

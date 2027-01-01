@@ -10,6 +10,8 @@ nivelados e convertidos para MP3 mono. O crédito não é obrigatório, mas é m
 | Arquivos | Original | Autor |
 |---|---|---|
 | `picareta-*`, `passo-*` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney |
+| `batida` | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) | rubberduck |
+| `vidro` | [Glass Break](https://opengameart.org/content/glass-break) | Till Behrend (TinyWorlds) |
 | `pepita-*` | [12 Coin Sound Effects](https://opengameart.org/content/12-coin-sound-effects) | StarNinjas |
 | `saco` | [Sack of Gold](https://opengameart.org/content/sack-of-gold) | Amarikah |
 | `ranger-*` | [Tree Creaking](https://opengameart.org/content/tree-creaking) | AntumDeluge |

@@ -4,7 +4,17 @@ import { play, loop } from '../audio.js';
 import { rnd } from '../util.js';
 
 // a cobrança e as telas fora da mina: fundo, balança, ouro e o saquinho
-export const CENA = ['breu', 'saco', 'ranger-0', 'ranger-1', 'arrasto', 'passo-0', 'picareta-2', ...[0, 1, 2, 3].map(i => `pepita-${i}`)];
+export const CENA = [
+  'batida',
+  'breu',
+  'saco',
+  'ranger-0',
+  'ranger-1',
+  'arrasto',
+  'passo-0',
+  'picareta-2',
+  ...[0, 1, 2, 3].map(i => `pepita-${i}`),
+];
 
 // a abertura e a narração
 export const ABERTURA = ['breu', 'ranger-0', 'passo-0', 'tosse-1', 'tosse-2', 'fosforo'];
@@ -26,6 +36,7 @@ export const FILES = [
   'gotas',
   'fosforo',
   'virar',
+  'vidro',
 ];
 
 // as falas do seco (voz gerada por IA, créditos em assets/sons/CREDITOS.md)
@@ -67,6 +78,9 @@ export const sfx = {
   breathe(volume = 0.5) {
     play('folego', { volume, rate: BREATH_RATE });
   },
+  smash() {
+    play('vidro', { volume: 0.9 });
+  },
   scream() {
     play('susto', { volume: 1 });
   },
@@ -94,6 +108,9 @@ export function clima(on) {
 }
 
 export const cena = {
+  knock() {
+    play('batida', { volume: 1 });
+  },
   slam() {
     play('passo-0', { volume: 1, rate: 0.55 });
   },

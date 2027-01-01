@@ -67,9 +67,12 @@ export function createView(stage, hands, creature, exit, gold, candle, veins) {
     }
     death.hide();
     yaw += (state.face * Math.PI - yaw) * Math.min(1, dt * 9);
-    const bob = state.walk ? Math.sin(time * 9) * 0.05 : Math.sin(time * 1.7) * (state.holding ? 0 : 0.008);
+    // o pé bate quando a passada fecha: a cabeça está no ponto mais baixo nesse instante
+    const gait = state.pace * Math.PI;
+    // `stride` entra e sai aos poucos: parar não dá tranco na câmera
+    const bob = (Math.abs(Math.sin(gait)) - 0.6) * 0.07 * stride + Math.sin(time * 1.7) * (state.holding ? 0 : 0.008) * (1 - stride);
     const jolt = Math.sin(state.coughing * 25) * state.coughing * 0.08; // tosse
-    camera.position.set(state.walk ? Math.sin(time * 4.5) * 0.03 : 0, 1.45 + bob - Math.abs(jolt), state.z);
+    camera.position.set(Math.sin(gait) * 0.03 * stride, 1.45 + bob - Math.abs(jolt), state.z);
     camera.rotation.set(-0.08 - jolt, yaw, 0);
     // cavando, o garimpeiro dá um passo até o veio e olha para ele
     focus += ((state.focus > 0 ? 1 : 0) - focus) * Math.min(1, dt * 7);
@@ -128,8 +131,8 @@ export function createView(stage, hands, creature, exit, gold, candle, veins) {
 
     // passos: a mão desenha um oito, no mesmo compasso da câmera (entra e sai aos poucos)
     stride += ((state.walk ? 1 : 0) - stride) * Math.min(1, dt * 7);
-    const side = Math.sin(time * 4.5) * stride,
-      step = Math.abs(Math.cos(time * 4.5)) * stride;
+    const side = Math.sin(gait) * stride,
+      step = Math.abs(Math.cos(gait)) * stride;
     const breath = state.holding ? 0 : Math.sin(time * 1.7);
     // virando o corpo, o que está na mão chega atrasado
     const drag = Math.max(-1, Math.min(1, state.face * Math.PI - yaw)) * 0.035;
@@ -147,9 +150,9 @@ export function createView(stage, hands, creature, exit, gold, candle, veins) {
     hands.settle(home);
 
     // o lampião pende da mão: balança junto, um pouco atrasado
-    hands.lamp.position.x += Math.sin(time * 4.5 - 0.6) * stride * 0.014 + drag;
+    hands.lamp.position.x += Math.sin(gait - 0.6) * stride * 0.014 + drag;
     hands.lamp.position.y += -step * 0.02 + breath * 0.003;
-    hands.lamp.rotation.z += Math.sin(time * 4.5 - 1.2) * stride * 0.09;
+    hands.lamp.rotation.z += Math.sin(gait - 1.2) * stride * 0.09;
 
     if (state.dying > 0) {
       // o bicho na sua cara: chega num bote

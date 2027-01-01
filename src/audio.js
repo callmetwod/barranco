@@ -19,6 +19,7 @@ export function initAudio() {
 }
 
 export const audioReady = () => !!ac && ac.state === 'running';
+export const hasSound = file => audioReady() && !!buffers[file];
 
 function output(pan) {
   if (!ac.createStereoPanner) return master;

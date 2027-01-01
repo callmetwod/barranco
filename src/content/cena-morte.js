@@ -1,23 +1,53 @@
-// Depois que ele te pega: a última coisa que o garimpeiro vê, do chão. Duas cenas, que se revezam.
+// Depois que ele te pega: a última coisa que o garimpeiro vê, do chão. Duas cenas, que se revezam: o lampião caído, ou ele pisando no lampião.
 // Conteúdo do jogo: não é coberto pela licença MIT (veja LICENSE-CONTEUDO.md).
 import { voxelize, mesh } from '../voxel.js';
 import { itens, nivel1 } from './modelos.js';
+import { sfx } from './sons.js';
 
-export const CENAS_MORTE = ['caido', 'levado'];
+export const CENAS_MORTE = ['caido', 'pisado'];
 const Z = -9; // meio da mina: sempre tem chão e fundo para os dois
+const SIZE = 0.0062; // o lampião do jogo, em metros
+const STOMP = 1.5; // segundos até o pé descer
+const PREY = [0.22, Z - 1.85]; // onde o lampião ficou, na frente dele
+const ease = k => {
+  k = Math.max(0, Math.min(1, k));
+  return k * k * (3 - 2 * k);
+};
 
 export function createCenaMorte({ scene, camera, ambient, lantern }, creature) {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
   const flame = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.04, 0.022), new THREE.MeshBasicMaterial({ color: 0xffc060, fog: false }));
   const lamps = [];
-  const hand = new THREE.Vector3();
+  const foot = new THREE.Vector3();
+  // cacos: vidro e lata voando na pisada
+  const pieces = [0xcfe0e8, 0x9a7a3a, 0x3a342c].map(color => new THREE.MeshLambertMaterial({ color, emissive: 0x1a1206 }));
+  const shard = new THREE.BoxGeometry(0.018, 0.012, 0.018);
+  const shards = Array.from({ length: 26 }, (_, i) => {
+    const m = new THREE.Mesh(shard, pieces[i % 3]);
+    m.visible = false;
+    scene.add(m);
+    return { m, v: new THREE.Vector3() };
+  });
   let time = 0,
+    broken = false,
     current = null;
+
+  function smash() {
+    broken = true;
+    sfx.smash();
+    shards.forEach(({ m, v }, i) => {
+      const turn = (i / shards.length) * Math.PI * 2 + Math.random();
+      const speed = 0.25 + Math.random() * 0.7;
+      m.position.set(PREY[0], 0.1, PREY[1]);
+      m.rotation.set(turn, turn * 2, 0);
+      m.visible = true;
+      v.set(Math.cos(turn) * speed, 0.5 + Math.random() * 1.1, Math.sin(turn) * speed);
+    });
+  }
 
   function lamp(level) {
     if (!lamps[level]) {
       lamps[level] = mesh(voxelize(level === 2 ? itens.lampiao : nivel1.lampiao, 66), 48, material);
-      lamps[level].scale.setScalar(0.0062);
       scene.add(lamps[level]);
     }
     return lamps[level];
@@ -27,21 +57,26 @@ export function createCenaMorte({ scene, camera, ambient, lantern }, creature) {
     current = null;
     flame.visible = false;
     lamps.forEach(l => (l.visible = false));
+    shards.forEach(({ m }) => (m.visible = false));
   }
 
   function begin(state) {
     hide();
     current = state.death;
     time = 0;
+    broken = false;
     camera.children.forEach(child => (child.visible = false)); // sem mãos: ele largou tudo
     creature.root.visible = true;
     creature.animate.reset();
     scene.add(flame);
     flame.visible = true;
-    lamp(state.levels.lampiao).visible = true;
+    const light = lamp(state.levels.lampiao);
+    light.visible = true;
+    light.scale.setScalar(SIZE);
+    light.rotation.set(0, 0, 0);
     if (current === 'caido') creature.root.position.set(0.16, 0, Z - 2.75);
-    else creature.root.position.set(-0.1, 0, Z - 2.3);
-    creature.root.rotation.y = current === 'caido' ? 0 : Math.PI - 0.2;
+    else creature.root.position.set(0.02, 0, Z - 2.3);
+    creature.root.rotation.y = 0;
   }
 
   function draw(dt, state) {
@@ -61,23 +96,45 @@ export function createCenaMorte({ scene, camera, ambient, lantern }, creature) {
       lantern.position.set(-0.2, 0.3, Z - 0.95);
       lantern.distance = 3.2;
       lantern.intensity = 1.8 * dying;
+      flame.scale.setScalar(dying);
       creature.animate(dt, { mode: 'here', watch: true, look: 0 });
-    } else {
-      camera.position.set(0, 0.3, Z);
-      camera.rotation.set(0.1, 0, 0.12);
-      // vai embora arrastando o lampião, e a luz vai junto
-      creature.root.position.z = Math.max(Z - 3.6, creature.root.position.z - dt * 0.15);
-      creature.animate(dt, { mode: 'go' });
-      // arrastado pela mão, um passo atrás dele: fica entre nós e o bicho
-      creature.G.foreL.localToWorld(hand.set(0.04, -0.36, 0.24));
-      light.position.set(Math.min(0.5, Math.max(0.3, hand.x)), 0.17, creature.root.position.z + 0.55);
-      light.rotation.set(0, 0, 0.35 + Math.sin(time * 3) * 0.08);
-      flame.position.set(light.position.x - 0.015, light.position.y - 0.005, light.position.z + 0.035);
-      lantern.position.set(light.position.x, 0.75, light.position.z - 0.15);
-      lantern.distance = 4.2;
-      lantern.intensity = 3.2 * dying;
+    } else stomp(dt, light, dying);
+  }
+
+  // ele ergue o pé, segura um instante e desce em cima do lampião
+  function stomp(dt, light, dying) {
+    camera.position.set(0, 0.36, Z);
+    camera.rotation.set(0.07, 0, 0.08);
+    const lift = ease((time - 0.4) / 0.7),
+      fall = ease((time - STOMP + 0.12) / 0.12);
+    foot.set(
+      creature.root.position.x + 0.19 + (PREY[0] - creature.root.position.x - 0.19) * lift,
+      0.04 + lift * 0.48 * (1 - fall) + fall * 0.07,
+      creature.root.position.z + 0.07 + (PREY[1] - creature.root.position.z - 0.07) * lift,
+    );
+    if (!broken && time >= STOMP) smash();
+    creature.animate(dt, { mode: 'here', watch: true, look: 0, foot: time > 0.4 ? foot : null });
+
+    if (broken) {
+      light.scale.set(SIZE * 1.25, SIZE * 0.3, SIZE * 1.25);
+      light.rotation.set(0, 0, 0.25);
+      light.position.set(PREY[0], 0.05, PREY[1]);
+    } else light.position.set(PREY[0], 0.14, PREY[1]);
+    for (const { m, v } of shards) {
+      if (!m.visible || (m.position.y <= 0.012 && v.y < 0)) continue;
+      v.y -= 4 * dt;
+      m.position.addScaledVector(v, dt);
+      m.position.y = Math.max(0.012, m.position.y);
+      m.rotation.x += dt * 9;
     }
-    flame.scale.setScalar(dying);
+    // o querosene derramado pega, dá um clarão e vai baixando
+    const since = time - STOMP;
+    const fire = broken ? Math.max(0.65, 1.6 - since * 0.45) : 1;
+    flame.position.set(PREY[0] + (broken ? 0.09 : 0), broken ? 0.03 : 0.14, PREY[1] + 0.06);
+    flame.scale.setScalar(fire * dying);
+    lantern.position.set(PREY[0] - 0.25, broken ? 0.35 : 0.6, PREY[1] + 0.15);
+    lantern.distance = 4;
+    lantern.intensity = 2 * dying * fire;
   }
 
   return { draw, hide };

@@ -109,7 +109,7 @@ export function createAnimation(G, root) {
   }
 
   // mode: 'come' (chegando), 'here' (farejando), 'go' (indo), 'sink' (entrando na terra), 'scream' (te pegou)
-  function animate(dt, { mode, watch = false, look = 0, rush = 0 }) {
+  function animate(dt, { mode, watch = false, look = 0, rush = 0, foot = null }) {
     time += dt;
     const scream = mode === 'scream',
       sink = mode === 'sink',
@@ -167,6 +167,9 @@ export function createAnimation(G, root) {
         limb.pos.lerp(root.localToWorld(target), Math.min(1, dt * (scream ? 14 : 7)));
       }
     }
+
+    // um pé levado à força para um ponto (pisar em alguma coisa)
+    if (foot) limbs[2].pos.copy(foot);
 
     // o corpo pende para o lado apoiado e afunda no meio do passo
     const breath = Math.sin(time * 1.6);
