@@ -3,6 +3,9 @@
 import { play, loop } from '../audio.js';
 import { rnd } from '../util.js';
 
+// a cobrança e as telas fora da mina: fundo, balança, ouro e o saquinho
+export const CENA = ['breu', 'saco', 'ranger-0', 'ranger-1', 'arrasto', 'passo-0', 'picareta-2', ...[0, 1, 2, 3].map(i => `pepita-${i}`)];
+
 export const FILES = [
   ...[0, 1, 2, 3, 4].flatMap(i => [`picareta-${i}`, `passo-${i}`]),
   'tosse-1',
@@ -68,5 +71,39 @@ export const sfx = {
   },
   ambience() {
     return loop('gotas');
+  },
+};
+
+let bed = null;
+// o clima de fundo fora da mina; chamado a cada quadro, só muda quando precisa
+export function clima(on) {
+  if (on && !bed) {
+    bed = loop('breu');
+    bed?.set(0.55);
+  } else if (!on && bed) {
+    bed.stop();
+    bed = null;
+  }
+}
+
+export const cena = {
+  slam() {
+    play('passo-0', { volume: 1, rate: 0.55 });
+  },
+  pouch(volume = 0.7) {
+    play('saco', { volume, rate: rnd(0.85, 0.95) });
+  },
+  drag() {
+    play('arrasto', { volume: 0.7, rate: 0.75 });
+    play('ranger-0', { volume: 0.5, rate: 0.9 });
+  },
+  creak(i = 0) {
+    play(`ranger-${i}`, { volume: 0.8, rate: rnd(0.85, 1) });
+  },
+  nugget() {
+    play(pickOne('pepita', 0, 4), { volume: 0.45, rate: rnd(0.7, 0.95) });
+  },
+  drop() {
+    play('picareta-2', { volume: 0.7, rate: 0.55 });
   },
 };

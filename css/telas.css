@@ -119,3 +119,5 @@
 #cobranca .main{display:block;width:100%;min-height:62px;font-size:23px;text-transform:uppercase;letter-spacing:.06em;color:#f0dfb8;border-top:1px solid #4a3c28;border-bottom:3px solid #7c1f16}
 #cobranca .main:disabled{color:#6f624c}
 #cobranca .fala.nova{animation:chega .35s ease-out backwards}
+#cobranca.porta canvas{visibility:hidden}
+#cobranca.porta .fala{bottom:40%;font-size:24px}

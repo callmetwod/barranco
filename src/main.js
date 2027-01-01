@@ -16,6 +16,8 @@ import { createCobranca } from './content/cena-cobranca.js';
 import { wallet, levels, bag, owned, buy } from './wallet.js';
 import { $ } from './util.js';
 import { passar } from './transicao.js';
+import { initAudio, loadSounds } from './audio.js';
+import { CENA, clima } from './content/sons.js';
 
 function boot() {
   const stage = createScene($('view'));
@@ -124,6 +126,7 @@ function boot() {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    clima(!inMine);
     if (!inMine) return; // na tela inicial e na loja, a mina nem é desenhada
     game.update(dt, input);
     draw(dt, game.state);
@@ -134,6 +137,13 @@ function boot() {
     dust.update(clock, !state || state.lamp);
     stage.renderer.render(stage.scene, stage.camera);
   }
+  // o navegador só libera som depois de um toque
+  const unlock = () => {
+    initAudio();
+    loadSounds(CENA);
+  };
+  // no iPhone quem libera é o clique, no Android o toque já basta
+  for (const type of ['pointerdown', 'click']) document.addEventListener(type, unlock, true);
   // recarregou a página com a cobrança em aberto: ele continua esperando
   if (pending()) cobrar();
   else inicio.show();

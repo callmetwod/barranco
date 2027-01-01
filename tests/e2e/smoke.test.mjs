@@ -151,6 +151,7 @@ test('uma partida completa sem erros', { timeout: 300_000 }, async () => {
       localStorage.setItem('barranco.save', JSON.stringify({ ...save, wallet: 60, ledger: { ...save.ledger, left: 0 } }));
     });
     await page.reload();
+    await page.getByRole('button', { name: 'Atender' }).click();
     await page.locator('#cobranca .main:enabled').click({ timeout: 30_000 });
     await page.getByRole('button', { name: 'Pôr a picareta' }).click({ timeout: 60_000 });
     await page.locator('#cobranca').getByRole('button', { name: 'Continuar' }).click({ timeout: 60_000 });

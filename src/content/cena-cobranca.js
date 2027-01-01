@@ -4,8 +4,8 @@ import { voxelize, mesh } from '../voxel.js';
 import { createVendeiro } from './vendeiro.js';
 import { itens, nivel1, saquinho, maoQueEntrega } from './modelos.js';
 import { CHARGE, grams } from './textos.js';
-import { initAudio, loadSounds, speak } from '../audio.js';
-import { VOICE } from './sons.js';
+import { initAudio, loadSounds, speak, audioReady } from '../audio.js';
+import { VOICE, CENA, cena } from './sons.js';
 
 const V = THREE.Vector3;
 const clamp = k => Math.max(0, Math.min(1, k));
@@ -180,7 +180,8 @@ export function createCobranca(root, api) {
   }
 
   let voice = null,
-    next = null; // fala esperando o som ficar pronto
+    next = null, // fala esperando o som ficar pronto
+    since = 0;
   function hush() {
     voice?.stop();
     voice = next = null;
@@ -190,6 +191,8 @@ export function createCobranca(root, api) {
     if (el.textContent === text) return;
     hush();
     next = id ? `seco-${id}` : null;
+    since = performance.now();
+    el.style.visibility = next ? 'hidden' : 'visible';
     el.textContent = text;
     el.classList.remove('nova');
     void el.offsetWidth;
@@ -221,6 +224,7 @@ export function createCobranca(root, api) {
   }
 
   $('.main').onclick = () => {
+    if (S.gate) return start();
     if (S.done) return api.leave();
     initAudio(); // recarregou a página: o toque libera o som
     if (!S.paid) {
@@ -312,6 +316,11 @@ export function createCobranca(root, api) {
         nugget.position.y += (1 - fall * fall) * 22;
       });
       weight = share * span(p, 4.75, 5.95);
+      if (shown > S.shown && now - S.clink > 70) {
+        S.clink = now;
+        S.shown = shown;
+        cena.nugget();
+      }
 
       if (p > 1.5 && p < 6.6) say(CHARGE.lines.weigh, 'pesar');
       if (p > 6.6 && !S.done) {
@@ -353,27 +362,62 @@ export function createCobranca(root, api) {
     pans.forEach(pan => (pan.rotation.z = -beam.rotation.z));
     // primeiro bate no balcão, depois fica te encarando de cabeça erguida
     if (next && t > 0.9 && (voice = speak(next))) next = null;
+    // a legenda entra com a voz; sem som, entra sozinha depois de um instante
+    if (!next || now - since > 1800) $('.fala').style.visibility = 'visible';
+
+    // cada barulho no instante em que a coisa acontece
+    const once = (key, when, sound) => {
+      if (when && !S.did[key]) {
+        S.did[key] = true;
+        sound();
+      }
+    };
+    once('slam', t > 1.55, cena.slam);
+    once('give', p > 0.7, () => cena.pouch(0.8));
+    once('rest', p > 1.7, () => cena.pouch(0.5));
+    once('drag', p > 2.25, cena.drag);
+    once('weigh', p > 4.9, () => cena.creak(0));
+    once('put', q > 1.25, () => {
+      cena.drop();
+      cena.creak(1);
+    });
     const talk = voice ? voice.level() * 4 : 0;
     pose('cobra', t < 0.5 ? 0 : t < 3 ? t - 0.5 : 2.5 + Math.sin(t * 0.9) * 0.4, extra, voice || t > 3 ? talk : undefined);
     renderer.render(scene, cam);
   }
 
+  function start() {
+    root.classList.remove('porta');
+    running = true;
+    S = { charge: api.charge(), t0: performance.now(), paid: 0, gave: 0, asked: false, done: false, did: {}, shown: 0, clink: 0 };
+    const { due, held: purse, early } = S.charge;
+    show(early ? CHARGE.early : CHARGE.title, grams(due), CHARGE.purse(purse));
+    $('.voltar').hidden = !early;
+    $('.fala').textContent = '';
+    say(early ? CHARGE.lines.early : CHARGE.lines.due, early ? 'adiantado' : 'venceu');
+    button(CHARGE.pay(due), true);
+    initAudio();
+    loadSounds([...VOICE, ...CENA]);
+    beam.rotation.z = TILT;
+    for (const pair of Object.values(things)) for (const thing of pair) thing.visible = false;
+    requestAnimationFrame(frame);
+  }
+
   return {
     show() {
       root.hidden = false;
-      running = true;
-      S = { charge: api.charge(), t0: performance.now(), paid: 0, gave: 0, asked: false, done: false };
-      const { due, held: purse, early } = S.charge;
-      show(early ? CHARGE.early : CHARGE.title, grams(due), CHARGE.purse(purse));
-      $('.voltar').hidden = !early;
-      $('.fala').textContent = '';
-      say(early ? CHARGE.lines.early : CHARGE.lines.due, early ? 'adiantado' : 'venceu');
-      button(CHARGE.pay(due), true);
+      // página recarregada: sem um toque o navegador não deixa ele falar, então primeiro se atende a porta
       initAudio();
-      loadSounds(VOICE);
-      beam.rotation.z = TILT;
-      for (const pair of Object.values(things)) for (const thing of pair) thing.visible = false;
-      requestAnimationFrame(frame);
+      if ((navigator.userActivation && !navigator.userActivation.hasBeenActive) || !audioReady()) {
+        S = { gate: true };
+        root.classList.add('porta');
+        $('.voltar').hidden = true;
+        show('', '', '');
+        say('Bateram na porta.');
+        button('Atender', false);
+        return;
+      }
+      start();
     },
     hide() {
       hush();

@@ -10,6 +10,10 @@ nivelados e convertidos para MP3 mono. O crédito não é obrigatório, mas é m
 | Arquivos | Original | Autor |
 |---|---|---|
 | `picareta-*`, `passo-*` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney |
+| `pepita-*` | [12 Coin Sound Effects](https://opengameart.org/content/12-coin-sound-effects) | StarNinjas |
+| `saco` | [Sack of Gold](https://opengameart.org/content/sack-of-gold) | Amarikah |
+| `ranger-*` | [Tree Creaking](https://opengameart.org/content/tree-creaking) | AntumDeluge |
+| `breu` | [Loopable Dungeon Ambience](https://opengameart.org/content/loopable-dungeon-ambience) + [Dark Ambiences](https://opengameart.org/content/dark-ambiences) | IgnasD, johndh |
 | `virar` | [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney |
 | `tosse-*` | [Old Man Cough](https://opengameart.org/content/old-man-cough) | Jordan Irwin (AntumDeluge) |
 | `arrasto` | [Different steps](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | TinyWorlds |

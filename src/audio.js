@@ -18,6 +18,8 @@ export function initAudio() {
   document.addEventListener('visibilitychange', () => (document.hidden ? ac.suspend() : ac.resume()));
 }
 
+export const audioReady = () => !!ac && ac.state === 'running';
+
 function output(pan) {
   if (!ac.createStereoPanner) return master;
   const panner = ac.createStereoPanner();
