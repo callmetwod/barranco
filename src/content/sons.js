@@ -6,9 +6,12 @@ import { rnd } from '../util.js';
 // a cobrança e as telas fora da mina: fundo, balança, ouro e o saquinho
 export const CENA = ['breu', 'saco', 'ranger-0', 'ranger-1', 'arrasto', 'passo-0', 'picareta-2', ...[0, 1, 2, 3].map(i => `pepita-${i}`)];
 
-// a abertura e a narração (faltam gravar `fala-prometi` e `seco-divida`: sem o arquivo, fica só a legenda)
+// a abertura e a narração
 export const ABERTURA = ['breu', 'ranger-0', 'passo-0', 'tosse-1', 'tosse-2', 'fosforo'];
-export const ABERTURA_VOZES = ['mae', 'pai', 'nina', 'remedio', 'jeito', 'perdoa', 'encontrar'].map(id => `fala-${id}`);
+export const ABERTURA_VOZES = [
+  ...['mae', 'pai', 'prometi', 'nina', 'remedio', 'jeito', 'perdoa', 'encontrar'].map(id => `fala-${id}`),
+  'seco-divida',
+];
 
 export const FILES = [
   ...[0, 1, 2, 3, 4].flatMap(i => [`picareta-${i}`, `passo-${i}`]),

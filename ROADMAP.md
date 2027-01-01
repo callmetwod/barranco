@@ -45,7 +45,7 @@ Uma etapa por vez, testando antes da próxima.
 - [ ] Trocar a mina no seletor muda o cenário da tela inicial
 - [ ] Escolha de minas, com bilhetes de lendas
 - [ ] Passada de interface e HUD: menus e telas no estilo do jogo, mínimo na tela durante a partida
-- [ ] Abertura narrada
+- [ ] Abertura narrada (em teste)
 - [ ] Segunda mina, com uma criatura de regra própria
 - [ ] Eventos: fiscalização e desabamento
 - [ ] Achados de quem não voltou e descida do dia
