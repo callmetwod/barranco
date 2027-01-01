@@ -14,6 +14,7 @@ import { createLoja } from './content/cena-loja.js';
 import { account, payParcel } from './debt.js';
 import { wallet, levels, bag, owned, buy } from './wallet.js';
 import { $ } from './util.js';
+import { passar } from './transicao.js';
 
 function boot() {
   const stage = createScene($('view'));
@@ -56,21 +57,27 @@ function boot() {
       game.start();
     },
     // a loja só é montada quando alguém vai até lá
-    shop: () => {
-      inicio.hide();
-      loja ||= createLoja($('loja'), {
-        wallet,
-        levels,
-        bag,
-        owned,
-        buy,
-        leave: () => {
-          loja.hide();
-          inicio.show();
+    shop: placa =>
+      passar(
+        $('inicio'),
+        () => {
+          inicio.hide();
+          loja ||= createLoja($('loja'), {
+            wallet,
+            levels,
+            bag,
+            owned,
+            buy,
+            leave: () =>
+              passar($('loja'), () => {
+                loja.hide();
+                inicio.show();
+              }),
+          });
+          loja.show();
         },
-      });
-      loja.show();
-    },
+        placa,
+      ),
   });
   const input = createInput($('view'), {
     onTap: (x, y) => game.tap(x, y, stage.camera, hands.lamp),

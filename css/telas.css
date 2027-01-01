@@ -88,3 +88,18 @@
 #items{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px;pointer-events:none;z-index:2}
 #items button{pointer-events:auto;min-height:48px;min-width:48px;padding:0 10px;background:#050302b0;border:0;border-bottom:1px solid #6b5636;color:#b9a98c;font:400 15px Fell,serif}
 #items button b{color:#c9a24e;font-weight:400}
+
+/* passagens */
+#veu{position:fixed;inset:0;z-index:12;background:#030202;opacity:0;pointer-events:none}
+#veu.ativo{pointer-events:auto}
+#inicio .sombra{transition:background-color .3s}
+#inicio.com-folha .sombra{background-color:#000a}
+#inicio .folha.abrindo{animation:folha-sobe .34s cubic-bezier(.2,.8,.25,1) backwards}
+#inicio .folha.abrindo :is(h2,h3,.ferr,.linha,.ledger,.main){animation:chega .3s ease-out backwards;animation-delay:calc(.14s + var(--i,0) * 45ms)}
+#inicio .folha.abrindo .slot{animation:cai-no-lugar .32s cubic-bezier(.3,1.5,.5,1) backwards;animation-delay:calc(.14s + var(--i,0) * 45ms)}
+#loja .carta,#loja .linha{animation:chega .24s ease-out backwards}
+#loja .tags.chegando button{animation:aparece .35s ease-out 1s backwards}
+@keyframes folha-sobe{from{translate:0 100%}}
+@keyframes chega{from{opacity:0;translate:0 14px}}
+@keyframes cai-no-lugar{from{opacity:0;scale:1.5;translate:0 -10px}}
+@keyframes aparece{from{opacity:0}}

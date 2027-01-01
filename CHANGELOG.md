@@ -2,6 +2,7 @@
 
 ## 0.1.0 (em andamento)
 
+- Passagem animada para a loja e de volta, folhas que sobem com os itens; corrigido o espaço do inventário que saía do lugar depois da compra.
 - Mina em primeira pessoa, jogada com um dedo.
 - Corpo-seco, com animação própria.
 - Lampião, picareta e isqueiro segurados por mãos em blocos.

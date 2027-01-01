@@ -344,7 +344,7 @@ export function createLoja(root, api) {
       S.arriving = null;
       if (!S.sel) panel();
       arrange();
-      root.querySelector(`.slot[data-id="${id}"]`)?.classList.add('pop');
+      root.querySelector(`.slot[data-id="${id}"]`)?.classList.add('chegou');
     };
     say(SHOP.sold);
   }
@@ -386,16 +386,23 @@ export function createLoja(root, api) {
       add([x, y + models[id].userData.h / 2, z], '', 'area', id);
     }
   }
+  const DIST = 210;
+  // `k` vai de 0 (na porta) a 1 (no balcão)
+  function aim(k) {
+    const far = 1 - k;
+    cam.position.set(0, 128 + far * 26, DIST + far * 85);
+    cam.lookAt(0, 38 + far * 10, 0);
+    // um passo de cada lado enquanto chega
+    cam.position.y += Math.sin(far * Math.PI * 4) * far * 5;
+  }
   function resize() {
     const W = canvas.clientWidth,
       H = canvas.clientHeight;
     if (!W || !H) return;
     renderer.setSize(W, H, false);
-    const distance = 210;
-    cam.position.set(0, 128, distance);
-    cam.lookAt(0, 38, 0);
+    aim(1);
     cam.aspect = W / H;
-    cam.fov = (2 * Math.atan(Math.max(60, 50.5 / cam.aspect) / distance) * 180) / Math.PI;
+    cam.fov = (2 * Math.atan(Math.max(60, 50.5 / cam.aspect) / DIST) * 180) / Math.PI;
     cam.updateProjectionMatrix();
     labels();
   }
@@ -440,6 +447,13 @@ export function createLoja(root, api) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     S.t += dt;
+    const walk = clamp((now - S.entered) / 1300);
+    aim(1 - (1 - walk) ** 3);
+    // o seco só repara em você quando chega
+    if (!S.greeted && walk > 0.6) {
+      S.greeted = true;
+      if (!S.sel) say(SHOP.hello, 'olha');
+    }
     if (S.mode !== 'parado' && S.t >= DUR[S.mode]) Object.assign(S, { mode: 'parado', t: 0 });
     if (S.sel) {
       S.flight = Math.min(1, S.flight + dt * 1.8);
@@ -486,8 +500,15 @@ export function createLoja(root, api) {
       panel();
       resize();
       arrange();
-      say(SHOP.hello, 'olha');
+      $('.fala').classList.remove('ve');
       last = performance.now();
+      Object.assign(S, { entered: last, greeted: false, mode: 'parado', t: 0 });
+      // as plaquetas aparecem quando o passo termina
+      const tags = $('.tags');
+      tags.classList.remove('chegando');
+      void tags.offsetWidth;
+      tags.classList.add('chegando');
+      aim(0);
       requestAnimationFrame(frame);
     },
     hide() {

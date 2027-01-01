@@ -433,9 +433,29 @@ export function createInicio(root, api) {
     box.insertAdjacentHTML('beforeend', `<button class="volta">${HOME.back}</button>`);
     box.querySelector('.volta').onclick = () => open(null);
   }
+  // a folha sobe com as coisas chegando uma a uma, e desce ao fechar
+  let closing = null;
   function open(name) {
-    sheet = name;
-    panel();
+    const box = $('.folha');
+    closing?.cancel();
+    closing = null;
+    root.classList.toggle('com-folha', !!name);
+    if (name) {
+      sheet = name;
+      panel();
+      box.classList.remove('abrindo');
+      void box.offsetWidth; // recomeça a animação
+      box.classList.add('abrindo');
+      [...box.querySelectorAll('h2,h3,.ferr,.slot,.linha,.ledger,.main')].forEach((el, i) => el.style.setProperty('--i', i));
+      return;
+    }
+    closing = box.animate([{ translate: '0 0' }, { translate: '0 100%' }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+    closing.onfinish = () => {
+      sheet = null;
+      panel();
+      closing.cancel();
+      closing = null;
+    };
   }
 
   function choose(step) {
@@ -474,7 +494,7 @@ export function createInicio(root, api) {
       button.style.top = ((1 - p.y) / 2) * H + 'px';
       if (spot.label) button.innerHTML = `<span>${spot.label}</span>`;
       button.setAttribute('aria-label', spot.name || spot.label);
-      button.onclick = () => (spot.shop ? api.shop() : open(spot.sheet));
+      button.onclick = () => (spot.shop ? api.shop(button) : open(spot.sheet));
       tags.append(button);
     }
   }
@@ -492,6 +512,9 @@ export function createInicio(root, api) {
       root.hidden = false;
       running = true;
       sheet = null;
+      closing?.cancel();
+      root.classList.remove('com-folha');
+      $('.folha').classList.remove('abrindo');
       const levels = api.levels();
       for (const id of ['lampiao', 'picareta']) gear[id].forEach((model, i) => (model.visible = levels[id] === i + 1));
       header();
