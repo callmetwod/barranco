@@ -1,4 +1,3 @@
-import { $ } from './util.js';
 import { createScene } from './scene.js';
 import { buildMine } from './world/mine.js';
 import { buildDecor, createDust, createShadow } from './world/decor.js';
@@ -8,9 +7,13 @@ import { createCorpoSeco } from './content/corpo-seco.js';
 import { createInput } from './input.js';
 import { createGame } from './game.js';
 import { createView } from './render.js';
-import { showMenu, popGold } from './ui.js';
+import { popGold, hideMenu } from './ui.js';
 import { createChips } from './world/chips.js';
-import { TITLE, TAGLINE } from './content/textos.js';
+import { createInicio } from './content/cena-inicio.js';
+import { createLoja } from './content/cena-loja.js';
+import { account, payParcel } from './debt.js';
+import { wallet, levels, bag, owned, buy } from './wallet.js';
+import { $ } from './util.js';
 
 function boot() {
   const stage = createScene($('view'));
@@ -27,7 +30,48 @@ function boot() {
     chips.burst(vein.group.position, vein.side);
     popGold(grams, innerWidth / 2, innerHeight * 0.4);
   };
-  const game = createGame({ veins, creature, dirt: createDirt(stage.scene), onHit });
+  let inMine = false,
+    loja = null;
+  const game = createGame({
+    veins,
+    creature,
+    dirt: createDirt(stage.scene),
+    onHit,
+    onDone: () => {
+      inMine = false;
+      hideMenu();
+      $('gold').style.display = 'none';
+      inicio.show();
+    },
+  });
+  const inicio = createInicio($('inicio'), {
+    wallet,
+    account,
+    levels,
+    bag,
+    pay: payParcel,
+    enter: () => {
+      inicio.hide();
+      inMine = true;
+      game.start();
+    },
+    // a loja só é montada quando alguém vai até lá
+    shop: () => {
+      inicio.hide();
+      loja ||= createLoja($('loja'), {
+        wallet,
+        levels,
+        bag,
+        owned,
+        buy,
+        leave: () => {
+          loja.hide();
+          inicio.show();
+        },
+      });
+      loja.show();
+    },
+  });
   const input = createInput($('view'), {
     onTap: (x, y) => game.tap(x, y, stage.camera, hands.lamp),
     onSwipe: game.turn,
@@ -44,6 +88,7 @@ function boot() {
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    if (!inMine) return; // na tela inicial e na loja, a mina nem é desenhada
     game.update(dt, input);
     draw(dt, game.state);
     chips.update(dt);
@@ -53,7 +98,7 @@ function boot() {
     dust.update(clock, !state || state.lamp);
     stage.renderer.render(stage.scene, stage.camera);
   }
-  showMenu(TITLE, [TAGLINE], game.start);
+  inicio.show();
   requestAnimationFrame(loop);
 
   // usado pelos testes automáticos

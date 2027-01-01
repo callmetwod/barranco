@@ -1,6 +1,7 @@
 // O caderno do atravessador: a dívida do pai, a parcela com prazo e o que ele toma. Só regra, sem tela.
 import { DEBT_TOTAL, DEBT_GROWTH, PARCEL_FIRST, PARCEL_STEP, PARCEL_RUNS, STRIKES_LIMIT } from './config.js';
 import { load, store } from './save.js';
+import { wallet, setWallet, emptyPockets } from './wallet.js';
 
 const parcel = cycle => PARCEL_FIRST + cycle * PARCEL_STEP;
 const fresh = () => ({ total: DEBT_TOTAL, cycle: 0, left: PARCEL_RUNS, due: parcel(0), quota: parcel(0), strikes: 0 });
@@ -35,27 +36,42 @@ export function startDescent() {
   return save({ ...d, left: d.left - 1, total: d.total + DEBT_GROWTH });
 }
 
-// `gold` é o que saiu da mina (0 se morreu lá dentro)
-export function endDescent(gold) {
-  const d = stored();
-  const total = d.total - gold,
-    due = d.due - gold;
+// paga a parcela inteira com o ouro guardado, e abre a próxima
+function settle(d) {
+  const paid = Math.min(d.due, d.total);
+  setWallet(wallet() - paid);
+  const total = d.total - paid;
   if (total <= 0) {
     save(fresh());
-    return { result: 'free', gold };
+    return { result: 'free' };
   }
-  if (due <= 0) {
-    // parcela em dia: devolve uma coisa e abre a próxima
-    const cycle = d.cycle + 1;
-    const owed = Math.max(1, parcel(cycle) + due); // o que sobrou já abate
-    const next = save({ total, cycle, left: PARCEL_RUNS, due: owed, quota: parcel(cycle), strikes: Math.max(0, d.strikes - 1) });
-    return { result: 'paid', returned: d.strikes, ...next };
-  }
-  if (d.left > 0) return { result: 'owing', ...save({ ...d, total, due }) };
+  const cycle = d.cycle + 1;
+  const due = Math.min(parcel(cycle), total);
+  const next = save({ total, cycle, left: PARCEL_RUNS, due, quota: due, strikes: Math.max(0, d.strikes - 1) });
+  return { result: 'paid', returned: d.strikes, ...next };
+}
+
+// o jogador resolve pagar antes do prazo
+export function payParcel() {
+  const d = account();
+  return wallet() >= Math.min(d.due, d.total) ? settle(d) : null;
+}
+
+// `gold` é o que saiu da mina (0 se morreu lá dentro). Vai para o bolso; no fim do prazo, ele cobra.
+export function endDescent(gold) {
+  setWallet(wallet() + gold);
+  const d = stored();
+  if (d.left > 0) return { result: 'owing', ready: wallet() >= d.due, ...d };
+  if (wallet() >= d.due) return settle(d);
+  // não deu: leva o que houver, abate da dívida e toma uma coisa
+  const taken = wallet();
+  setWallet(0);
+  const total = d.total - taken;
   const strikes = d.strikes + 1;
   if (strikes >= STRIKES_LIMIT) {
     save(fresh());
-    return { result: 'collected', due };
+    emptyPockets();
+    return { result: 'collected' };
   }
-  return { result: 'seized', ...save({ ...d, total, left: PARCEL_RUNS, due: parcel(d.cycle), quota: parcel(d.cycle), strikes }) };
+  return { result: 'seized', taken, ...save({ ...d, total, left: PARCEL_RUNS, due: parcel(d.cycle), quota: parcel(d.cycle), strikes }) };
 }

@@ -59,6 +59,17 @@ const TILT = (6 * Math.PI) / 180,
 
 // o grupo nasce no punho: balanço e golpe giram em volta da mão, não do meio do cabo
 function createPickaxe() {
+  // a picareta 2: duas pontas iguais e cinta de latão
+  const doubleHead = sculpt([
+    slab([0, 0, 0], [8, 11, 9], DARK),
+    cap([0, 1, 0], [-12, 1, 0], 3.6, 3, IRON),
+    cap([-12, 1, 0], [-22, -4, 0], 3, 2, IRON),
+    cap([-22, -4, 0], [-28, -13, 0], 2, 1, EDGE),
+    cap([0, 1, 0], [12, 1, 0], 3.6, 3, IRON),
+    cap([12, 1, 0], [22, -4, 0], 3, 2, IRON),
+    cap([22, -4, 0], [28, -13, 0], 2, 1, EDGE),
+    paint(slab([0, 0, 0], [3, 14, 12], BRASS)),
+  ]);
   const pickaxe = new THREE.Group(),
     grip = new THREE.Group(),
     axis = new THREE.Group(),
@@ -79,7 +90,10 @@ function createPickaxe() {
   head.scale.multiplyScalar(0.9);
   head.rotation.set(0.05, -0.12, HANDLE_LEAN);
   head.position.set(...HEAD_POSITION);
-  tool.add(createHandle(), head);
+  doubleHead.scale.multiplyScalar(0.8);
+  doubleHead.rotation.copy(head.rotation);
+  doubleHead.position.copy(head.position);
+  tool.add(createHandle(), head, doubleHead);
   // a ferramenta gira em volta do próprio cabo, dentro da mão fechada
   tool.rotation.z = -HANDLE_LEAN;
   axis.rotation.z = HANDLE_LEAN;
@@ -105,7 +119,7 @@ function createPickaxe() {
     arm.position.copy(from);
     arm.quaternion.setFromUnitVectors(rest, to);
   }
-  return { pickaxe, head, arm, settle };
+  return { pickaxe, head, doubleHead, arm, settle };
 }
 
 // halo suave em volta da chama
@@ -164,6 +178,17 @@ function createLamp() {
   lamp.add(sculpt(metal), new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.1, 10, 1, true), glass));
   lamp.children[1].position.y = 0.012;
 
+  // o lampião 2: tanque mais largo e cintas de latão
+  const extra = sculpt([
+    drum(-22, -18, 12, DARK),
+    ell([0, -13, 0], [13, 6, 13], BRASS),
+    drum(-8, -6, 10, BRASS),
+    drum(4, 6, 9.5, BRASS),
+    drum(16, 20, 11, BRASS),
+  ]);
+  extra.visible = false;
+  lamp.add(extra);
+
   const hand = createLeftHand();
   hand.scale.setScalar(LAMP_SCALE);
   lamp.add(hand);
@@ -173,7 +198,7 @@ function createLamp() {
   const glow = createGlow();
   glow.position.set(0, 0, 0.05);
   lamp.add(flame, glow);
-  return { lamp, flame, outer, core, glow };
+  return { lamp, flame, outer, core, glow, extra };
 }
 
 // isqueiro de metal na mão direita, com chama e faíscas
@@ -216,10 +241,10 @@ function createSmoke() {
 }
 
 export function createHands(camera) {
-  const { pickaxe, head, arm, settle } = createPickaxe();
+  const { pickaxe, head, doubleHead, arm, settle } = createPickaxe();
   const rusted = paintMaterial.clone(),
     rust = new THREE.Color(1.25, 0.62, 0.34); // a picareta que ele deixou
-  const { lamp, flame, outer, core, glow } = createLamp();
+  const { lamp, flame, outer, core, glow, extra } = createLamp();
   const lighter = createLighter();
   const smoke = createSmoke();
   lamp.position.set(-0.125, -0.27, -0.6);
@@ -235,7 +260,7 @@ export function createHands(camera) {
 
   // quality: 1 = ar bom, 0 = sem ar. lighting: segundos que faltam para reacender (0 = parado).
   // Devolve quanto de luz o lampião dá (0 a 1), o clarão das faíscas e se é breu.
-  function update(dt, { lit, lighting, quality, flicker, time, rusty }) {
+  function update(dt, { lit, lighting, quality, flicker, time, rusty, good: levels }) {
     if (lit) off = wasLit ? off : 0;
     else off = wasLit ? 0 : off + dt;
     wasLit = lit;
@@ -248,6 +273,7 @@ export function createHands(camera) {
     if (lighting) height = smooth((k - 0.68) / 0.32);
     height = Math.max(0, height);
 
+    extra.visible = levels.lampiao === 2;
     flame.visible = glow.visible = height > 0;
     const [from, to, mix] = quality > 0.5 ? [weak, good, quality * 2 - 1] : [bad, weak, quality * 2];
     outer.color.copy(from.outer).lerp(to.outer, mix);
@@ -255,7 +281,7 @@ export function createHands(camera) {
     flame.scale.set(0.6 + 0.4 * quality, Math.max(0.001, (0.25 + 0.75 * quality) * height * flicker), 1);
     flame.rotation.z = Math.sin(time * 9) * 0.06;
     glow.material.color.copy(outer.color);
-    glow.scale.setScalar(Math.max(0.001, (0.06 + 0.2 * quality) * height));
+    glow.scale.setScalar(Math.max(0.001, (0.06 + 0.2 * quality) * height * (extra.visible ? 1.25 : 1)));
 
     // o pulso vira ao apagar
     const x = -Math.min(0.3, 0.27 * camera.aspect);
@@ -294,6 +320,9 @@ export function createHands(camera) {
       .lerp(white, 0.6)
       .multiplyScalar(0.95 * Math.min(1, power) * (0.55 + 0.45 * quality) * flicker);
     lightHands(paintMaterial.color);
+    // a enferrujada é sempre a velha: a boa ele levou
+    doubleHead.visible = levels.picareta === 2 && !rusty;
+    head.visible = !doubleHead.visible;
     head.material = rusty ? rusted : paintMaterial;
     rusted.color.copy(paintMaterial.color).multiply(rust);
     return { power, dark: !lit && !lighting && !snuffing };

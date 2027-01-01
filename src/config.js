@@ -31,5 +31,13 @@ export const PARCEL_STEP = 50; // cada parcela em dia, a seguinte é 5 g maior
 export const PARCEL_RUNS = 5; // descidas de prazo
 export const STRIKES_LIMIT = 3; // 1ª falta: picareta; 2ª: lampião; 3ª: recomeça
 
+// A loja, em décimos de grama.
+export const PRICES = { remedio: 20, bombinha: 30, lampiao: 100, picareta: 120 };
+export const MAX_ITEMS = 9;
+export const REMEDY_SECONDS = 60; // quanto o remédio segura a tosse
+export const REMEDY_AIR = 0.15;
+export const PUMP_AIR = 0.5; // quanto de ar da mina a bombinha devolve
+export const GOOD_LAMP = 1.3; // o lampião melhor alcança 30% mais longe
+
 export const SNUFF_SECONDS = 0.45; // a chama apagando
 export const LIGHT_SECONDS = 1.2; // tirar o isqueiro e reacender: a luz não volta na hora

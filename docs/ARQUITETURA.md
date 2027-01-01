@@ -5,6 +5,10 @@
 | `src/main.js` | Liga as partes e roda o laço do jogo |
 | `src/game.js` | Regras e estado da partida |
 | `src/debt.js` | O caderno do atravessador: juros, parcela e o que ele toma (guardado no aparelho) |
+| `src/wallet.js` | Ouro guardado, melhorias e itens (compra e uso) |
+| `src/content/cena-inicio.js` | Tela inicial: boca da mina, equipamento, loja e caderneta |
+| `src/content/cena-loja.js` | Loja: vendeiro, prateleiras, balança e pagamento |
+| `src/content/vendeiro.js` e `modelos.js` | O seco e os objetos em voxel |
 | `src/save.js` | O que fica guardado no aparelho, com versão |
 | `src/render.js` | Leva o estado para câmera, luz e mãos |
 | `src/input.js` | Toque, arrasto, segurar e teclado |

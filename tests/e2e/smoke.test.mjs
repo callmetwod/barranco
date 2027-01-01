@@ -8,7 +8,7 @@ import { serve } from '../../scripts/server.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
+test('uma partida completa sem erros', { timeout: 180_000 }, async () => {
   const server = await serve();
   let browser;
   try {
@@ -71,10 +71,38 @@ test('uma partida completa sem erros', { timeout: 90_000 }, async () => {
     await page.keyboard.press('s'); // vira para a saída
     await page.keyboard.press('w');
     await page.getByText('VOCÊ SAIU').waitFor();
-    await page.locator('.amount').getByText('14,3 g').waitFor(); // os 0,7 g abatem a parcela
-    assert.ok(await page.getByRole('button').isDisabled(), 'o toque de sair não pode começar outra partida');
+    await page.locator('#panel .amount').getByText('15,0 g').waitFor(); // o ouro vai para o bolso, não abate sozinho
+    assert.ok(await page.getByRole('button', { name: 'Continuar' }).isDisabled(), 'o toque de sair não pode começar outra partida');
 
-    await page.getByText('Descer de novo').click(); // nova partida: tocar de novo para no meio do caminho
+    await page.getByRole('button', { name: 'Continuar' }).click(); // de volta à tela inicial
+    await page.locator('#inicio .ouro').getByText('0,7 g').waitFor();
+
+    // a loja é clicável: compra um remédio e paga com o saquinho
+    await page.evaluate(() => {
+      const save = JSON.parse(localStorage.getItem('barranco.save'));
+      localStorage.setItem('barranco.save', JSON.stringify({ ...save, wallet: 400 }));
+    });
+    await page.getByRole('button', { name: 'Ir pra loja' }).click();
+    await page.locator('#loja .area[aria-label="Remédio"]').click();
+    await page.locator('#loja .pagar').click();
+    await page.locator('#loja .slot.cheio').waitFor({ timeout: 30_000 });
+    await page.locator('#loja .ouro').getByText('38,0 g').waitFor();
+    await page.locator('#loja .sair').click();
+
+    // paga a parcela pela caderneta da tela inicial
+    await page.locator('#inicio .divida').click();
+    await page.getByRole('button', { name: 'Pagar 15,0 g' }).click();
+    await page.locator('#inicio .ouro').getByText('23,0 g').waitFor();
+    await page.locator('#inicio .volta').click();
+
+    // a segunda mina está trancada
+    await page.getByRole('button', { name: 'Próxima mina' }).click();
+    assert.ok(await page.getByRole('button', { name: 'Entrar na mina' }).isDisabled());
+    await page.getByRole('button', { name: 'Mina anterior' }).click();
+
+    await page.getByText('Entrar na mina').click(); // nova partida: tocar de novo para no meio do caminho
+    await page.getByRole('button', { name: 'Remédio 1' }).click();
+    assert.ok((await state()).calmCough > 0);
     await page.evaluate(() => window.__game.veins.forEach(vein => (vein.hits = 0)));
     await page.mouse.click(195, 370);
     await page.waitForFunction(() => window.__game.state.z < -5);
@@ -142,6 +170,8 @@ test('o build abre com estilo, fonte e sons', { timeout: 60_000 }, async () => {
     );
     await page.goto(new URL('../../dist/index.html', import.meta.url).href);
     await page.getByText('Entrar na mina').waitFor();
+    await page.getByRole('button', { name: 'Ir pra loja' }).click();
+    await page.locator('#loja .preco').first().waitFor();
     assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('panel')).position), 'fixed');
     assert.ok(await page.evaluate(async () => (await document.fonts.load('700 20px Caveat')).length > 0), 'fonte da caderneta');
     assert.ok(await page.evaluate(() => Object.keys(window.SOUND_DATA).length > 0));

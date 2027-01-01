@@ -14,3 +14,7 @@
 - Caderno do atravessador escrito à mão: dívida com juros, parcela com prazo e equipamento tomado por atraso.
 - O ouro lá na frente pisca no escuro, e o fundo da mina paga muito mais.
 - O fim de partida não recomeça mais com o toque que tirou você da mina.
+- Tela inicial na boca da mina, com equipamento, caderneta e placa da loja.
+- Loja em que você entrega o saquinho de ouro e o vendedor pesa na balança.
+- O ouro agora é guardado: dá para gastar ou pagar a parcela; no fim do prazo, o atravessador cobra.
+- Remédio e bombinha para usar na descida; lampião e picareta melhores.

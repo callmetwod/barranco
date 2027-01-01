@@ -25,6 +25,8 @@ nivelados e convertidos para MP3 mono. O crédito não é obrigatório, mas é m
 | Arquivos | Original | Autor | Licença |
 |---|---|---|---|
 | `assets/fontes/caveat-*` (letra da caderneta) | [Caveat](https://github.com/googlefonts/caveat) | The Caveat Project Authors | [SIL Open Font License 1.1](assets/fontes/LICENCA-Caveat.txt) |
+| `assets/fontes/imfell.woff2` (títulos) | [IM Fell English SC](https://fonts.google.com/specimen/IM+Fell+English+SC) | Igino Marini | [SIL OFL 1.1](assets/fontes/LICENCA-IMFell.txt) |
+| `assets/fontes/jost.woff2` (texto e números) | [Jost](https://github.com/indestructible-type/Jost) | The Jost Project Authors | [SIL OFL 1.1](assets/fontes/LICENCA-Jost.txt) |
 
 ## Bibliotecas
 

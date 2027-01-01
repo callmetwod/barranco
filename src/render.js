@@ -1,6 +1,6 @@
 // Traduz o estado da partida em câmera, luz e mãos.
 import { rnd } from './util.js';
-import { SEGMENT_LENGTH, BAD_AIR, GLINT_RANGE } from './config.js';
+import { SEGMENT_LENGTH, BAD_AIR, GLINT_RANGE, GOOD_LAMP } from './config.js';
 
 const ease = k => k * k * (3 - 2 * k);
 // golpe em três tempos: levanta a ferramenta, desce de uma vez e volta devagar
@@ -92,6 +92,7 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
       flicker: gutter * flicker * panic,
       time,
       rusty: state.gear.rustyPick,
+      good: state.levels,
     });
 
     // lampião apagado = breu total: só sobram os olhos
@@ -106,8 +107,11 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
     } else gold.emissive.copy(goldShine).multiplyScalar(1 + Math.pow(Math.max(0, Math.sin(time * 2.6)), 12) * 1.3); // o brilho pisca: chama o olho
 
     const glass = state.gear.weakLamp ? 0.65 : 1; // sem o vidro, a luz alcança menos
-    lantern.intensity = 2.1 * flicker * panic * gutter * (0.4 + 0.6 * quality) * power * (0.4 + 0.6 * glass);
-    lantern.distance = 8 * (0.55 + 0.45 * quality) * glass;
+    // o lampião 2 treme menos e vai mais longe (sem o vidro, ele também sofre)
+    const better = state.levels.lampiao === 2 ? GOOD_LAMP : 1;
+    const steady = better > 1 ? 0.4 + 0.6 * flicker : flicker;
+    lantern.intensity = 2.1 * steady * panic * gutter * (0.4 + 0.6 * quality) * power * (0.4 + 0.6 * glass);
+    lantern.distance = 8 * (0.55 + 0.45 * quality) * glass * better;
     lantern.color.copy(badLight).lerp(goodLight, quality);
     lantern.position.set(state.face ? 0.35 : -0.35, 1.3, camera.position.z + (state.face ? 0.6 : -0.6));
 

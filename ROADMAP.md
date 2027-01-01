@@ -41,7 +41,8 @@ Uma etapa por vez, testando antes da próxima.
 
 - [x] Dívida com o atravessador
 - [ ] Caderneta escrita à mão: dívida, menu e fim de descida (em teste)
-- [ ] Gastar o ouro: remédio e melhorias de lampião, picareta e fôlego
+- [ ] Tela inicial e loja do atravessador: remédio, bombinha, lampião e picareta (em teste)
+- [ ] Trocar a mina no seletor muda o cenário da tela inicial
 - [ ] Escolha de minas, com bilhetes de lendas
 - [ ] Passada de interface e HUD: menus e telas no estilo do jogo, mínimo na tela durante a partida
 - [ ] Abertura narrada

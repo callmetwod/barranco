@@ -2,7 +2,7 @@ import { $ } from './util.js';
 import { account, gear } from './debt.js';
 import { PARCEL_RUNS } from './config.js';
 import { load, store } from './save.js';
-import { LEDGER, WARNING, ENTER, AGAIN, HOWTO, HOWTO_TITLE, BEST, grams } from './content/textos.js';
+import { LEDGER, AGAIN, BEST, grams } from './content/textos.js';
 
 let messageTime = 0;
 const REARM_MS = 1200;
@@ -22,7 +22,23 @@ export function updateHud(dt, state) {
   $('hold').style.opacity = state.holding ? Math.min(1, 0.35 + (1 - state.air) * 0.65) : 0;
 }
 
+// os itens que você levou: um botão para cada, só enquanto tiver
+export function showItems(items, names, onUse) {
+  const box = $('items');
+  box.replaceChildren(
+    ...Object.entries(items)
+      .filter(([, n]) => n > 0)
+      .map(([id, n]) => {
+        const button = document.createElement('button');
+        button.innerHTML = `${names[id]} <b>${n}</b>`;
+        button.onclick = () => onUse(id);
+        return button;
+      }),
+  );
+}
+
 export function clearHud() {
+  $('items').replaceChildren();
   $('msg').textContent = '';
   $('air').style.opacity = 0;
   $('hold').style.opacity = 0;
@@ -59,7 +75,7 @@ export function bestGold(value = 0) {
 }
 
 // uma folha do caderno: o que se deve, o que entrou e o que foi tomado
-function ledger(note, ended) {
+export function ledger(note = '', ended = false) {
   const d = account(),
     { rustyPick, weakLamp } = gear(d);
   const quota = d.quota || d.due; // conta guardada antes de existir a barra
@@ -78,26 +94,23 @@ function ledger(note, ended) {
   </section>`;
 }
 
-export function showMenu(title, lines, onStart, ended = false, note = '') {
+// fim de descida: o que aconteceu, a folha do caderno e um botão só
+export function showEnd(title, lines, onDone, note = '') {
   clearHud();
   $('gold').style.display = 'none';
   const panel = $('panel');
   panel.style.display = 'flex';
-  panel.className = ended ? 'ended' : '';
+  panel.className = 'ended';
   const best = bestGold();
   panel.innerHTML = `<h1>${title}</h1>${lines.map(l => `<p>${l}</p>`).join('')}
-    ${ledger(note, ended)}
+    ${ledger(note, true)}
     ${best ? `<p class="best">${BEST} ${grams(best)}</p>` : ''}
-    <button>${ended ? AGAIN : ENTER}</button>
-    <details><summary>${HOWTO_TITLE}</summary><ul>${HOWTO.map(l => `<li>${l}</li>`).join('')}</ul></details>
-    <p class="warning">${WARNING}</p>`;
+    <button>${AGAIN}</button>`;
   const button = panel.querySelector('button');
-  button.onclick = onStart;
+  button.onclick = onDone;
   // no fim da partida o botão nasce embaixo do dedo: só vale depois de um respiro
-  if (ended) {
-    button.disabled = true;
-    setTimeout(() => {
-      button.disabled = false;
-    }, REARM_MS);
-  }
+  button.disabled = true;
+  setTimeout(() => {
+    button.disabled = false;
+  }, REARM_MS);
 }

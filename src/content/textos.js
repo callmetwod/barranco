@@ -3,7 +3,9 @@ export const TITLE = 'BARRANCO';
 export const TAGLINE = 'Pegue o ouro e saia vivo.';
 export const WARNING = 'Barulho chama o que mora aqui. Use fone.';
 export const ENTER = 'Entrar na mina';
-export const AGAIN = 'Descer de novo';
+export const AGAIN = 'Continuar';
+export const PAY = 'Pagar';
+export const MISSING = 'Faltam';
 export const BEST = 'Seu melhor garimpo:';
 export const HOWTO_TITLE = 'Como jogar';
 export const HOWTO = [
@@ -12,7 +14,8 @@ export const HOWTO = [
   '<b>Arraste para o lado</b> para olhar para trás',
   '<b>Toque no lampião</b> para apagar e acender',
   '<b>Segure o dedo</b> para prender a respiração',
-  '<b>Pague a parcela no prazo:</b> só vale o ouro que sai da mina',
+  '<b>Só o ouro que sai da mina é seu.</b> Gaste na loja ou pague a parcela',
+  '<b>No fim do prazo ele cobra</b> sozinho; se faltar ouro, leva o que houver e mais alguma coisa',
 ];
 
 export const SAY = {
@@ -34,6 +37,8 @@ export const SAY = {
   veinEmpty: 'Esse veio acabou.',
   wayOut: 'Para sair, é por aqui.',
   holdStill: 'Segure o dedo na tela e não respire.',
+  remedy: 'O remédio segura a tosse por um tempo.',
+  pump: 'Você enche o peito de novo.',
   gasp: 'Você puxou o ar alto demais.',
 };
 
@@ -62,7 +67,7 @@ export const LEDGER = {
   taken: ['levou a picareta boa', 'levou o vidro do lampião'],
   paid: ({ due, returned }) =>
     `Parcela paga.${returned ? (returned === 1 ? ' Ele devolveu a picareta boa.' : ' Ele devolveu o vidro do lampião.') : ''} A próxima é de ${grams(due)}.`,
-  owing: () => '', // a folha já mostra quanto falta
+  owing: ({ ready }) => (ready ? 'Já dá para pagar a parcela.' : ''), // a folha já mostra quanto falta
   seized: ({ strikes }) =>
     strikes === 1
       ? 'Não pagou. Levaram a sua picareta e deixaram uma enferrujada.'
@@ -78,4 +83,54 @@ export const ENDING = {
     lines: ['O ar da mina acabou. Quando a chama azular, volte.', `Ficaram ${grams(gold)} de ouro lá dentro.`],
   }),
   escaped: gold => ({ title: 'VOCÊ SAIU', lines: [`Viu a luz do dia com <b>${grams(gold)}</b> de ouro.`] }),
+};
+
+// A loja do seco.
+export const SHOP = {
+  purse: 'Picuá',
+  back: 'Voltar',
+  drop: 'Deixar',
+  pay: 'Pagar',
+  weighing: 'Pesando…',
+  missing: value => `Faltam ${grams(value)}`,
+  hello: 'Chega mais.',
+  yourGold: 'Teu ouro. Por enquanto.',
+  broke: 'Isso aí não paga nem o cheiro.',
+  sold: 'Anotado. É teu.',
+  items: {
+    remedio: { name: 'Remédio', effect: 'Segura a tosse por um minuto. Um uso.', pitch: 'Pra tosse que a mina dá.' },
+    bombinha: { name: 'Bombinha', effect: 'Devolve o ar na descida. Um uso.', pitch: 'Peito fechado? Dura pouco.' },
+    lampiao: { name: 'Lampião 2', effect: 'Chama maior, clareia mais longe.', pitch: 'A chama dele não engasga fácil.' },
+    picareta: { name: 'Picareta 2', effect: 'Tira o ouro em menos batidas.', pitch: 'Duas pontas. Menos batida.' },
+  },
+};
+
+// A tela inicial.
+export const HOME = {
+  subtitle: 'Uma história de garimpo',
+  gold: 'Ouro total:',
+  parcel: 'Parcela da dívida:',
+  deadline: left => `Prazo: ${left === 1 ? '1 descida' : `${left} descidas`}`,
+  total: value => `Dívida total: ${grams(value)}`,
+  gear: 'Equipamento',
+  goShop: 'Ir pra loja',
+  sign: 'LOJA',
+  distance: '1,3 km ➞',
+  choose: 'Escolher mina',
+  prev: 'Mina anterior',
+  next: 'Próxima mina',
+  locked: 'trancada',
+  mines: [
+    { name: 'Mina do Corpo-seco', note: '“Quem entra de luz acesa ele enxerga.”', open: true },
+    { name: 'Segunda mina', note: 'Trancada. Em breve.', open: false },
+  ],
+  items: 'Itens',
+  tools: { lampiao: ['Lampião velho', 'Lampião 2'], picareta: ['Picareta velha', 'Picareta 2'] },
+  better: value => `Melhor na loja: ${grams(value)}`,
+  best: 'O melhor que o seco vende.',
+  taken: { lampiao: 'Ele levou o vidro. Pague a parcela.', picareta: 'Ele levou a boa. Essa está enferrujada.' },
+  missing: value => `Faltam ${grams(value)}`,
+  pay: value => `Pagar ${grams(value)}`,
+  paid: result => (result.result === 'free' ? LEDGER.free() : LEDGER.paid(result)),
+  back: 'Voltar',
 };

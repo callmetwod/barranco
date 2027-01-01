@@ -20,17 +20,21 @@ import {
   GOLD_PER_HIT,
   DEPTH_VALUE,
   GLINT_RANGE,
+  REMEDY_SECONDS,
+  REMEDY_AIR,
+  PUMP_AIR,
 } from './config.js';
 import { startDescent, endDescent, gear } from './debt.js';
 import { initAudio, loadSounds } from './audio.js';
 import { sfx, FILES } from './content/sons.js';
-import { SAY, NEAR, DEATH, ENDING, LEDGER } from './content/textos.js';
-import { say, updateHud, hideMenu, showMenu, clearHud, bestGold, flashScare } from './ui.js';
+import { SAY, NEAR, DEATH, ENDING, LEDGER, SHOP } from './content/textos.js';
+import { say, updateHud, hideMenu, showEnd, showItems, clearHud, bestGold, flashScare } from './ui.js';
+import { bag, levels, useItem, wallet } from './wallet.js';
 
 const smooth = k => k * k * (3 - 2 * k);
 const SINK_SECONDS = 2.4; // quanto ele leva para sumir na parede
 
-export function createGame({ veins, creature, dirt, onHit }) {
+export function createGame({ veins, creature, dirt, onHit, onDone }) {
   let state = null,
     ambience = null;
   const taught = new Set(); // cada dica aparece uma vez por visita ao jogo
@@ -47,8 +51,10 @@ export function createGame({ veins, creature, dirt, onHit }) {
     loadSounds(FILES);
     const owe = startDescent();
     state = {
-      owe: { due: owe.due },
+      owe: { due: Math.max(0, owe.due - wallet()) }, // o que ainda falta, já contando o bolso
       gear: gear(owe),
+      levels: levels(),
+      calmCough: 0,
       slipped: false,
       on: true,
       segment: 0,
@@ -88,6 +94,30 @@ export function createGame({ veins, creature, dirt, onHit }) {
     dirt.reset();
     hideMenu();
     say(SAY.start, 5);
+    refreshItems();
+  }
+
+  function refreshItems() {
+    const names = { remedio: SHOP.items.remedio.name, bombinha: SHOP.items.bombinha.name };
+    showItems(bag(), names, use);
+  }
+
+  function use(id) {
+    if (!state || !state.on || !useItem(id)) return;
+    if (id === 'remedio') {
+      state.calmCough = REMEDY_SECONDS;
+      state.coughing = 0;
+      state.mineAir = Math.min(1, state.mineAir + REMEDY_AIR);
+      say(SAY.remedy);
+    } else {
+      state.mineAir = Math.min(1, state.mineAir + PUMP_AIR);
+      state.air = 1;
+      sfx.breathe();
+      say(SAY.pump);
+    }
+    // o ar voltou: os avisos podem aparecer de novo mais tarde
+    if (state.mineAir >= BAD_AIR) state.warned = state.felt = false;
+    refreshItems();
   }
 
   const swell = vein => vein.group.scale.setScalar((0.7 + vein.hits * 0.12) * (vein.size || 1));
@@ -131,7 +161,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
 
   function end(title, lines, note) {
     hush();
-    showMenu(title, lines, start, true, note);
+    showEnd(title, lines, onDone, note);
   }
 
   function spawnEnemy() {
@@ -190,8 +220,9 @@ export function createGame({ veins, creature, dirt, onHit }) {
       state.felt = true;
       say(SAY.badAirDark, 4);
     }
+    state.calmCough = Math.max(0, state.calmCough - dt);
     state.cough -= dt;
-    if (state.cough > 0 || state.holding) return; // prendendo o ar, ele segura a tosse
+    if (state.cough > 0 || state.holding || state.calmCough > 0) return; // prendendo o ar, ele segura a tosse
     state.cough = 2.5 + state.mineAir * 12 + rnd(0, 1.5);
     state.coughing = 0.5;
     state.noise += 7;
@@ -293,8 +324,13 @@ export function createGame({ veins, creature, dirt, onHit }) {
           return;
         }
       }
-      vein.hits--;
-      const grams = vein.grams();
+      // a picareta 2 arranca o que eram duas batidas, com um barulho só
+      const blows = state.levels.picareta === 2 && !state.gear.rustyPick ? Math.min(2, vein.hits) : 1;
+      let grams = 0;
+      for (let i = 0; i < blows; i++) {
+        vein.hits--;
+        grams += vein.grams();
+      }
       if (state.gold < state.owe.due && state.gold + grams >= state.owe.due) state.enough = true;
       state.gold += grams;
       state.shake = 0.18;
@@ -558,6 +594,7 @@ export function createGame({ veins, creature, dirt, onHit }) {
     turn,
     toggleLamp,
     walk,
+    use,
     spawnEnemy,
     die,
     get state() {
