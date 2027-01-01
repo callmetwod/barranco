@@ -419,16 +419,7 @@ export function createInicio(root, api) {
       const d = api.account(),
         missing = d.due - api.wallet();
       box.innerHTML = `${ledger()}<button class="main pagar"${missing > 0 ? ' disabled' : ''}>${missing > 0 ? HOME.missing(missing) : HOME.pay(d.due)}</button>`;
-      box.querySelector('.pagar').onclick = () => {
-        const result = api.pay();
-        if (!result) return;
-        header();
-        panel();
-        const note = document.createElement('p');
-        note.className = 'aviso';
-        note.textContent = HOME.paid(result);
-        box.prepend(note);
-      };
+      box.querySelector('.pagar').onclick = () => api.charge();
     }
     box.insertAdjacentHTML('beforeend', `<button class="volta">${HOME.back}</button>`);
     box.querySelector('.volta').onclick = () => open(null);

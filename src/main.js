@@ -11,7 +11,8 @@ import { popGold, hideMenu } from './ui.js';
 import { createChips } from './world/chips.js';
 import { createInicio } from './content/cena-inicio.js';
 import { createLoja } from './content/cena-loja.js';
-import { account, payParcel } from './debt.js';
+import { account, pending, charge, collect } from './debt.js';
+import { createCobranca } from './content/cena-cobranca.js';
 import { wallet, levels, bag, owned, buy } from './wallet.js';
 import { $ } from './util.js';
 import { passar } from './transicao.js';
@@ -39,9 +40,18 @@ function boot() {
     dirt: createDirt(stage.scene),
     onHit,
     onDone: () => {
-      inMine = false;
-      hideMenu();
-      $('gold').style.display = 'none';
+      const leave = () => {
+        inMine = false;
+        hideMenu();
+        $('gold').style.display = 'none';
+      };
+      // fim do prazo: antes de voltar pra casa, o seco cobra
+      if (pending())
+        return passar($('panel'), () => {
+          leave();
+          cobrar();
+        });
+      leave();
       inicio.show();
     },
   });
@@ -50,7 +60,11 @@ function boot() {
     account,
     levels,
     bag,
-    pay: payParcel,
+    charge: () =>
+      passar($('inicio'), () => {
+        inicio.hide();
+        cobrar();
+      }),
     enter: () => {
       inicio.hide();
       inMine = true;
@@ -79,6 +93,21 @@ function boot() {
         placa,
       ),
   });
+  let cobranca = null;
+  function cobrar() {
+    cobranca ||= createCobranca($('cobranca'), {
+      charge,
+      collect,
+      account,
+      levels,
+      leave: () =>
+        passar($('cobranca'), () => {
+          cobranca.hide();
+          inicio.show();
+        }),
+    });
+    cobranca.show();
+  }
   const input = createInput($('view'), {
     onTap: (x, y) => game.tap(x, y, stage.camera, hands.lamp),
     onSwipe: game.turn,
@@ -105,7 +134,9 @@ function boot() {
     dust.update(clock, !state || state.lamp);
     stage.renderer.render(stage.scene, stage.camera);
   }
-  inicio.show();
+  // recarregou a página com a cobrança em aberto: ele continua esperando
+  if (pending()) cobrar();
+  else inicio.show();
   requestAnimationFrame(loop);
 
   // usado pelos testes automáticos

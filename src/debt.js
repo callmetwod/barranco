@@ -17,15 +17,12 @@ function stored() {
   return valid(d) ? d : fresh();
 }
 
+// com o prazo em zero a conta fica parada esperando a cobrança, mesmo que a página seja recarregada
 export function account() {
-  const d = stored();
-  // fechou a página na última descida do prazo: ele cobra do mesmo jeito
-  if (d.left === 0) {
-    endDescent(0);
-    return stored();
-  }
-  return d;
+  return stored();
 }
+
+export const pending = () => stored().left === 0;
 
 // o que ele já tomou por falta de pagamento
 export const gear = (d = stored()) => ({ rustyPick: d.strikes >= 1, weakLamp: d.strikes >= 2 });
@@ -33,6 +30,7 @@ export const gear = (d = stored()) => ({ rustyPick: d.strikes >= 1, weakLamp: d.
 // a descida é gasta (e os juros entram) já na entrada: recarregar a página não devolve
 export function startDescent() {
   const d = account();
+  if (d.left === 0) return d;
   return save({ ...d, left: d.left - 1, total: d.total + DEBT_GROWTH });
 }
 
@@ -57,13 +55,28 @@ export function payParcel() {
   return wallet() >= Math.min(d.due, d.total) ? settle(d) : null;
 }
 
-// `gold` é o que saiu da mina (0 se morreu lá dentro). Vai para o bolso; no fim do prazo, ele cobra.
+// `gold` é o que saiu da mina (0 se morreu lá dentro). Vai para o bolso; no fim do prazo, ele vem cobrar.
 export function endDescent(gold) {
   setWallet(wallet() + gold);
   const d = stored();
-  if (d.left > 0) return { result: 'owing', ready: wallet() >= d.due, ...d };
-  if (wallet() >= d.due) return settle(d);
-  // não deu: leva o que houver, abate da dívida e toma uma coisa
+  return { result: d.left > 0 ? 'owing' : 'due', ready: wallet() >= d.due, ...d };
+}
+
+const TAKES = ['picareta', 'lampiao', 'tudo'];
+
+// o que está em jogo na cobrança: quanto, quanto há no bolso e o que ele leva se faltar
+export function charge() {
+  const d = account(),
+    due = Math.min(d.due, d.total),
+    have = Math.min(wallet(), due);
+  return { due, have, short: have < due, item: TAKES[d.strikes], held: wallet(), early: d.left > 0, strikes: d.strikes };
+}
+
+// fecha a cobrança: paga, ou leva o ouro que houver e uma coisa
+export function collect() {
+  const d = account();
+  if (d.left > 0) return payParcel();
+  if (wallet() >= Math.min(d.due, d.total)) return settle(d);
   const taken = wallet();
   setWallet(0);
   const total = d.total - taken;

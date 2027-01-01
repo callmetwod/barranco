@@ -8,7 +8,7 @@ import { serve } from '../../scripts/server.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
-test('uma partida completa sem erros', { timeout: 180_000 }, async () => {
+test('uma partida completa sem erros', { timeout: 300_000 }, async () => {
   const server = await serve();
   let browser;
   try {
@@ -91,9 +91,10 @@ test('uma partida completa sem erros', { timeout: 180_000 }, async () => {
 
     // paga a parcela pela caderneta da tela inicial
     await page.locator('#inicio .divida').click();
-    await page.getByRole('button', { name: 'Pagar 15,0 g' }).click();
+    await page.getByRole('button', { name: 'Pagar 15,0 g' }).click(); // o seco estende a mão
+    await page.locator('#cobranca .main:enabled').click({ timeout: 30_000 });
+    await page.locator('#cobranca').getByRole('button', { name: 'Continuar' }).click({ timeout: 60_000 });
     await page.locator('#inicio .ouro').getByText('23,0 g').waitFor();
-    await page.locator('#inicio .volta').click();
 
     // a segunda mina está trancada
     await page.getByRole('button', { name: 'Próxima mina' }).click();
@@ -144,6 +145,17 @@ test('uma partida completa sem erros', { timeout: 180_000 }, async () => {
       window.__game.state.mineAir = 0.001;
     });
     await page.getByText('VOCÊ APAGOU').waitFor();
+    // fim do prazo sem ouro: a cobrança aparece sozinha e ele pede a picareta
+    await page.evaluate(() => {
+      const save = JSON.parse(localStorage.getItem('barranco.save'));
+      localStorage.setItem('barranco.save', JSON.stringify({ ...save, wallet: 60, ledger: { ...save.ledger, left: 0 } }));
+    });
+    await page.reload();
+    await page.locator('#cobranca .main:enabled').click({ timeout: 30_000 });
+    await page.getByRole('button', { name: 'Pôr a picareta' }).click({ timeout: 60_000 });
+    await page.locator('#cobranca').getByRole('button', { name: 'Continuar' }).click({ timeout: 60_000 });
+    await page.locator('#inicio .ouro').getByText('0,0 g').waitFor();
+
     const files = readdirSync(new URL('../../assets/sons', import.meta.url)).filter(f => f.endsWith('.mp3'));
     assert.equal(sounds.size, files.length, 'todos os sons gravados devem ser pedidos');
     assert.ok(

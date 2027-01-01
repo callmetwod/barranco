@@ -2,8 +2,8 @@
 @font-face{font-family:Fell;font-display:swap;src:url(../assets/fontes/imfell.woff2) format('woff2')}
 @font-face{font-family:Jost;font-weight:100 900;font-display:swap;src:url(../assets/fontes/jost.woff2) format('woff2')}
 [hidden]{display:none!important}
-#inicio,#loja{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:420px;transform:translateX(-50%);z-index:5;overflow:hidden;color:#cdbb99;font-family:Jost,system-ui;font-size:15px}
-#inicio button,#loja button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;border-radius:0;-webkit-tap-highlight-color:transparent}
+#inicio,#loja,#cobranca{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:420px;transform:translateX(-50%);z-index:5;overflow:hidden;color:#cdbb99;font-family:Jost,system-ui;font-size:15px}
+#inicio button,#loja button,#cobranca button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;border-radius:0;-webkit-tap-highlight-color:transparent}
 
 /* tela inicial */
 #inicio{background:#030202}
@@ -103,3 +103,19 @@
 @keyframes chega{from{opacity:0;translate:0 14px}}
 @keyframes cai-no-lugar{from{opacity:0;scale:1.5;translate:0 -10px}}
 @keyframes aparece{from{opacity:0}}
+
+/* a cobrança */
+#cobranca{background:#030202;display:flex;flex-direction:column;font-family:Fell,serif;text-align:center}
+#cobranca header{min-height:132px;padding:calc(14px + env(safe-area-inset-top)) 10px 0;position:relative;z-index:2}
+#cobranca .titulo{display:block;font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:#d4483a}
+#cobranca .valor{display:block;line-height:1.05;font-size:54px;color:#e8d5a8;text-shadow:0 0 22px #000,0 3px 0 #3a0d08}
+#cobranca .nota{display:block;font-size:18px;letter-spacing:.04em;color:#b59c7a}
+#cobranca .cena{position:relative;flex:1;min-height:0}
+#cobranca canvas{width:100%;height:100%;display:block;filter:saturate(.85) contrast(1.16) brightness(.9)}
+#cobranca .cena::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 30px 40px #030202,inset 0 -46px 40px #030202,inset 30px 0 40px #030202c0,inset -30px 0 40px #030202c0}
+#cobranca .fala{position:absolute;z-index:2;left:12px;right:12px;bottom:8px;font-size:20px;color:#f2e6c8;text-shadow:0 2px 6px #000,0 0 4px #000}
+#cobranca footer{padding:4px 14px calc(14px + env(safe-area-inset-bottom))}
+#cobranca .voltar{min-height:48px;width:100%;font-size:18px;color:#8a775c}
+#cobranca .main{display:block;width:100%;min-height:62px;font-size:23px;text-transform:uppercase;letter-spacing:.06em;color:#f0dfb8;border-top:1px solid #4a3c28;border-bottom:3px solid #7c1f16}
+#cobranca .main:disabled{color:#6f624c}
+#cobranca .fala.nova{animation:chega .35s ease-out backwards}

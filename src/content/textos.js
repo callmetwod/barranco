@@ -62,17 +62,13 @@ const descents = n => (n === 1 ? '1 descida' : `${n} descidas`);
 export const LEDGER = {
   title: 'Conta do seu pai',
   parcel: 'Falta para a parcela',
-  days: left => (left === 1 ? 'Última descida do prazo' : `Você tem ${descents(left)}`),
+  days: left => (left === 0 ? 'O prazo acabou' : left === 1 ? 'Última descida do prazo' : `Você tem ${descents(left)}`),
   total: total => `Dívida toda: ${grams(total)}. Cresce a cada descida.`,
   taken: ['levou a picareta boa', 'levou o vidro do lampião'],
   paid: ({ due, returned }) =>
     `Parcela paga.${returned ? (returned === 1 ? ' Ele devolveu a picareta boa.' : ' Ele devolveu o vidro do lampião.') : ''} A próxima é de ${grams(due)}.`,
   owing: ({ ready }) => (ready ? 'Já dá para pagar a parcela.' : ''), // a folha já mostra quanto falta
-  seized: ({ strikes }) =>
-    strikes === 1
-      ? 'Não pagou. Levaram a sua picareta e deixaram uma enferrujada.'
-      : 'Não pagou de novo. Levaram o vidro do lampião. Na próxima, tomam tudo.',
-  collected: () => 'Terceira falta. Tomaram tudo, e a conta recomeça.',
+  due: () => 'Acabou o prazo. O seco está te esperando.',
   free: () => 'Conta quitada. Você não deve mais nada a ninguém.',
 };
 
@@ -131,6 +127,30 @@ export const HOME = {
   taken: { lampiao: 'Ele levou o vidro. Pague a parcela.', picareta: 'Ele levou a boa. Essa está enferrujada.' },
   missing: value => `Faltam ${grams(value)}`,
   pay: value => `Pagar ${grams(value)}`,
-  paid: result => (result.result === 'free' ? LEDGER.free() : LEDGER.paid(result)),
   back: 'Voltar',
+};
+
+// A cobrança: quando o prazo acaba, o seco vem. As falas vão ser dubladas.
+export const CHARGE = {
+  title: 'Acabou o prazo',
+  early: 'Parcela',
+  purse: value => `No picuá: ${grams(value)}`,
+  missing: value => `Faltam ${grams(value)}`,
+  pay: value => `Pagar ${grams(value)}`,
+  back: 'Voltar',
+  done: 'Continuar',
+  paid: 'Pago',
+  took: 'Ele levou',
+  free: 'Quitado',
+  lines: { due: 'Venceu, moço. Cadê o meu?', early: 'Veio adiantado? Então me dá.', weigh: 'Deixa eu pesar.', done: 'Feito.' },
+  // o que ele pede quando falta ouro
+  items: {
+    picareta: { line: 'Tá faltando. Põe a picareta aí.', button: 'Pôr a picareta', name: 'a picareta' },
+    lampiao: { line: 'Tá faltando. Põe o lampião aí.', button: 'Pôr o lampião', name: 'o vidro do lampião' },
+    tudo: { line: 'Agora chega. Põe tudo aí.', button: 'Entregar tudo', name: 'tudo' },
+  },
+  withGold: value => `e os ${grams(value)} do picuá`,
+  next: (due, runs) => `Próxima: ${grams(due)} em ${runs} descidas`,
+  returned: ['Ele devolveu a picareta boa.', 'Ele devolveu o vidro do lampião.'],
+  restart: 'A conta recomeça.',
 };

@@ -1,7 +1,7 @@
 // O caderno do atravessador: juros, parcela paga à mão ou cobrada no prazo, e o recomeço.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { account, gear, startDescent, endDescent, payParcel } from '../../src/debt.js';
+import { account, gear, startDescent, endDescent, payParcel, pending, charge, collect } from '../../src/debt.js';
 import { wallet, buy, levels, bag, useItem } from '../../src/wallet.js';
 import { DEBT_TOTAL, DEBT_GROWTH, PARCEL_FIRST, PARCEL_STEP, PARCEL_RUNS, PRICES } from '../../src/config.js';
 
@@ -11,10 +11,10 @@ const descend = gold => {
   startDescent();
   return endDescent(gold);
 };
+// gasta o prazo inteiro sem trazer nada e deixa ele cobrar
 const miss = () => {
-  let result;
-  for (let i = 0; i < PARCEL_RUNS; i++) result = descend(0);
-  return result;
+  while (!pending()) descend(0);
+  return collect();
 };
 beforeEach(() => store.set('barranco.save', '{"version":1}')); // ilegível como conta: começa do zero
 
@@ -35,15 +35,19 @@ test('sem ouro suficiente não se paga', () => {
   assert.equal(wallet(), PARCEL_FIRST - 1);
 });
 
-test('no fim do prazo ele cobra sozinho', () => {
-  let d = descend(PARCEL_FIRST);
-  for (let i = 1; i < PARCEL_RUNS; i++) d = descend(0);
-  assert.deepEqual([d.result, wallet()], ['paid', 0]);
+test('no fim do prazo a cobrança fica esperando o jogador', () => {
+  descend(PARCEL_FIRST);
+  for (let i = 1; i < PARCEL_RUNS; i++) descend(0);
+  assert.deepEqual([pending(), wallet(), account().left], [true, PARCEL_FIRST, 0]);
+  assert.equal(charge().short, false);
+  assert.deepEqual([collect().result, wallet(), pending()], ['paid', 0, false]);
 });
 
 test('faltando ouro no prazo, ele leva o que houver e uma coisa', () => {
   descend(30);
   for (let i = 1; i < PARCEL_RUNS; i++) descend(0);
+  assert.deepEqual([charge().short, charge().item, charge().have], [true, 'picareta', 30]);
+  collect();
   assert.deepEqual([wallet(), account().total], [0, DEBT_TOTAL + PARCEL_RUNS * DEBT_GROWTH - 30]);
   assert.deepEqual(gear(), { rustyPick: true, weakLamp: false });
 });
@@ -51,11 +55,11 @@ test('faltando ouro no prazo, ele leva o que houver e uma coisa', () => {
 test('primeira falta leva a picareta, a segunda o lampião, a terceira recomeça', () => {
   descend(PRICES.remedio);
   buy('remedio');
-  let first;
-  for (let i = 1; i < PARCEL_RUNS; i++) first = descend(0);
-  assert.equal(first.result, 'seized');
+  assert.equal(miss().result, 'seized');
+  assert.equal(charge().item, 'lampiao');
   assert.equal(miss().result, 'seized');
   assert.deepEqual(gear(), { rustyPick: true, weakLamp: true });
+  assert.equal(charge().item, 'tudo');
   assert.equal(miss().result, 'collected');
   assert.deepEqual([account().total, bag().remedio], [DEBT_TOTAL, 0]);
 });
