@@ -24,11 +24,12 @@ import {
   REMEDY_AIR,
   PUMP_AIR,
 } from './config.js';
+import { CENAS_MORTE } from './content/cena-morte.js';
 import { startDescent, endDescent, gear } from './debt.js';
 import { initAudio, loadSounds } from './audio.js';
 import { sfx, FILES } from './content/sons.js';
 import { SAY, NEAR, DEATH, ENDING, LEDGER, SHOP } from './content/textos.js';
-import { say, updateHud, hideMenu, showEnd, showItems, clearHud, bestGold, flashScare } from './ui.js';
+import { say, updateHud, hideMenu, showEnd, showCaught, showItems, clearHud, bestGold, flashScare } from './ui.js';
 import { bag, levels, useItem, wallet } from './wallet.js';
 
 const smooth = k => k * k * (3 - 2 * k);
@@ -45,6 +46,7 @@ export function createGame({ veins, creature, dirt, onHit, onDone }) {
     }
   };
   const projected = new THREE.Vector3();
+  let deaths = Math.floor(Math.random() * CENAS_MORTE.length); // as cenas se revezam
 
   function start() {
     initAudio();
@@ -197,7 +199,13 @@ export function createGame({ veins, creature, dirt, onHit, onDone }) {
     const gold = state.gold;
     const { title, line } = ENDING.caught(gold);
     const note = settle(0); // a conta fecha já: fechar a página no susto não escapa
-    setTimeout(() => end(title, [cause, line], note), 1400);
+    const current = state;
+    setTimeout(() => {
+      if (current !== state) return;
+      hush();
+      state.death = CENAS_MORTE[deaths++ % CENAS_MORTE.length];
+      showCaught(title, cause, line, onDone, note);
+    }, 1400);
   }
 
   // Quanto mais fundo e mais tempo, pior o ar. Não há barra: a chama e a tosse avisam.

@@ -1,5 +1,6 @@
 // Traduz o estado da partida em câmera, luz e mãos.
 import { rnd } from './util.js';
+import { createCenaMorte } from './content/cena-morte.js';
 import { SEGMENT_LENGTH, BAD_AIR, GLINT_RANGE, GOOD_LAMP } from './config.js';
 
 const ease = k => k * k * (3 - 2 * k);
@@ -15,7 +16,9 @@ function swingPose(left) {
   return { raise: 0, strike: 1 - ease((k - 0.46) / 0.54) };
 }
 
-export function createView({ camera, ambient, lantern }, hands, creature, exit, gold, candle, veins) {
+export function createView(stage, hands, creature, exit, gold, candle, veins) {
+  const { camera, ambient, lantern } = stage;
+  const death = createCenaMorte(stage, creature);
   const home = new THREE.Vector3(); // onde a mão da picareta descansa
   let yaw = 0,
     time = 0,
@@ -53,8 +56,16 @@ export function createView({ camera, ambient, lantern }, hands, creature, exit, 
       camera.position.set(0, 1.45, -SEGMENT_LENGTH);
       camera.rotation.set(-0.08, 0, 0);
       lantern.position.set(-0.35, 1.3, -SEGMENT_LENGTH - 0.6);
+      death.hide();
       return;
     }
+    if (state.death) {
+      exit.visible = false;
+      veins.forEach(vein => (vein.glint.visible = false));
+      death.draw(dt, state);
+      return;
+    }
+    death.hide();
     yaw += (state.face * Math.PI - yaw) * Math.min(1, dt * 9);
     const bob = state.walk ? Math.sin(time * 9) * 0.05 : Math.sin(time * 1.7) * (state.holding ? 0 : 0.008);
     const jolt = Math.sin(state.coughing * 25) * state.coughing * 0.08; // tosse

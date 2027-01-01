@@ -96,16 +96,37 @@ export function ledger(note = '', ended = false) {
 
 // fim de descida: o que aconteceu, a folha do caderno e um botão só
 export function showEnd(title, lines, onDone, note = '') {
+  const best = bestGold();
+  openEnd(
+    'ended',
+    `<h1>${title}</h1>${lines.map(l => `<p>${l}</p>`).join('')}
+    ${ledger(note, true)}
+    ${best ? `<p class="best">${BEST} ${grams(best)}</p>` : ''}
+    <button>${AGAIN}</button>`,
+    onDone,
+  );
+}
+
+// pego: a cena fica à vista e a conta cabe numa linha
+export function showCaught(title, cause, line, onDone, note = '') {
+  const d = account();
+  openEnd(
+    'ended caught',
+    `<h1>${title}</h1><div class="pe"><p>${cause}</p>
+    <p class="conta">${line}${LEDGER.short(d)}</p>
+    ${note ? `<p class="recado">${note}</p>` : ''}
+    <button>${AGAIN}</button></div>`,
+    onDone,
+  );
+}
+
+function openEnd(kind, html, onDone) {
   clearHud();
   $('gold').style.display = 'none';
   const panel = $('panel');
   panel.style.display = 'flex';
-  panel.className = 'ended';
-  const best = bestGold();
-  panel.innerHTML = `<h1>${title}</h1>${lines.map(l => `<p>${l}</p>`).join('')}
-    ${ledger(note, true)}
-    ${best ? `<p class="best">${BEST} ${grams(best)}</p>` : ''}
-    <button>${AGAIN}</button>`;
+  panel.className = kind;
+  panel.innerHTML = html;
   const button = panel.querySelector('button');
   button.onclick = onDone;
   // no fim da partida o botão nasce embaixo do dedo: só vale depois de um respiro

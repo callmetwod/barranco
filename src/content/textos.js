@@ -63,6 +63,7 @@ export const LEDGER = {
   title: 'Conta do seu pai',
   parcel: 'Falta para a parcela',
   days: left => (left === 0 ? 'O prazo acabou' : left === 1 ? 'Última descida do prazo' : `Você tem ${descents(left)}`),
+  short: d => `parcela ${grams(d.due)}, ${d.left === 1 ? 'última descida' : `${d.left} descidas`}`,
   total: total => `Dívida toda: ${grams(total)}. Cresce a cada descida.`,
   taken: ['levou a picareta boa', 'levou o vidro do lampião'],
   paid: ({ due, returned }) =>
@@ -73,7 +74,7 @@ export const LEDGER = {
 };
 
 export const ENDING = {
-  caught: gold => ({ title: 'ELE TE ACHOU', line: `Ficaram ${grams(gold)} de ouro na mina.` }),
+  caught: gold => ({ title: 'Ele te achou', line: gold ? `perdeu ${grams(gold)} · ` : '' }),
   fainted: gold => ({
     title: 'VOCÊ APAGOU',
     lines: ['O ar da mina acabou. Quando a chama azular, volte.', `Ficaram ${grams(gold)} de ouro lá dentro.`],
