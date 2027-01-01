@@ -18,7 +18,8 @@ import { createCobranca } from './content/cena-cobranca.js';
 import { wallet, levels, bag, owned, buy } from './wallet.js';
 import { $ } from './util.js';
 import { passar } from './transicao.js';
-import { initAudio, loadSounds } from './audio.js';
+import { initAudio, loadSounds, freeze } from './audio.js';
+import { createAjustes } from './ajustes.js';
 import { CENA, clima } from './content/sons.js';
 
 function boot() {
@@ -64,11 +65,7 @@ function boot() {
     account,
     levels,
     bag,
-    opening: () =>
-      passar($('inicio'), () => {
-        inicio.hide();
-        abrir();
-      }),
+    settings: () => ajustes.open('home'),
     charge: () =>
       passar($('inicio'), () => {
         inicio.hide();
@@ -102,6 +99,39 @@ function boot() {
         placa,
       ),
   });
+  const playing = () => inMine && !!game.state?.on;
+  let paused = false;
+  const ajustes = createAjustes($('ajustes'), {
+    replay: () =>
+      passar($('inicio'), () => {
+        ajustes.close();
+        inicio.hide();
+        abrir();
+      }),
+    closed: () => {
+      paused = false;
+      freeze(false);
+    },
+  });
+  function pause() {
+    if (paused || !playing()) return;
+    paused = true;
+    freeze(true);
+    ajustes.open('mine');
+  }
+  $('pausa').onclick = pause;
+  // deitou o celular no meio da descida: a mina espera
+  matchMedia('(orientation: landscape) and (max-height: 520px) and (pointer: coarse)').addEventListener(
+    'change',
+    e => e.matches && pause(),
+  );
+  document.addEventListener('visibilitychange', () => document.hidden && pause());
+  addEventListener('keydown', e => {
+    if (e.key !== 'p' && e.key !== 'Escape') return;
+    if (paused) ajustes.close();
+    else pause();
+  });
+
   let abertura = null;
   function abrir() {
     abertura ||= createAbertura($('abertura'), {
@@ -147,7 +177,9 @@ function boot() {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     clima(!inMine);
-    if (!inMine) return; // na tela inicial e na loja, a mina nem é desenhada
+    $('pausa').hidden = !playing() || paused;
+    // na tela inicial e na loja a mina nem é desenhada; na pausa, tudo para
+    if (!inMine || paused) return;
     game.update(dt, input);
     draw(dt, game.state);
     chips.update(dt);

@@ -1,4 +1,5 @@
-// Depois que ele te pega: a última coisa que o garimpeiro vê, do chão. Duas cenas, que se revezam: o lampião caído, ou ele pisando no lampião.
+// A última coisa que o garimpeiro vê, do chão. Pego: duas cenas que se revezam (o lampião caído, ou ele pisando nele).
+// Sem ar: ele cai sozinho, e a chama azula até quase sumir.
 // Conteúdo do jogo: não é coberto pela licença MIT (veja LICENSE-CONTEUDO.md).
 import { voxelize, mesh } from '../voxel.js';
 import { itens, nivel1 } from './modelos.js';
@@ -19,6 +20,7 @@ export function createCenaMorte({ scene, camera, ambient, lantern }, creature) {
   const flame = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.04, 0.022), new THREE.MeshBasicMaterial({ color: 0xffc060, fog: false }));
   const lamps = [];
   const foot = new THREE.Vector3();
+  const cold = new THREE.Color(0x6a96ff);
   // cacos: vidro e lata voando na pisada
   const pieces = [0xcfe0e8, 0x9a7a3a, 0x3a342c].map(color => new THREE.MeshLambertMaterial({ color, emissive: 0x1a1206 }));
   const shard = new THREE.BoxGeometry(0.018, 0.012, 0.018);
@@ -66,15 +68,16 @@ export function createCenaMorte({ scene, camera, ambient, lantern }, creature) {
     time = 0;
     broken = false;
     camera.children.forEach(child => (child.visible = false)); // sem mãos: ele largou tudo
-    creature.root.visible = true;
+    creature.root.visible = current !== 'apagou';
     creature.animate.reset();
+    flame.material.color.setHex(0xffc060);
     scene.add(flame);
     flame.visible = true;
     const light = lamp(state.levels.lampiao);
     light.visible = true;
     light.scale.setScalar(SIZE);
     light.rotation.set(0, 0, 0);
-    if (current === 'caido') creature.root.position.set(0.16, 0, Z - 2.75);
+    if (current !== 'pisado') creature.root.position.set(0.16, 0, Z - 2.75);
     else creature.root.position.set(0.02, 0, Z - 2.3);
     creature.root.rotation.y = 0;
   }
@@ -87,7 +90,7 @@ export function createCenaMorte({ scene, camera, ambient, lantern }, creature) {
     const dying = Math.max(0.55, 1 - time * 0.06) * (1 + Math.sin(time * 13) * 0.08 + Math.sin(time * 29) * 0.06);
     ambient.intensity = 0.04;
     lantern.color.setHex(0xff9a40);
-    if (current === 'caido') {
+    if (current !== 'pisado') {
       camera.position.set(0, 0.2, Z);
       camera.rotation.set(0.1, 0, 0.14);
       light.position.set(-0.17, 0.08, Z - 1.05);
@@ -97,8 +100,19 @@ export function createCenaMorte({ scene, camera, ambient, lantern }, creature) {
       lantern.distance = 3.2;
       lantern.intensity = 1.8 * dying;
       flame.scale.setScalar(dying);
-      creature.animate(dt, { mode: 'here', watch: true, look: 0 });
+      if (current === 'apagou') suffocate(dying);
+      else creature.animate(dt, { mode: 'here', watch: true, look: 0 });
     } else stomp(dt, light, dying);
+  }
+
+  // sem ar, a chama azula e encolhe
+  function suffocate(dying) {
+    const blue = ease(time / 2.5),
+      left = Math.max(0.65, 1 - time * 0.06);
+    lantern.color.setHex(0xff9a40).lerp(cold, blue);
+    flame.material.color.setHex(0xffc060).lerp(cold, blue);
+    flame.scale.setScalar(left * 1.3);
+    lantern.intensity = 3.4 * left * dying;
   }
 
   // ele ergue o pé, segura um instante e desce em cima do lampião

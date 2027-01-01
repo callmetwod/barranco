@@ -2,6 +2,10 @@
 
 ## 0.1.0 (em andamento)
 
+- Pausa na mina e ajustes (volume e vibração), guardados no aparelho.
+- Telas de saída, desmaio e captura com o mesmo visual; no desmaio a chama azula no chão.
+- Ouro e avisos na mesma letra do resto do jogo; no breu, o que é da tela quase some.
+- Com o celular deitado, o jogo pede para virar.
 - Passagem animada para a loja e de volta, folhas que sobem com os itens; corrigido o espaço do inventário que saía do lugar depois da compra.
 - Mina em primeira pessoa, jogada com um dedo.
 - Corpo-seco, com animação própria.

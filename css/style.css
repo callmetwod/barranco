@@ -5,8 +5,8 @@ canvas{display:block}
 #view::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 70% at 50% 48%,transparent 35%,#000b 78%,#000 100%)}
 @font-face{font-family:Caveat;font-weight:500;font-display:swap;src:url(../assets/fontes/caveat-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:Caveat;font-weight:700;font-display:swap;src:url(../assets/fontes/caveat-latin-700-normal.woff2) format('woff2')}
-#gold{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top));font-weight:600;color:#f0c96a;pointer-events:none}
-#msg{position:fixed;left:18px;right:18px;top:calc(58px + env(safe-area-inset-top));text-align:center;font-size:15px;line-height:21px;pointer-events:none;text-shadow:0 1px 4px #000}
+#gold{position:fixed;right:14px;top:calc(18px + env(safe-area-inset-top));font:400 19px Fell,serif;color:#f0c96a;pointer-events:none}
+#msg{position:fixed;left:18px;right:18px;top:calc(58px + env(safe-area-inset-top));text-align:center;font:400 18px/23px Fell,serif;color:#e3d3ae;text-wrap:balance;pointer-events:none;text-shadow:0 1px 4px #000}
 #air{position:fixed;left:25%;width:50%;bottom:calc(112px + env(safe-area-inset-bottom));height:6px;border:1px solid #777;border-radius:3px;opacity:0;pointer-events:none}
 #air i{display:block;height:100%;background:#9fc4d8}
 #hold{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse 60% 45% at 50% 48%,transparent 20%,#02060ad0 75%,#000 100%)}
@@ -53,8 +53,29 @@ canvas{display:block}
 /* pego: a cena da mina aparece atrás */
 #panel.ended.caught{justify-content:space-between;background:linear-gradient(#000d,#0000 24%,#0000 70%,#000e 88%);animation:breu 1.6s ease-out}
 @keyframes breu{from{background-color:#000}to{background-color:#0000}}
-#panel.caught h1{font:700 58px/58px Caveat,cursive;letter-spacing:0;color:#e8dcc0;text-shadow:0 0 18px #7a1206,0 3px 0 #000;transform:rotate(-2deg)}
 #panel.caught .pe p{color:#c9bda6;text-shadow:0 1px 4px #000}
 #panel.caught .pe .conta{margin-top:8px;font-size:13px;color:#8d8172}
 #panel.caught .pe .recado{margin-top:6px;font-size:13px;color:#d06a52}
-#panel.caught button{width:100%;margin-top:14px;background:#000a;color:#ead9b0;border-width:1px}
+#panel.caught button{width:100%}
+
+/* fim de descida: a mesma letra e o mesmo botão do resto do jogo */
+#panel.ended{font-family:Jost,system-ui}
+#panel.ended h1{font:700 54px/56px Caveat,cursive;letter-spacing:0;color:#e8dcc0;text-shadow:0 3px 0 #3a0d08;transform:rotate(-2deg)}
+#panel.ended button{min-height:56px;border:0;border-top:1px solid #4a3c28;border-bottom:3px solid #7c1f16;border-radius:0;background:#050201cc;color:#f0dfb8;font:400 20px Fell,serif;letter-spacing:.08em;text-transform:uppercase}
+#panel.ended .best{font-size:13px;color:#8d8172}
+#panel.ended.caught h1{font-size:58px;line-height:58px;text-shadow:0 0 18px #7a1206,0 3px 0 #000}
+/* saiu: a claridade do dia entra por cima */
+#panel.ended.out{background:radial-gradient(ellipse 120% 55% at 50% -8%,#e8b96a70,#5a341830 55%,#0000 75%),#050302}
+#panel.out h1{color:#f6e3b4}
+#panel.ended.caught{background:linear-gradient(#000d,#0000 24%,#0000 70%,#000e 88%)}
+#panel.ended.caught button{margin-top:14px}
+@media(max-height:680px){#panel.ended h1{font-size:46px;line-height:48px}}
+
+/* pausa: dois risquinhos no canto, quase invisíveis */
+#pausa{position:fixed;left:6px;top:calc(6px + env(safe-area-inset-top));width:48px;height:48px;display:flex;justify-content:center;align-items:center;gap:5px;background:none;border:0;opacity:.4;cursor:pointer;z-index:3;-webkit-tap-highlight-color:transparent}
+#pausa i{width:4px;height:16px;background:#e3d3ae}
+body.breu #pausa,body.breu #gold,body.breu #items{opacity:.25}
+
+/* a demo é em pé: deitado, o celular pede para virar (no computador nada muda) */
+#gire{display:none;position:fixed;inset:0;z-index:20;background:#030202;color:#d9c196;font:400 24px Fell,serif;align-items:center;justify-content:center;text-align:center;padding:24px}
+@media(orientation:landscape) and (max-height:520px) and (pointer:coarse){#gire{display:flex}}

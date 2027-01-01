@@ -15,7 +15,9 @@ export function say(text, seconds = 3) {
 export function updateHud(dt, state) {
   messageTime -= dt;
   if (messageTime <= 0) $('msg').textContent = '';
-  $('gold').textContent = 'Ouro ' + grams(state.gold);
+  $('gold').textContent = state.gold ? 'Ouro ' + grams(state.gold) : '';
+  // no breu, até o que é da tela quase some
+  document.body.classList.toggle('breu', !state.lamp);
   $('air').style.opacity = state.holding || state.air < 1 ? 1 : 0;
   $('air').firstElementChild.style.width = state.air * 100 + '%';
   // prendendo o ar, a vista vai fechando
@@ -38,6 +40,7 @@ export function showItems(items, names, onUse) {
 }
 
 export function clearHud() {
+  document.body.classList.remove('breu');
   $('items').replaceChildren();
   $('msg').textContent = '';
   $('air').style.opacity = 0;
@@ -98,7 +101,7 @@ export function ledger(note = '', ended = false) {
 export function showEnd(title, lines, onDone, note = '') {
   const best = bestGold();
   openEnd(
-    'ended',
+    'ended out',
     `<h1>${title}</h1>${lines.map(l => `<p>${l}</p>`).join('')}
     ${ledger(note, true)}
     ${best ? `<p class="best">${BEST} ${grams(best)}</p>` : ''}

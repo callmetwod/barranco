@@ -31,6 +31,11 @@ test('uma partida completa sem erros', { timeout: 300_000 }, async () => {
     for (let i = 0; i < 5; i++) await page.locator('#abertura canvas').click({ position: { x: 195, y: 300 } });
     await page.locator('#inicio h1 em').waitFor(); // o selo de demo
     await page.screenshot({ path: 'dist/inicio.png' });
+    // ajustes: o volume fica guardado
+    await page.getByRole('button', { name: 'Ajustes' }).click();
+    await page.getByRole('button', { name: 'Abaixar o volume' }).click();
+    await page.locator('#ajustes .volume[data-nivel="4"]').waitFor();
+    await page.locator('#ajustes .main').click();
     await page.getByText('Entrar na mina').click();
     const state = () => page.evaluate(() => window.__game.state);
 
@@ -143,6 +148,14 @@ test('uma partida completa sem erros', { timeout: 300_000 }, async () => {
     });
     await page.keyboard.press('w');
     await page.getByText('Fim da mina. Daqui, só voltando.').waitFor();
+    // na pausa nada anda, e o volume escolhido continua lá
+    await page.getByRole('button', { name: 'Pausa' }).click();
+    const frozen = (await state()).time;
+    await page.waitForTimeout(600);
+    assert.equal((await state()).time, frozen, 'o jogo tem de parar na pausa');
+    await page.locator('#ajustes .volume[data-nivel="4"]').waitFor();
+    await page.getByRole('button', { name: 'Voltar ao jogo' }).click();
+    await page.waitForFunction(t => window.__game.state.time > t, frozen);
     await page.reload();
 
     await page.getByText('Entrar na mina').click(); // nova partida: fica sem ar

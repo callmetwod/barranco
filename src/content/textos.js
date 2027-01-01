@@ -10,6 +10,7 @@ export const BEST = 'Seu melhor garimpo:';
 export const HOWTO_TITLE = 'Como jogar';
 export const HOWTO = [
   '<b>Toque no veio de ouro</b> para cavar',
+  '<b>Quanto mais fundo</b>, mais vale o ouro, e pior o ar',
   '<b>Toque para andar</b>, toque de novo para parar',
   '<b>Arraste para o lado</b> para olhar para trás',
   '<b>Toque no lampião</b> para apagar e acender',
@@ -76,10 +77,25 @@ export const LEDGER = {
 export const ENDING = {
   caught: gold => ({ title: 'Ele te achou', line: gold ? `perdeu ${grams(gold)} · ` : '' }),
   fainted: gold => ({
-    title: 'VOCÊ APAGOU',
-    lines: ['O ar da mina acabou. Quando a chama azular, volte.', `Ficaram ${grams(gold)} de ouro lá dentro.`],
+    title: 'Você apagou',
+    cause: 'O ar da mina acabou. Quando a chama azular, volte.',
+    line: gold ? `perdeu ${grams(gold)} · ` : '',
   }),
-  escaped: gold => ({ title: 'VOCÊ SAIU', lines: [`Viu a luz do dia com <b>${grams(gold)}</b> de ouro.`] }),
+  escaped: gold => ({ title: 'Você saiu', lines: [`Viu a luz do dia com <b>${grams(gold)}</b> de ouro.`] }),
+};
+
+// Pausa (na mina) e ajustes (na tela inicial).
+export const SETTINGS = {
+  open: 'Ajustes',
+  pause: 'Pausa',
+  resume: 'Voltar ao jogo',
+  back: 'Voltar',
+  volume: 'Volume',
+  less: 'Abaixar o volume',
+  more: 'Aumentar o volume',
+  vibration: 'Vibração',
+  on: 'Ligada',
+  off: 'Desligada',
 };
 
 // A loja do seco.
@@ -157,6 +173,7 @@ export const CHARGE = {
   purse: value => `No picuá: ${grams(value)}`,
   missing: value => `Faltam ${grams(value)}`,
   pay: value => `Pagar ${grams(value)}`,
+  less: 'Pôr o que tem',
   back: 'Voltar',
   done: 'Continuar',
   paid: 'Pago',

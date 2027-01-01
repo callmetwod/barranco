@@ -1,10 +1,12 @@
 // Motor de som (WebAudio). Toca somente gravações de `assets/sons/`.
 let ac = null,
-  master = null;
+  master = null,
+  volume = 1,
+  frozen = false; // jogo em pausa: nada retoma o som sozinho
 
 export function initAudio() {
   if (ac) {
-    ac.resume();
+    if (!frozen) ac.resume();
     return;
   }
   try {
@@ -13,9 +15,20 @@ export function initAudio() {
     return;
   }
   master = ac.createGain();
+  master.gain.value = volume;
   master.connect(ac.destination);
   // saiu da aba ou apagou a tela: o som para junto
-  document.addEventListener('visibilitychange', () => (document.hidden ? ac.suspend() : ac.resume()));
+  document.addEventListener('visibilitychange', () => (document.hidden || frozen ? ac.suspend() : ac.resume()));
+}
+
+export function setVolume(value) {
+  volume = value;
+  if (master) master.gain.value = value;
+}
+
+export function freeze(on) {
+  frozen = on;
+  if (ac) on ? ac.suspend() : ac.resume();
 }
 
 export const audioReady = () => !!ac && ac.state === 'running';

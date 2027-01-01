@@ -3,7 +3,7 @@
 import { voxelize, mesh } from '../voxel.js';
 import { itens, nivel1, slab, ell, cap, paint, grime } from './modelos.js';
 import { icones } from './icones.js';
-import { HOME, HOWTO, HOWTO_TITLE, TITLE, WARNING, ENTER, grams } from './textos.js';
+import { HOME, TITLE, ENTER, grams, SETTINGS } from './textos.js';
 import { PRICES } from '../config.js';
 import { ledger } from '../ui.js';
 
@@ -359,6 +359,7 @@ const SPOTS = [
 export function createInicio(root, api) {
   root.innerHTML = `<canvas></canvas><div class="sombra"></div><div class="lua"></div><div class="tags"></div>
     <div class="topo"><div class="ouro"><small>${HOME.gold}</small><b></b></div>
+      <button class="ajustes">${SETTINGS.open}</button>
       <button class="divida"><small>${HOME.parcel}</small><b></b><span class="prazo"></span><span class="total"></span></button></div>
     <h1>${TITLE[0] + TITLE.slice(1).toLowerCase()}<small>${HOME.subtitle}</small><em>${HOME.demo}</em></h1>
     <div class="rodape"><div class="seletor"><button class="ant" aria-label="${HOME.prev}">‹</button><button class="escolher">${HOME.choose}<small></small></button><button class="prox" aria-label="${HOME.next}">›</button></div>
@@ -395,9 +396,7 @@ export function createInicio(root, api) {
     box.hidden = !sheet;
     if (!sheet) return;
     if (sheet === 'minas') {
-      box.innerHTML = `<h2>${HOME.choose}</h2>${HOME.mines.map(m => `<div class="linha${m.open ? ' aberta' : ''}"><b>${m.name}</b><small>${m.note}</small></div>`).join('')}
-        <details><summary>${HOWTO_TITLE}</summary><ul>${HOWTO.map(l => `<li>${l}</li>`).join('')}</ul><p>${WARNING}</p></details><button class="rever">${HOME.replay}</button>`;
-      box.querySelector('.rever').onclick = () => api.opening();
+      box.innerHTML = `<h2>${HOME.choose}</h2>${HOME.mines.map(m => `<div class="linha${m.open ? ' aberta' : ''}"><b>${m.name}</b><small>${m.note}</small></div>`).join('')}`;
     } else if (sheet === 'equip') {
       const icons = icones(mat),
         levels = api.levels(),
@@ -460,6 +459,7 @@ export function createInicio(root, api) {
   $('.prox').onclick = () => choose(1);
   $('.escolher').onclick = () => open('minas');
   $('.divida').onclick = () => open('divida');
+  $('.ajustes').onclick = () => api.settings();
   $('.entrar').onclick = () => api.enter();
 
   function resize() {

@@ -31,6 +31,7 @@ import { sfx, FILES } from './content/sons.js';
 import { SAY, NEAR, DEATH, ENDING, LEDGER, SHOP } from './content/textos.js';
 import { say, updateHud, hideMenu, showEnd, showCaught, showItems, clearHud, bestGold, flashScare } from './ui.js';
 import { bag, levels, useItem, wallet } from './wallet.js';
+import { tremer } from './ajustes.js';
 
 const smooth = k => k * k * (3 - 2 * k);
 const STRIDE = SEGMENT_LENGTH / 3; // três passos por trecho
@@ -162,11 +163,6 @@ export function createGame({ veins, creature, dirt, onHit, onDone }) {
     return LEDGER[account.result](account);
   }
 
-  function end(title, lines, note) {
-    hush();
-    showEnd(title, lines, onDone, note);
-  }
-
   function spawnEnemy() {
     state.visits++;
     state.focus = 0;
@@ -191,12 +187,7 @@ export function createGame({ veins, creature, dirt, onHit, onDone }) {
     clearHud();
     sfx.scream();
     flashScare();
-    if (navigator.vibrate)
-      try {
-        navigator.vibrate([80, 40, 200]);
-      } catch (e) {
-        /* sem vibração */
-      }
+    tremer([80, 40, 200]);
     const gold = state.gold;
     const { title, line } = ENDING.caught(gold);
     const note = settle(0); // a conta fecha já: fechar a página no susto não escapa
@@ -240,8 +231,11 @@ export function createGame({ veins, creature, dirt, onHit, onDone }) {
 
   function faint() {
     state.on = false;
-    const { title, lines } = ENDING.fainted(state.gold);
-    end(title, lines, settle(0));
+    hush();
+    clearHud();
+    state.death = 'apagou';
+    const { title, cause, line } = ENDING.fainted(state.gold);
+    showCaught(title, cause, line, onDone, settle(0));
   }
 
   // um toque põe o garimpeiro a andar; ele segue trecho a trecho até alguém mandar parar
@@ -274,7 +268,8 @@ export function createGame({ veins, creature, dirt, onHit, onDone }) {
       state.on = false;
       bestGold(state.gold); // só conta o ouro que saiu da mina
       const { title, lines } = ENDING.escaped(state.gold);
-      end(title, lines, settle(state.gold));
+      hush();
+      showEnd(title, lines, onDone, settle(state.gold));
       return;
     }
     if (next > SEGMENTS) {
@@ -345,12 +340,7 @@ export function createGame({ veins, creature, dirt, onHit, onDone }) {
       state.shake = 0.18;
       say('');
       onHit(vein, grams);
-      if (navigator.vibrate)
-        try {
-          navigator.vibrate(25);
-        } catch (e) {
-          /* sem vibração */
-        }
+      tremer(25);
       state.noise += 26;
       swell(vein);
       if (vein.hits <= 0) {

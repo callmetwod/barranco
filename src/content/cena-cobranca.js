@@ -376,7 +376,7 @@ export function createCobranca(root, api) {
         at.y = mix(at.y, rightPan() + 2.5, set);
         thing.visible = true;
         thing.position.copy(at);
-        thing.scale.setScalar(mix(1, lamp ? 1.3 : 0.95, go));
+        thing.scale.setScalar(mix(1, lamp ? (item === 'tudo' ? 1.1 : 1.3) : 0.95, go));
         // a picareta fica de viés, para a cabeça dela aparecer
         if (!lamp) thing.rotation.set(0, 0.75 * go, 0.16 * go);
         giver.visible = q < 2.1;
@@ -422,7 +422,7 @@ export function createCobranca(root, api) {
     $('.voltar').hidden = !early;
     $('.fala').textContent = '';
     say(early ? CHARGE.lines.early : CHARGE.lines.due, early ? 'adiantado' : 'venceu');
-    button(CHARGE.pay(due), true);
+    button(S.charge.short ? CHARGE.less : CHARGE.pay(due), true);
     initAudio();
     loadSounds([...VOICE, ...CENA]);
     beam.rotation.z = TILT;
