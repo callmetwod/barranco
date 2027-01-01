@@ -327,7 +327,7 @@ export function createCobranca(root, api) {
         if (!short) finish();
         else if (!S.asked) {
           S.asked = true;
-          say(CHARGE.items[item].line, item === 'tudo' ? null : item);
+          say(CHARGE.items[item].line, item);
           button(CHARGE.items[item].button, false);
           $('.nota').textContent = CHARGE.missing(due - have);
         }

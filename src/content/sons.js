@@ -21,8 +21,8 @@ export const FILES = [
   'virar',
 ];
 
-// as falas do seco (voz gerada por IA, créditos em assets/sons/CREDITOS.md); "tudo" ainda sem gravação
-export const VOICE = ['venceu', 'adiantado', 'pesar', 'picareta', 'lampiao', 'feito'].map(id => `seco-${id}`);
+// as falas do seco (voz gerada por IA, créditos em assets/sons/CREDITOS.md)
+export const VOICE = ['venceu', 'adiantado', 'pesar', 'picareta', 'lampiao', 'tudo', 'feito'].map(id => `seco-${id}`);
 
 const pickOne = (name, first, count) => `${name}-${first + Math.floor(Math.random() * count)}`;
 
