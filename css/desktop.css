@@ -19,3 +19,9 @@ body.larga :is(#inicio .topo,#inicio .ajustes,#inicio h1,#inicio .rodape,#inicio
 @media(hover:hover){
   :is(#inicio,#loja,#cobranca,#abertura,#ajustes,#panel) button:not(:disabled):hover{filter:brightness(1.35)}
 }
+
+/* Você saiu: os braços somem no escuro antes do texto */
+body.larga #panel>canvas.saida {
+  -webkit-mask-image: linear-gradient(to bottom, #000 48%, transparent 76%);
+  mask-image: linear-gradient(to bottom, #000 48%, transparent 76%);
+}
