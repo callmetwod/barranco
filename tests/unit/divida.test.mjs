@@ -1,7 +1,7 @@
 // O caderno do atravessador: juros, parcela paga à mão ou cobrada no prazo, e o recomeço.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { account, gear, startDescent, endDescent, payParcel, pending, charge, collect } from '../../src/debt.js';
+import { account, gear, demoDone, startDescent, endDescent, payParcel, pending, charge, collect } from '../../src/debt.js';
 import { wallet, buy, levels, bag, useItem } from '../../src/wallet.js';
 import { DEBT_TOTAL, DEBT_GROWTH, PARCEL_FIRST, PARCEL_STEP, PARCEL_RUNS, PRICES } from '../../src/config.js';
 
@@ -85,4 +85,13 @@ test('a loja cobra, entrega e não vende a mesma melhoria duas vezes', () => {
   assert.deepEqual([levels().lampiao, bag().bombinha, wallet()], [2, 1, PRICES.lampiao]);
   assert.equal(useItem('bombinha'), true);
   assert.equal(useItem('bombinha'), false);
+});
+
+test('a demo acaba na terceira parcela paga', () => {
+  for (let i = 0; i < 3; i++) {
+    assert.equal(demoDone(), false);
+    descend(PARCEL_FIRST + i * PARCEL_STEP);
+    payParcel();
+  }
+  assert.equal(demoDone(), true);
 });

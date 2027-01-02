@@ -109,6 +109,9 @@
 #cobranca header{min-height:132px;padding:calc(14px + env(safe-area-inset-top)) 10px 0;position:relative;z-index:2}
 #cobranca .titulo{display:block;font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:#d4483a}
 #cobranca .valor{display:block;line-height:1.05;font-size:54px;color:#e8d5a8;text-shadow:0 0 22px #000,0 3px 0 #3a0d08}
+#cobranca .conta{display:flex;justify-content:space-between;align-items:baseline;max-width:260px;margin:0 auto;font-size:36px;line-height:1.2}
+#cobranca .conta small{font-size:21px;color:#b59c7a}
+#cobranca .conta.pouco{color:#e0705e}
 #cobranca .nota{display:block;font-size:18px;letter-spacing:.04em;color:#b59c7a}
 #cobranca .cena{position:relative;flex:1;min-height:0}
 #cobranca canvas{width:100%;height:100%;display:block;filter:saturate(.85) contrast(1.16) brightness(.9)}

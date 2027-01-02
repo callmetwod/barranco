@@ -64,6 +64,10 @@ canvas{display:block}
 #panel.ended button{min-height:56px;border:0;border-top:1px solid #4a3c28;border-bottom:3px solid #7c1f16;border-radius:0;background:#050201cc;color:#f0dfb8;font:400 20px Fell,serif;letter-spacing:.08em;text-transform:uppercase}
 #panel.ended .best{font-size:13px;color:#8d8172}
 #panel.ended.caught h1{font-size:58px;line-height:58px;text-shadow:0 0 18px #7a1206,0 3px 0 #000}
+#panel.ended.caught.fim{z-index:6;justify-content:flex-start;gap:28px;background:radial-gradient(ellipse 120% 55% at 50% -8%,#e8b96a55,#5a341828 55%,#0000 75%),#050302}
+#panel.ended.fim h1{margin-top:24vh}
+#panel.ended.fim .pe{flex:1;display:flex;flex-direction:column;align-items:stretch}
+#panel.ended.fim .pe button{margin-top:auto}
 /* saiu: a claridade do dia entra por cima */
 #panel.ended.out{background:radial-gradient(ellipse 120% 55% at 50% -8%,#e8b96a70,#5a341830 55%,#0000 75%),#050302}
 #panel.out h1{color:#f6e3b4}

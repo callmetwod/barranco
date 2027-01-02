@@ -123,6 +123,18 @@ export function showCaught(title, cause, line, onDone, note = '') {
   );
 }
 
+// o fim da demo aparece por cima da tela inicial, e só uma vez
+export function showDemoEnd({ title, text, left, button }) {
+  openEnd(
+    'ended caught fim',
+    `<h1>${title}</h1><div class="pe"><p>${text}</p><p class="conta">${left(account().total)}</p><button>${button}</button></div>`,
+    () => {
+      store({ demoEnd: true });
+      $('panel').style.display = 'none';
+    },
+  );
+}
+
 function openEnd(kind, html, onDone) {
   clearHud();
   $('gold').style.display = 'none';

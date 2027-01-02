@@ -29,6 +29,7 @@ export const DEBT_GROWTH = 30; // +3 g a cada descida
 export const PARCEL_FIRST = 150; // 15 g para pagar dentro do prazo
 export const PARCEL_STEP = 50; // cada parcela em dia, a seguinte é 5 g maior
 export const PARCEL_RUNS = 5; // descidas de prazo
+export const DEMO_PARCELS = 3; // parcelas pagas até o fim da demo
 export const STRIKES_LIMIT = 3; // 1ª falta: picareta; 2ª: lampião; 3ª: recomeça
 
 // A loja, em décimos de grama.

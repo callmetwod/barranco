@@ -9,7 +9,7 @@ export const MISSING = 'Faltam';
 export const BEST = 'Seu melhor garimpo:';
 export const HOWTO_TITLE = 'Como jogar';
 export const HOWTO = [
-  '<b>Toque no veio de ouro</b> para cavar',
+  '<b>Toque no ouro da parede</b> para cavar',
   '<b>Quanto mais fundo</b>, mais vale o ouro, e pior o ar',
   '<b>Toque para andar</b>, toque de novo para parar',
   '<b>Arraste para o lado</b> para olhar para trás',
@@ -35,7 +35,7 @@ export const SAY = {
   glint: 'Alguma coisa brilha lá na frente…',
   enough: 'Já dá para pagar. Agora é sair vivo.',
   rusty: 'A picareta enferrujada resvalou.',
-  veinEmpty: 'Esse veio acabou.',
+  veinEmpty: 'Acabou o ouro desse ponto.',
   wayOut: 'Para sair, é por aqui.',
   holdStill: 'Segure o dedo na tela e não respire.',
   remedy: 'O remédio segura a tosse por um tempo.',
@@ -98,9 +98,17 @@ export const SETTINGS = {
   off: 'Desligada',
 };
 
+// Quem paga a terceira parcela chega ao fim da demo.
+export const DEMO_END = {
+  title: 'Fim da demo',
+  text: 'Você pagou três parcelas. A dívida continua, e o seu pai ainda está lá embaixo.',
+  left: total => `Ainda deve ${grams(total)}`,
+  button: 'Continuar jogando',
+};
+
 // A loja do seco.
 export const SHOP = {
-  purse: 'Picuá',
+  purse: 'Ouro total',
   back: 'Voltar',
   drop: 'Deixar',
   pay: 'Pagar',
@@ -170,7 +178,8 @@ export const HOME = {
 export const CHARGE = {
   title: 'Acabou o prazo',
   early: 'Parcela',
-  purse: value => `No picuá: ${grams(value)}`,
+  owe: 'Você deve',
+  have: 'Você tem',
   missing: value => `Faltam ${grams(value)}`,
   pay: value => `Pagar ${grams(value)}`,
   less: 'Pôr o que tem',
@@ -186,7 +195,7 @@ export const CHARGE = {
     lampiao: { line: 'Tá faltando. Põe o lampião aí.', button: 'Pôr o lampião', name: 'o vidro do lampião' },
     tudo: { line: 'Agora chega. Põe tudo aí.', button: 'Entregar tudo', name: 'tudo' },
   },
-  withGold: value => `e os ${grams(value)} do picuá`,
+  withGold: value => `e os ${grams(value)} que você tinha`,
   next: (due, runs) => `Próxima: ${grams(due)} em ${runs} descidas`,
   returned: ['Ele devolveu a picareta boa.', 'Ele devolveu o vidro do lampião.'],
   restart: 'A conta recomeça.',

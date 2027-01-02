@@ -2,6 +2,8 @@
 
 ## 0.1.0 (em andamento)
 
+- Fim da demo depois da terceira parcela paga.
+- A cobrança mostra "Você deve" e "Você tem"; nada de palavra que precisa de explicação.
 - Pausa na mina e ajustes (volume e vibração), guardados no aparelho.
 - Telas de saída, desmaio e captura com o mesmo visual; no desmaio a chama azula no chão.
 - Ouro e avisos na mesma letra do resto do jogo; no breu, o que é da tela quase some.

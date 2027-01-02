@@ -418,7 +418,14 @@ export function createCobranca(root, api) {
     running = true;
     S = { charge: api.charge(), t0: performance.now(), paid: 0, gave: 0, asked: false, done: false, did: {}, shown: 0, clink: 0 };
     const { due, held: purse, early } = S.charge;
-    show(early ? CHARGE.early : CHARGE.title, grams(due), CHARGE.purse(purse));
+    show(early ? CHARGE.early : CHARGE.title, '', '');
+    // quanto deve e quanto tem, um embaixo do outro, sem adivinhação
+    $('.valor').innerHTML = [
+      [CHARGE.owe, due],
+      [CHARGE.have, purse],
+    ]
+      .map(([name, value], i) => `<span class="conta${i && S.charge.short ? ' pouco' : ''}"><small>${name}</small>${grams(value)}</span>`)
+      .join('');
     $('.voltar').hidden = !early;
     $('.fala').textContent = '';
     say(early ? CHARGE.lines.early : CHARGE.lines.due, early ? 'adiantado' : 'venceu');

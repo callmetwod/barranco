@@ -7,13 +7,14 @@ import { createCorpoSeco } from './content/corpo-seco.js';
 import { createInput } from './input.js';
 import { createGame } from './game.js';
 import { createView } from './render.js';
-import { popGold, hideMenu } from './ui.js';
+import { popGold, hideMenu, showDemoEnd } from './ui.js';
+import { DEMO_END } from './content/textos.js';
 import { createChips } from './world/chips.js';
 import { createInicio } from './content/cena-inicio.js';
 import { createLoja } from './content/cena-loja.js';
 import { createAbertura } from './content/cena-abertura.js';
 import { load, store } from './save.js';
-import { account, pending, charge, collect } from './debt.js';
+import { account, pending, charge, collect, demoDone } from './debt.js';
 import { createCobranca } from './content/cena-cobranca.js';
 import { wallet, levels, bag, owned, buy } from './wallet.js';
 import { $ } from './util.js';
@@ -145,6 +146,10 @@ function boot() {
     });
     abertura.show();
   }
+  function casa() {
+    inicio.show();
+    if (demoDone() && !load().demoEnd) showDemoEnd(DEMO_END);
+  }
   let cobranca = null;
   function cobrar() {
     cobranca ||= createCobranca($('cobranca'), {
@@ -155,7 +160,7 @@ function boot() {
       leave: () =>
         passar($('cobranca'), () => {
           cobranca.hide();
-          inicio.show();
+          casa();
         }),
     });
     cobranca.show();
@@ -200,7 +205,7 @@ function boot() {
   if (pending()) cobrar();
   // na primeira vez, a história antes da mina
   else if (!load().opening) abrir();
-  else inicio.show();
+  else casa();
   requestAnimationFrame(loop);
 
   // usado pelos testes automáticos

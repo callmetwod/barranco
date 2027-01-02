@@ -1,5 +1,5 @@
 // O caderno do atravessador: a dívida do pai, a parcela com prazo e o que ele toma. Só regra, sem tela.
-import { DEBT_TOTAL, DEBT_GROWTH, PARCEL_FIRST, PARCEL_STEP, PARCEL_RUNS, STRIKES_LIMIT } from './config.js';
+import { DEBT_TOTAL, DEBT_GROWTH, PARCEL_FIRST, PARCEL_STEP, PARCEL_RUNS, STRIKES_LIMIT, DEMO_PARCELS } from './config.js';
 import { load, store } from './save.js';
 import { wallet, setWallet, emptyPockets } from './wallet.js';
 
@@ -23,6 +23,8 @@ export function account() {
 }
 
 export const pending = () => stored().left === 0;
+
+export const demoDone = () => stored().cycle >= DEMO_PARCELS;
 
 // o que ele já tomou por falta de pagamento
 export const gear = (d = stored()) => ({ rustyPick: d.strikes >= 1, weakLamp: d.strikes >= 2 });
