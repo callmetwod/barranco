@@ -1,4 +1,9 @@
 // Textos do Barranco. Conteúdo do jogo: não é coberto pela licença MIT (veja LICENSE-CONTEUDO.md).
+import { PC } from '../tela.js';
+
+// no computador se clica, no celular se toca
+const aqui = (celular, computador) => (PC ? computador : celular);
+
 export const TITLE = 'BARRANCO';
 export const TAGLINE = 'Pegue o ouro e saia vivo.';
 export const WARNING = 'Barulho chama o que mora aqui. Use fone.';
@@ -9,21 +14,21 @@ export const MISSING = 'Faltam';
 export const BEST = 'Seu melhor garimpo:';
 export const HOWTO_TITLE = 'Como jogar';
 export const HOWTO = [
-  '<b>Toque no ouro da parede</b> para cavar',
+  aqui('<b>Toque no ouro da parede</b> para cavar', '<b>Clique no ouro da parede</b> para cavar'),
   '<b>Quanto mais fundo</b>, mais vale o ouro, e pior o ar',
-  '<b>Toque para andar</b>, toque de novo para parar',
-  '<b>Arraste para o lado</b> para olhar para trás',
-  '<b>Toque no lampião</b> para apagar e acender',
-  '<b>Segure o dedo</b> para prender a respiração',
+  aqui('<b>Toque para andar</b>, toque de novo para parar', '<b>Clique para andar</b> (ou W), clique de novo para parar'),
+  aqui('<b>Arraste para o lado</b> para olhar para trás', '<b>A, D ou arrastar o mouse</b> para olhar para trás'),
+  aqui('<b>Toque no lampião</b> para apagar e acender', '<b>Clique no lampião</b> (ou L) para apagar e acender'),
+  aqui('<b>Segure o dedo</b> para prender a respiração', '<b>Segure Espaço</b> (ou o botão do mouse) para prender a respiração'),
   '<b>Só o ouro que sai da mina é seu.</b> Gaste na loja ou pague a parcela',
   '<b>No fim do prazo ele cobra</b> sozinho; se faltar ouro, leva o que houver e mais alguma coisa',
 ];
 
 export const SAY = {
-  start: 'Toque para andar. Toque de novo para parar.',
-  teachDig: 'Ouro na parede! Toque nele para cavar.',
-  teachBack: 'A saída ficou atrás. Arraste para o lado para olhar.',
-  teachLamp: 'Ele segue a luz. Toque no lampião.',
+  start: aqui('Toque para andar. Toque de novo para parar.', 'Clique para andar. Clique de novo para parar.'),
+  teachDig: aqui('Ouro na parede! Toque nele para cavar.', 'Ouro na parede! Clique nele para cavar.'),
+  teachBack: aqui('A saída ficou atrás. Arraste para o lado para olhar.', 'A saída ficou atrás. Aperte A ou D para olhar.'),
+  teachLamp: aqui('Ele segue a luz. Toque no lampião.', 'Ele segue a luz. Clique no lampião.'),
   watched: 'Você se sente vigiado.',
   blind: 'Eu não enxergo um palmo à minha frente, não dá pra ir assim.',
   rush: 'Ele viu a luz! Apague!',
@@ -37,7 +42,7 @@ export const SAY = {
   rusty: 'A picareta enferrujada resvalou.',
   veinEmpty: 'Acabou o ouro desse ponto.',
   wayOut: 'Para sair, é por aqui.',
-  holdStill: 'Segure o dedo na tela e não respire.',
+  holdStill: aqui('Segure o dedo na tela e não respire.', 'Segure Espaço e não respire.'),
   remedy: 'O remédio segura a tosse por um tempo.',
   pump: 'Você enche o peito de novo.',
   gasp: 'Você puxou o ar alto demais.',
@@ -50,7 +55,7 @@ export const NEAR = {
 
 export const DEATH = {
   lamp: 'Ele vai atrás de luz. Apague o lampião quando ouvir.',
-  breath: 'Ele ouviu a sua respiração. Segure o dedo na tela.',
+  breath: aqui('Ele ouviu a sua respiração. Segure o dedo na tela.', 'Ele ouviu a sua respiração. Segure Espaço.'),
   steps: 'Ele ouviu os seus passos.',
   gasp: 'O ar acabou. Prenda só quando ele chegar perto.',
 };
@@ -81,7 +86,7 @@ export const ENDING = {
     cause: 'O ar da mina acabou. Quando a chama azular, volte.',
     line: gold ? `perdeu ${grams(gold)} · ` : '',
   }),
-  escaped: gold => ({ title: 'Você saiu', lines: [`Viu a luz do dia com <b>${grams(gold)}</b> de ouro.`] }),
+  escaped: () => ({ title: 'Você saiu', brought: 'Você trouxe' }),
 };
 
 // Pausa (na mina) e ajustes (na tela inicial).

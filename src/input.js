@@ -26,12 +26,13 @@ export function createInput(element, { onTap, onSwipe, onToggleLamp, onStep }) {
   element.addEventListener('pointerup', release);
   element.addEventListener('pointercancel', release);
 
-  // teclado, para testar no computador
+  // teclado (computador): W anda, A, S ou D viram, L lampião, Espaço prende o ar
   addEventListener('keydown', e => {
     if (e.repeat) return;
-    if (e.key === 'l') onToggleLamp();
-    if (e.key === 's') onSwipe();
-    if (e.key === 'w') onStep();
+    const key = e.key.toLowerCase();
+    if (key === 'l') onToggleLamp();
+    if (['a', 's', 'd', 'arrowleft', 'arrowright', 'arrowdown'].includes(key)) onSwipe();
+    if (key === 'w' || key === 'arrowup') onStep();
     if (e.key === ' ') spaceHeld = true;
   });
   addEventListener('keyup', e => {

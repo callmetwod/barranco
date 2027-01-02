@@ -5,6 +5,7 @@ import { createDirt } from './world/dirt.js';
 import { createHands } from './world/hands.js';
 import { createCorpoSeco } from './content/corpo-seco.js';
 import { createInput } from './input.js';
+import { ajustarTela } from './tela.js';
 import { createGame } from './game.js';
 import { createView } from './render.js';
 import { popGold, hideMenu, showDemoEnd } from './ui.js';
@@ -101,6 +102,7 @@ function boot() {
       ),
   });
   const playing = () => inMine && !!game.state?.on;
+  ajustarTela();
   let paused = false;
   const ajustes = createAjustes($('ajustes'), {
     replay: () =>

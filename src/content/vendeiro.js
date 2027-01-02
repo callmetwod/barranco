@@ -2,6 +2,7 @@
 // Conteúdo do jogo: não é coberto pela licença MIT (veja LICENSE-CONTEUDO.md).
 import { voxelize, mesh } from '../voxel.js';
 import { secoParts, balcao } from './modelos.js';
+import { cantosDaVenda } from './arredores.js';
 
 const RES = 100 / 1.7,
   V = THREE.Vector3;
@@ -72,6 +73,7 @@ export function createVendeiro(scene) {
   });
   const counter = part(balcao);
   scene.add(counter);
+  cantosDaVenda(scene, mat);
   scene.add(new THREE.HemisphereLight(0x35405e, 0x0a0402, 0.25));
   const key = new THREE.SpotLight(0xffa552, 2.5, 420, 0.75, 0.6, 1);
   key.position.set(-75, 95, 95);

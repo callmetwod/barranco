@@ -44,8 +44,8 @@ export function createCobranca(root, api) {
 
   // parede de tábuas no fundo, bem apagada
   const planks = [0x2c1a0d, 0x21130a, 0x341f10].map(color => new THREE.MeshLambertMaterial({ color }));
-  for (let i = 0; i < 16; i++) {
-    const plank = new THREE.Mesh(new THREE.BoxGeometry(13, 190, 3), planks[i % 3]);
+  for (let i = -8; i < 24; i++) {
+    const plank = new THREE.Mesh(new THREE.BoxGeometry(13, 190, 3), planks[(i + 9) % 3]);
     plank.position.set(-105 + i * 14, 60, -38);
     plank.receiveShadow = true;
     scene.add(plank);

@@ -1,0 +1,21 @@
+/* Computador (tela larga): cena na janela toda, interface no meio e nos cantos. */
+body.larga :is(#inicio,#loja,#cobranca,#abertura){max-width:none}
+body.larga #inicio .topo{padding:24px 32px}
+body.larga #inicio .ajustes{left:32px;top:calc(76px * var(--z))}
+body.larga #inicio .folha{left:calc(50% - 220px);right:auto;width:440px;border:1px solid #4a3c28;border-bottom:0}
+body.larga .loja-topo{padding:16px 24px}
+body.larga .loja-painel{width:480px;margin:0 auto}
+body.larga #cobranca footer{width:420px;margin:0 auto}
+body.larga #cobranca header{width:420px;margin:0 auto}
+body.larga #abertura .porta .main{max-width:360px}
+body.larga #abertura .fala{left:calc(50% - 280px);right:auto;width:560px}
+body.larga #abertura .sombra{box-shadow:inset 0 60px 60px #000,inset 0 -150px 70px #000d,inset 18vw 0 14vw #000,inset -18vw 0 14vw #000}
+body.larga #inicio .sombra{box-shadow:inset 0 70px 60px #030202e6,inset 0 -100px 60px #030202e0,inset 7vw 0 8vw #030202,inset -7vw 0 8vw #030202}
+body.larga .loja-cena::after{box-shadow:inset 0 26px 34px #050302,inset 0 -40px 36px #050302,inset 8vw 0 9vw #050302,inset -8vw 0 9vw #050302}
+body.larga #cobranca .cena::after{box-shadow:inset 0 30px 40px #030202,inset 0 -46px 40px #030202,inset 9vw 0 10vw #030202,inset -9vw 0 10vw #030202}
+
+/* letra e botões do tamanho da janela */
+body.larga :is(#inicio .topo,#inicio .ajustes,#inicio h1,#inicio .rodape,#inicio .folha,#inicio .lugar span,.loja-topo,.loja-painel,.loja-cena .fala,#loja .preco span,#cobranca header,#cobranca footer,#cobranca .fala,#abertura .fala,#abertura .pular,#abertura .porta>*,#abertura .titulo,#ajustes>*,#panel>:not(canvas),#msg,#gold,#pausa,#items){zoom:var(--z)}
+@media(hover:hover){
+  :is(#inicio,#loja,#cobranca,#abertura,#ajustes,#panel) button:not(:disabled):hover{filter:brightness(1.35)}
+}

@@ -2,6 +2,9 @@
 
 ## 0.1.0 (em andamento)
 
+- "Você saiu" novo: as duas mãos enchendo com o ouro que saiu.
+- Versão para computador: cena na tela toda, interface maior, teclado (W, A/D, L, Espaço, P).
+- Na abertura, o seco tosse depois da fala.
 - Fim da demo depois da terceira parcela paga.
 - A cobrança mostra "Você deve" e "Você tem"; nada de palavra que precisa de explicação.
 - Pausa na mina e ajustes (volume e vibração), guardados no aparelho.

@@ -267,9 +267,9 @@ export function createGame({ veins, creature, dirt, onHit, onDone }) {
     if (next < 0) {
       state.on = false;
       bestGold(state.gold); // só conta o ouro que saiu da mina
-      const { title, lines } = ENDING.escaped(state.gold);
+      const end = ENDING.escaped();
       hush();
-      showEnd(title, lines, onDone, settle(state.gold));
+      showEnd(end, state.gold, onDone, settle(state.gold));
       return;
     }
     if (next > SEGMENTS) {

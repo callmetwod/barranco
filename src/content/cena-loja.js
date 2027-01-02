@@ -161,14 +161,14 @@ function buildScene(scene, mat) {
   // parede dos fundos: tábuas, pregos e tralha de garimpo (fundo, cubo de 3,4 cm)
   const tones = [0x5a3a20, 0x452a14, 0x6a4626, 0x3a2210, 0x533a24],
     planks = [];
-  for (let i = 0; i < 16; i++) {
+  for (let i = -8; i < 24; i++) {
     const x = -105 + i * 14;
     planks.push(slab([x, 60, 0], [12.5, 180, 3.4], tones[Math.floor(hash(i, 1) * 5)]), slab([x + 7, 60, -3], [3, 180, 3], 0x100804));
     for (const y of [12, 96]) planks.push(paint(slab([x, y + hash(i, y) * 6, 0], [3, 3, 9], 0x6a5a4a)));
   }
   planks.push(
-    slab([0, 100, 3], [220, 8, 3.4], 0x24160b),
-    slab([0, 12, 3], [220, 6, 3.4], 0x24160b),
+    slab([0, 100, 3], [440, 8, 3.4], 0x24160b),
+    slab([0, 12, 3], [440, 6, 3.4], 0x24160b),
     grime(0x1b1008, 5, 0.16, 7),
     grime(0x50361f, 8, 0.07, 3),
   );

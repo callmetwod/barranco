@@ -3,6 +3,7 @@
 import { voxelize, mesh } from '../voxel.js';
 import { itens, nivel1, slab, ell, cap, paint, grime } from './modelos.js';
 import { icones } from './icones.js';
+import { cantosDoTerreiro } from './arredores.js';
 import { HOME, TITLE, ENTER, grams, SETTINGS } from './textos.js';
 import { PRICES } from '../config.js';
 import { ledger } from '../ui.js';
@@ -48,7 +49,7 @@ function buildScene(scene, mat) {
   // chão
   {
     const list = [];
-    for (let i = 0; i < 16; i++)
+    for (let i = -7; i < 23; i++)
       for (let j = 0; j < 14; j++)
         list.push(
           slab(
@@ -76,6 +77,18 @@ function buildScene(scene, mat) {
         ),
       );
     }
+    // as encostas de lado, que só a tela larga vê
+    for (let i = 0; i < 150; i++) {
+      const lado = i % 2 ? 1 : -1,
+        x = lado * (88 + hash(i, 81) * 85);
+      list.push(
+        ell(
+          [x, hash(i, 82) * (58 - Math.abs(x) * 0.16), hash(i, 83) * 10 - 14],
+          [9 + hash(i, 84) * 11, 7 + hash(i, 85) * 9, 7 + hash(i, 86) * 7],
+          pick([0x3c2e26, 0x2f241e, 0x4d3c2e, 0x241b16], i, 87),
+        ),
+      );
+    }
     list.push(grime(0x17100c, 2, 0.2, 5), grime(0x2c3620, 11, 0.06, 4), grime(0x6a5a48, 12, 0.025, 2));
     put(list, 3, [0, 0, -22]);
   }
@@ -98,6 +111,7 @@ function buildScene(scene, mat) {
     put(list, 1.7, [0, 0, z - 8]);
   });
   box(80, 80, 2, basic(0x000000), [0, 30, -82]);
+  cantosDoTerreiro(scene, mat);
   // trilho, dormentes, cascalho e raízes
   {
     const list = [];

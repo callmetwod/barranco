@@ -2,7 +2,8 @@ import { $ } from './util.js';
 import { account, gear } from './debt.js';
 import { PARCEL_RUNS } from './config.js';
 import { load, store } from './save.js';
-import { LEDGER, AGAIN, BEST, grams } from './content/textos.js';
+import { LEDGER, AGAIN, grams } from './content/textos.js';
+import { createSaida } from './content/cena-saida.js';
 
 let messageTime = 0;
 const REARM_MS = 1200;
@@ -97,17 +98,21 @@ export function ledger(note = '', ended = false) {
   </section>`;
 }
 
-// fim de descida: o que aconteceu, a folha do caderno e um botão só
-export function showEnd(title, lines, onDone, note = '') {
-  const best = bestGold();
+// saiu vivo: as mãos enchendo de ouro, quanto veio e quanto falta
+let saida = null;
+export function showEnd({ title, brought }, gold, onDone, note = '') {
   openEnd(
-    'ended out',
-    `<h1>${title}</h1>${lines.map(l => `<p>${l}</p>`).join('')}
-    ${ledger(note, true)}
-    ${best ? `<p class="best">${BEST} ${grams(best)}</p>` : ''}
-    <button>${AGAIN}</button>`,
+    'ended caught out',
+    `<h1>${title}</h1><div class="pe"><p>${brought}</p><p class="trouxe">${grams(gold)}</p>
+    <p class="conta">${LEDGER.short(account())}</p>
+    ${note ? `<p class="recado">${note}</p>` : ''}
+    <button>${AGAIN}</button></div>`,
     onDone,
   );
+  saida ||= createSaida();
+  $('panel').prepend(saida.canvas);
+  const total = $('panel').querySelector('.trouxe');
+  saida.start(gold, k => (total.textContent = grams(Math.round(gold * k))));
 }
 
 // pego: a cena fica à vista e a conta cabe numa linha

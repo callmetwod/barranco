@@ -83,7 +83,7 @@ test('uma partida completa sem erros', { timeout: 300_000 }, async () => {
     await page.keyboard.press('s'); // vira para a saída
     await page.keyboard.press('w');
     await page.getByText('VOCÊ SAIU').waitFor();
-    await page.locator('#panel .amount').getByText('15,0 g').waitFor(); // o ouro vai para o bolso, não abate sozinho
+    await page.locator('#panel .conta').getByText('parcela 15,0 g').waitFor(); // o ouro vai para o bolso, não abate sozinho
     assert.ok(await page.getByRole('button', { name: 'Continuar' }).isDisabled(), 'o toque de sair não pode começar outra partida');
 
     await page.getByRole('button', { name: 'Continuar' }).click(); // de volta à tela inicial
